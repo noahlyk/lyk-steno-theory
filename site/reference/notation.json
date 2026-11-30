@@ -468,9 +468,9 @@
     ],
     [
      "`AO`",
-     "`OO`",
+     "`Ʊ`",
      "the oo of *food* or *book* (UW 842, UH 401 of 1,247)",
-     "dictionary respelling oo, which names both"
+     "IPA ʊ, capital"
     ],
     [
      "`EU`",
@@ -511,7 +511,7 @@
    "items": [
     "**Raw first.** Text that is exactly the raw notation of the keys it parses to is raw (`TPHAEPL`, `ORB`, `P-L`).",
     "**Then short.** `+`, `~` and `#` anywhere (each once); the left hand up to the first vowel symbol, vowel key, star or `-`; the vowel part (marks, vowel keys, the star, at most one `-`, each key once, any order: `Ī*` and `*Ī` both read); then the right hand. Each part is read greedily, longest symbol first. So `NAEM` is `TPHAEPL`, `PL` is `PHR` (P and L), `FLĪT` is `TPHRAOEUT`.",
-    "**ASCII** where it reads no other keys: `SH` for `Š`, `CH` for `Č`, `ZH` for `Ž`, `NG` for `Ŋ`, `TH` for `Þ` (`WISH` is `WEURB`, `CHOOS` is `KHAOS`).",
+    "**ASCII** where it reads no other keys: `SH` for `Š`, `CH` for `Č`, `ZH` for `Ž`, `NG` for `Ŋ`, `TH` for `Þ`, `OO` for `Ʊ` (`WISH` is `WEURB`, `BOOK` is `PWAOBG`).",
     "**Then raw, leniently.** Anything else that parses as keys.",
     "An outline written its own way is read back whole first; spaces around a `/` are ignored."
    ]

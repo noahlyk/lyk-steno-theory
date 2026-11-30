@@ -51,8 +51,7 @@ pub struct Notation {
 
 /// The vowel marks: each vowel chord lyk writes as one sound, as the standard single character
 /// for that sound where one exists (the dictionary macron for the long vowels, the American
-/// Heritage `ô` for *aw*), else the dictionary respelling (`OI`, and `OO` for `AO`, the *oo* of
-/// both *food* and *book*: the chord writes both sounds, so its mark names neither).
+/// Heritage `ô` for *aw*, IPA `ʊ` for the *oo* of *book*), else the dictionary respelling (`OI`).
 /// `OU` (*ow*) is already its respelling and `EU` the short *i* is `I`; the single vowels and `AE`
 /// stay as their keys (see `site/reference/notation.json`).
 pub const VOWEL_MARKS: [(&str, &str); 9] = [
@@ -63,7 +62,7 @@ pub const VOWEL_MARKS: [(&str, &str); 9] = [
     ("OE", "Ō"),
     ("AOU", "Ū"),
     ("AU", "Ô"),
-    ("AO", "OO"),
+    ("AO", "Ʊ"),
     ("OEU", "OI"),
 ];
 
@@ -82,8 +81,8 @@ pub const CLUSTERS: [(&str, &str, &str); 5] = [
 ];
 
 /// Plain-ASCII spellings read as input for a symbol, where they read no other keys: `SH` for `Š`,
-/// `CH` for `Č`. Never written.
-pub const ASCII: [(&str, &str); 5] = [("Š", "SH"), ("Č", "CH"), ("Ž", "ZH"), ("Ŋ", "NG"), ("Þ", "TH")];
+/// `OO` for `Ʊ`. Never written.
+pub const ASCII: [(&str, &str); 6] = [("Š", "SH"), ("Č", "CH"), ("Ž", "ZH"), ("Ŋ", "NG"), ("Þ", "TH"), ("Ʊ", "OO")];
 
 /// The letter a sound is written as: one capital each, a mark on a familiar letter where no plain
 /// letter fits (`Š` *sh*, `Č` *ch*, `Ž` *zh*, `Ŋ` *ng*, `Þ` *th* and *dh*), `J` for *j*, `H` for
@@ -410,7 +409,7 @@ impl Notation {
     /// one): each hand's tokens, and the vowel part's.
     #[must_use]
     pub fn reader(&self) -> Reader {
-        // The vowel keys' tokens: the marks, their ASCII spellings (if any), each vowel key,
+        // The vowel keys' tokens: the marks, their ASCII spellings (`OO` for `Ʊ`), each vowel key,
         // the star and the `-`, longest first; the vowel part is every character of a token
         let mut middle: Vec<(String, u32)> = self.middle.iter().map(|(keys, text)| (text.clone(), *keys)).collect();
         for (symbol, ascii) in ASCII {
@@ -1458,14 +1457,14 @@ mod tests {
         assert_eq!(t.stroke(s("TPHAEUGS")), "NĀŠN");
         assert_eq!(t.stroke(s("AEBGS")), "AEX");
         assert_eq!(t.stroke(s("PWAUL")), "BÔL");
-        assert_eq!(t.stroke(s("PWAOBG")), "BOOK");
+        assert_eq!(t.stroke(s("PWAOBG")), "BƱK");
         assert_eq!(t.stroke(s("PWOEUL")), "BOIL");
         assert_eq!(t.stroke(s("HOUS")), "HOUS");
         assert_eq!(t.stroke(s("WEURB")), "WIŠ");
         assert_eq!(t.stroke(s("PHUFP")), "MUČ");
         assert_eq!(t.stroke(s("TABGS")), "TAX");
         assert_eq!(t.stroke(s("KPEBGT")), "XEKT");
-        for (raw, short) in [("TPHAOEUT", "NĪT"), ("TPHAO*EUT", "NĪ*T"), ("TPHAEUGTS", "NĀTŠN"), ("WEURB", "WIŠ"), ("PWOEUL", "BOIL"), ("PWAOBG", "BOOK")] {
+        for (raw, short) in [("TPHAOEUT", "NĪT"), ("TPHAO*EUT", "NĪ*T"), ("TPHAEUGTS", "NĀTŠN"), ("WEURB", "WIŠ"), ("PWOEUL", "BOIL"), ("PWAOBG", "BƱK")] {
             assert_eq!(t.parse_stroke(short), Some(s(raw)), "{short}");
             assert_eq!(t.parse_stroke(raw), Some(s(raw)), "{raw}");
         }
@@ -1480,7 +1479,7 @@ mod tests {
         assert_eq!(t.parse_stroke("SING"), Some(s("SEUPBG")));
         assert_eq!(t.parse_stroke("N*ĪT"), Some(s("TPHAO*EUT")));
         assert_eq!(t.parse_stroke("NĪAT"), None, "a key twice");
-        assert_eq!(t.parse_stroke("BOOK"), Some(s("PWAOBG")), "OO is AO");
+        assert_eq!(t.parse_stroke("BOOK"), Some(s("PWAOBG")), "OO for Ʊ");
         assert_eq!(t.parse_stroke("BOI*L"), Some(s("PWO*EUL")));
     }
 
