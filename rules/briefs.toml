@@ -336,5 +336,5 @@ find = "TPAOEUD"
 # `supercalifragilisticexpialidocious` and `pneumonoultramicroscopicsilicovolcanoconiosis`
 # already have entries; these three had none (the first two are outside the frequency list).
 esophagogastroduodenoscopy = "EUS/+AF/+TKPWOE/+TKPWA/+STROE/+TKAOU/+OED/+TPHAFBG/+PEU"
-onchocerciasis = "OPBG/+KOE/+SER/+KAEU/+SEUS"
-hippopotomonstrosesquipedaliophobia = "HEUP/+OE/+POT/+OE/+PHOPBS/+TROE/+SES/+KWEP/+TKAEL/+KWROE/+TPOE/+PWAE/+A"
+onchocerciasis = "O*PBG/SERBG/AOEUS/EUS"  # Plover's own
+hippopotomonstrosesquipedaliophobia = "H*EUP/H*EUP"  # the Stan theory's own: the hippo stroke twice
