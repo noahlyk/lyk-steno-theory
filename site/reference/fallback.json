@@ -690,7 +690,7 @@
   },
   {
    "t": "p",
-   "x": "Where two sounds share keys, the read-back breaks the tie the same way every time (`vowel_rank` in `src/rules/mod.rs`). Bare `AO` is a three-way tie, `UH` (*book*), `UW.oo` (*moon*) and `OW.oa` (*boat*); it reads **`UW.oo`**."
+   "x": "Where two sounds share keys, the read-back breaks the tie the same way every time (`vowel_rank` in `src/rules/mod.rs`). Bare `AO` is a three-way tie, `UH` (*book*), `UW.oo` (*moon*) and `OW.oa` (*boat*); it reads **`UW.oo`**. `OU` also reads *oh* in a word spelled `ow` (`OW.ow`, the way Plover writes *grow* `TKPWROU` and *throw* `THROU`): no spelling rule writes a primary with it, so it only lets those outlines read back to their sounds and show short (`GROU`); a bare `OU` still reads *ow* (`AW`)."
   },
   {
    "t": "h",
