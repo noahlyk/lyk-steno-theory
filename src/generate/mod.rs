@@ -366,14 +366,19 @@ fn fix_literals(
     unlisted.sort();
     let literal_words = words.iter().map(|(w, _)| *w).filter(|w| briefs.is_literal(w)).chain(unlisted);
     for word in literal_words {
-        let candidate = if listed.contains(word.as_str()) {
-            enumerate_candidates(setup, briefs, word, texts).into_iter().next()
-        } else {
+        // A listed word with no pronunciation has no candidates to enumerate, so its pinned
+        // outline is taken as written, the same as for a word the list leaves out.
+        let from_text = || {
             parse_outline(&briefs.word[word]).map(|mut outline| {
                 setup.rules.joined(&mut outline);
                 let cost = candidate_cost(&outline);
                 Candidate { outline, origin: Origin::Brief, cost, split: None }
             })
+        };
+        let candidate = if listed.contains(word.as_str()) {
+            enumerate_candidates(setup, briefs, word, texts).into_iter().next().or_else(from_text)
+        } else {
+            from_text()
         }
         .with_context(|| format!("{word:?}'s brief in rules/briefs.toml does not parse as an outline"))?;
         if !typable(&candidate.outline) {

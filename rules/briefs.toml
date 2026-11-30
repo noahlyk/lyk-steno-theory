@@ -330,3 +330,11 @@ oh = "OE"      # was O*ERBGS, 7 keys -> 2; bumps "owe" off this stroke
 # Both were pinned to `-GTD` and `-FPBD` before, which were hard to press; these are not.
 got = "TKPWOT"
 find = "TPAOEUD"
+
+# The long words people throw at a steno dictionary for fun. Each is a syllable-by-syllable
+# join outline (first stroke, then `+` strokes), so it types the word and is easy to learn.
+# `supercalifragilisticexpialidocious` and `pneumonoultramicroscopicsilicovolcanoconiosis`
+# already have entries; these three had none (the first two are outside the frequency list).
+esophagogastroduodenoscopy = "EUS/+AF/+TKPWOE/+TKPWA/+STROE/+TKAOU/+OED/+TPHAFBG/+PEU"
+onchocerciasis = "OPBG/+KOE/+SER/+KAEU/+SEUS"
+hippopotomonstrosesquipedaliophobia = "HEUP/+OE/+POT/+OE/+PHOPBS/+TROE/+SES/+KWEP/+TKAEL/+KWROE/+TPOE/+PWAE/+A"
