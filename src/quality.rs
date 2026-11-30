@@ -332,17 +332,17 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
     let reserved = generate::reserved_outlines().expect("reserved dictionaries parse");
     let expected = [
         ("PHRUP", "{:transparent}{:lookup:open}"),
-        ("PHR*UP", "{:firstup}{:transparent}{:lookup:toggle}"),
-        ("PHRUPD", "{:firstup}{:transparent}{:lookup:close}"),
-        ("PHRO*L", "{:firstup}{:transparent}{:overlay:toggle}"),
-        ("PHRO*LS", "{:firstup}{:transparent}{:overlay:show}"),
-        ("PHRO*LD", "{:firstup}{:transparent}{:overlay:hide}"),
-        ("PHRO*T", "{:firstup}{:transparent}{:tape:toggle}"),
+        ("PHR*UP", "{:firstup:except=PHRO*}{:transparent}{:lookup:toggle}"),
+        ("PHRUPD", "{:firstup:except=PHRO*}{:transparent}{:lookup:close}"),
+        ("PHRO*L", "{:firstup:except=PHRO*}{:transparent}{:overlay:toggle}"),
+        ("PHRO*LS", "{:firstup:except=PHRO*}{:transparent}{:overlay:show}"),
+        ("PHRO*LD", "{:firstup:except=PHRO*}{:transparent}{:overlay:hide}"),
+        ("PHRO*T", "{:firstup:except=PHRO*}{:transparent}{:tape:toggle}"),
         ("PHRO*TSDZ", "{:transparent}{:tape:clear}"),
-        ("PHRO*B", "{:firstup}{:transparent}{:keyboard:toggle}"),
-        ("PHRO*RPB", "{:firstup}{:transparent}{:outline:last}"),
-        ("PHRO*PBT", "{:firstup}{:transparent}{:outline:next}"),
-        ("PHRO*EPBT", "{:firstup}{:transparent}{:outline:explain}"),
+        ("PHRO*B", "{:firstup:except=PHRO*}{:transparent}{:keyboard:toggle}"),
+        ("PHRO*RPB", "{:firstup:except=PHRO*}{:transparent}{:outline:last}"),
+        ("PHRO*PBT", "{:firstup:except=PHRO*}{:transparent}{:outline:next}"),
+        ("PHRO*EPBT", "{:firstup:except=PHRO*}{:transparent}{:outline:explain}"),
         ("PHRO*PLZ", "{:transparent}{:engine:unload}"),
     ];
     for (outline, value) in expected {
