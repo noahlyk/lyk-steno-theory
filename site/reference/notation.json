@@ -468,9 +468,21 @@
     ],
     [
      "`AO`",
+     "`Ü`",
+     "the oo of *food* (UW 842 of 1,247)",
+     "Merriam-Webster ü, capital"
+    ],
+    [
+     "`AO`",
      "`Ʊ`",
-     "the oo of *food* or *book* (UW 842, UH 401 of 1,247)",
+     "the oo of *book* (UH 401 of 1,247)",
      "IPA ʊ, capital"
+    ],
+    [
+     "`AO`",
+     "`AO`",
+     "the oh of a word spelled `oa` (*float*, *loan*)",
+     "its keys: no mark names it"
     ],
     [
      "`EU`",
@@ -500,7 +512,7 @@
   },
   {
    "t": "p",
-   "x": "A vowel chord is always one sound in lyk (one stroke, one syllable, one vowel), so no outline is an exception for its vowel keys: the mark names the chord. **The star follows the mark**: `AO*EU` is `Ī*` (`NĪ*T`); with no mark the vowel keys and star are as they are, in steno order (`A*`, `*E`), and `EU` with the star is `I*`."
+   "x": "Every vowel chord but `AO` is one sound, so its mark names the chord. `AO` writes three sounds, so its mark follows the sound of the word: `Ü` for *food* ([[cool|KAOL]], [[choose|KHAOS]]), `Ʊ` for *book* ([[book|PWAOBG]], [[good|AOD]]), its keys for the *oh* of an `oa` word ([[float|TPHRAOT]]). A stroke whose sound is not known (a brief with more than one vowel) takes `Ü`. **The star follows the mark**: `AO*EU` is `Ī*` (`NĪ*T`); with no mark the vowel keys and star are as they are, in steno order (`A*`, `*E`), and `EU` with the star is `I*`."
   },
   {
    "t": "h",
@@ -511,7 +523,7 @@
    "items": [
     "**Raw first.** Text that is exactly the raw notation of the keys it parses to is raw (`TPHAEPL`, `ORB`, `P-L`).",
     "**Then short.** `+`, `~` and `#` anywhere (each once); the left hand up to the first vowel symbol, vowel key, star or `-`; the vowel part (marks, vowel keys, the star, at most one `-`, each key once, any order: `Ī*` and `*Ī` both read); then the right hand. Each part is read greedily, longest symbol first. So `NAEM` is `TPHAEPL`, `PL` is `PHR` (P and L), `FLĪT` is `TPHRAOEUT`.",
-    "**ASCII** where it reads no other keys: `SH` for `Š`, `CH` for `Č`, `ZH` for `Ž`, `NG` for `Ŋ`, `TH` for `Þ`, `OO` for `Ʊ` (`WISH` is `WEURB`, `BOOK` is `PWAOBG`).",
+    "**ASCII** where it reads no other keys: `SH` for `Š`, `CH` for `Č`, `ZH` for `Ž`, `NG` for `Ŋ`, `TH` for `Þ`; and `Ʊ` reads as `AO`, as `Ü` does (`WISH` is `WEURB`, `BƱK` and `BÜK` are both `PWAOBG`).",
     "**Then raw, leniently.** Anything else that parses as keys.",
     "An outline written its own way is read back whole first; spaces around a `/` are ignored."
    ]

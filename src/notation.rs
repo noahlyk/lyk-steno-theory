@@ -51,7 +51,9 @@ pub struct Notation {
 
 /// The vowel marks: each vowel chord lyk writes as one sound, as the standard single character
 /// for that sound where one exists (the dictionary macron for the long vowels, the American
-/// Heritage `ô` for *aw*, IPA `ʊ` for the *oo* of *book*), else the dictionary respelling (`OI`).
+/// Heritage `ô` for *aw*, the Merriam-Webster `ü` for the *oo* of *food*), else the dictionary
+/// respelling (`OI`). A chord that writes a sound other than its mark's is written as
+/// [`SOUND_MARKS`] says.
 /// `OU` (*ow*) is already its respelling and `EU` the short *i* is `I`; the single vowels and `AE`
 /// stay as their keys (see `site/reference/notation.json`).
 pub const VOWEL_MARKS: [(&str, &str); 9] = [
@@ -62,7 +64,7 @@ pub const VOWEL_MARKS: [(&str, &str); 9] = [
     ("OE", "Ō"),
     ("AOU", "Ū"),
     ("AU", "Ô"),
-    ("AO", "Ʊ"),
+    ("AO", "Ü"),
     ("OEU", "OI"),
 ];
 
@@ -80,9 +82,25 @@ pub const CLUSTERS: [(&str, &str, &str); 5] = [
     ("KP", "X", "K S"),
 ];
 
-/// Plain-ASCII spellings read as input for a symbol, where they read no other keys: `SH` for `Š`,
-/// `OO` for `Ʊ`. Never written.
-pub const ASCII: [(&str, &str); 6] = [("Š", "SH"), ("Č", "CH"), ("Ž", "ZH"), ("Ŋ", "NG"), ("Þ", "TH"), ("Ʊ", "OO")];
+/// Other spellings read as input for a symbol, where they read no other keys (one each): plain
+/// ASCII (`SH` for `Š`), and `Ʊ` for `Ü`, the mark [`SOUND_MARKS`] writes `AO` with for the *oo*
+/// of *book*. Only that `Ʊ` is ever written.
+pub const ASCII: [(&str, &str); 6] = [("Š", "SH"), ("Č", "CH"), ("Ž", "ZH"), ("Ŋ", "NG"), ("Þ", "TH"), ("Ü", "Ʊ")];
+
+/// A vowel chord written for a sound other than its mark's: the keys, the sound (`CMUdict`, no
+/// stress), and how the vowel part is written instead. `AO` writes the *oo* of *food* (`Ü`), of
+/// *book* (`Ʊ`, IPA) and the *oh* of a word spelled `oa` (its keys: no mark names it).
+pub const SOUND_MARKS: [(&str, &str, &str); 2] = [("AO", "UH", "Ʊ"), ("AO", "OW", "AO")];
+
+/// How the vowel keys `vowels` are written when they stand for `sound`, where [`SOUND_MARKS`]
+/// gives a mark of its own.
+fn sound_mark(vowels: u32, sound: &str) -> Option<&'static str> {
+    let base: String = sound.split('.').next().unwrap_or(sound).chars().filter(char::is_ascii_alphabetic).collect();
+    SOUND_MARKS
+        .iter()
+        .find(|(keys, s, _)| *s == base && Stroke::parse(keys).is_some_and(|k| k.0 == vowels))
+        .map(|(_, _, mark)| *mark)
+}
 
 /// The letter a sound is written as: one capital each, a mark on a familiar letter where no plain
 /// letter fits (`Š` *sh*, `Č` *ch*, `Ž` *zh*, `Ŋ` *ng*, `Þ` *th* and *dh*), `J` for *j*, `H` for
@@ -228,7 +246,7 @@ pub fn cluster(aliases: &[Alias], bits: u32) -> String {
 
 /// A stroke written from its parts: the join key, `#`, the left run as `left`, the vowels and
 /// star with `middle`, a `-` when nothing else parts the hands, the right run as `right`.
-fn assemble(stroke: Stroke, left: &str, middle: &[Alias], right: &str) -> String {
+fn assemble(stroke: Stroke, (left, right, vowel): &Runs, middle: &[Alias]) -> String {
     let mut out = String::new();
     if stroke.0 & Stroke::JOIN != 0 {
         out.push('+');
@@ -241,7 +259,12 @@ fn assemble(stroke: Stroke, left: &str, middle: &[Alias], right: &str) -> String
     }
     out.push_str(left);
     let vowels = stroke.0 & MIDDLE;
-    if vowels != 0 {
+    if let Some(mark) = vowel.filter(|_| vowels & Stroke::VOWELS != 0) {
+        out.push_str(mark);
+        if vowels & Stroke::STAR != 0 {
+            out.push('*');
+        }
+    } else if vowels != 0 {
         out.extend(middle_pieces(middle, vowels).into_iter().map(|(_, text)| text));
     } else if !right.is_empty() {
         out.push('-');
@@ -409,7 +432,7 @@ impl Notation {
     /// one): each hand's tokens, and the vowel part's.
     #[must_use]
     pub fn reader(&self) -> Reader {
-        // The vowel keys' tokens: the marks, their ASCII spellings (`OO` for `Ʊ`), each vowel key,
+        // The vowel keys' tokens: the marks, their other spellings (`Ʊ` for `Ü`), each vowel key,
         // the star and the `-`, longest first; the vowel part is every character of a token
         let mut middle: Vec<(String, u32)> = self.middle.iter().map(|(keys, text)| (text.clone(), *keys)).collect();
         for (symbol, ascii) in ASCII {
@@ -852,7 +875,8 @@ pub struct Measured {
 }
 
 /// A stroke's left and right run in short form.
-type Runs = (String, String);
+/// One stroke's runs of each hand, and its vowel part when [`SOUND_MARKS`] writes it.
+type Runs = (String, String, Option<&'static str>);
 
 /// Each piece's tokens: a sound with an alias of its own is that alias; a sound written with
 /// keys that are no alias (`-FRB` for the *v* of `serve`) is its keys as they are, so no alias
@@ -910,7 +934,14 @@ fn recorded_runs(aliases: &(Vec<Alias>, Vec<Alias>), groups: &[crate::rules::Gro
             .map(|(keys, sounds)| (Stroke(keys & mask), sounds.iter().filter(|s| !is_vowel(s)).cloned().collect()))
             .collect()
     };
-    (piece_text(&aliases.0, &hand(Stroke::LEFT)), piece_text(&aliases.1, &hand(Stroke::RIGHT)))
+    let vowel = groups.iter().find_map(|(keys, sounds)| {
+        let vowels = keys & Stroke::VOWELS;
+        if vowels == 0 {
+            return None;
+        }
+        sounds.iter().filter(|s| is_vowel(s)).find_map(|s| sound_mark(vowels, s))
+    });
+    (piece_text(&aliases.0, &hand(Stroke::LEFT)), piece_text(&aliases.1, &hand(Stroke::RIGHT)), vowel)
 }
 
 /// What a recorded split writes that the chord tables cannot attribute, by kind, for the report:
@@ -943,7 +974,7 @@ fn classes(groups: &[crate::rules::Group], stroke: Stroke) -> Vec<String> {
 
 /// One stroke's runs as its sounds split them: the short form of the left and the right run, or
 /// `None` where the pieces do not add up to the stroke's keys.
-fn sounded(rules: &Rules, aliases: &(Vec<Alias>, Vec<Alias>), syllable: &Syllable, stroke: Stroke) -> Option<(String, String)> {
+fn sounded(rules: &Rules, aliases: &(Vec<Alias>, Vec<Alias>), syllable: &Syllable, stroke: Stroke) -> Option<Runs> {
     let onset = rules.consonant_pieces(&syllable.onset, true)?;
     let left_keys: u32 = onset.iter().fold(0, |a, (s, _)| a | s.0);
     if left_keys & !Stroke::STAR != stroke.0 & Stroke::LEFT {
@@ -960,7 +991,8 @@ fn sounded(rules: &Rules, aliases: &(Vec<Alias>, Vec<Alias>), syllable: &Syllabl
         })?;
     let right: Vec<(Stroke, Vec<String>)> =
         coda.into_iter().map(|(s, sounds)| (Stroke(s.0 & Stroke::RIGHT), sounds)).collect();
-    Some((piece_text(&aliases.0, &onset), piece_text(&aliases.1, &right)))
+    let vowel = sound_mark(stroke.0 & Stroke::VOWELS, &syllable.vowel);
+    Some((piece_text(&aliases.0, &onset), piece_text(&aliases.1, &right), vowel))
 }
 
 /// Two tokens side by side whose keys are a [`CLUSTERS`] chord, written as its symbol when they
@@ -1061,7 +1093,7 @@ pub fn measure(
             continue;
         }
         let runs: Vec<Runs> = split.iter().map(|groups| recorded_runs(&aliases, groups)).collect();
-        for (stroke, (left, right)) in outline.iter().zip(&runs) {
+        for (stroke, (left, right, _)) in outline.iter().zip(&runs) {
             for (is_left, keys, text) in [(true, stroke.0 & Stroke::LEFT, left), (false, stroke.0 & Stroke::RIGHT, right)] {
                 if keys.count_ones() >= 2 {
                     *ways.entry((is_left, keys)).or_default().entry(text.clone()).or_default() += 1;
@@ -1115,7 +1147,7 @@ pub fn measure(
         if recorded_too {
             continue;
         }
-        for (stroke, (left, right)) in outline.iter().zip(&runs) {
+        for (stroke, (left, right, _)) in outline.iter().zip(&runs) {
             for (is_left, keys, text) in [(true, stroke.0 & Stroke::LEFT, left), (false, stroke.0 & Stroke::RIGHT, right)] {
                 if keys.count_ones() >= 2 {
                     *ways.entry((is_left, keys)).or_default().entry(text.clone()).or_default() += 1;
@@ -1136,11 +1168,17 @@ pub fn measure(
                     return None;
                 }
                 let run: Vec<u32> = outline.iter().map(|s| s.0).collect();
-                sounds_of(pron, word)?.iter().find_map(|sounds| model.split_for(&run, sounds)).map(|split| {
+                sounds_of(pron, word)?.iter().find_map(|sounds| model.split_for(&run, sounds).map(|split| (split, sounds))).map(|(split, sounds)| {
+                    // One stroke for a word of one vowel: that vowel is the stroke's
+                    let mut vowels = sounds.iter().filter(|s| is_vowel(s));
+                    let only = vowels.next().filter(|_| vowels.next().is_none() && outline.len() == 1);
                     outline
                         .iter()
                         .zip(&split)
-                        .map(|(s, groups)| (split_text(&aliases.0, s.0 & Stroke::LEFT, groups), split_text(&aliases.1, s.0 & Stroke::RIGHT, groups)))
+                        .map(|(s, groups)| {
+                            let vowel = only.and_then(|sound| sound_mark(s.0 & Stroke::VOWELS, sound));
+                            (split_text(&aliases.0, s.0 & Stroke::LEFT, groups), split_text(&aliases.1, s.0 & Stroke::RIGHT, groups), vowel)
+                        })
                         .collect()
                 })
         };
@@ -1176,7 +1214,7 @@ pub fn measure(
             let Some(runs) = runs else { continue };
             aligned += 1;
             others_known += 1;
-            for (stroke, (left, right)) in outline.iter().zip(&runs) {
+            for (stroke, (left, right, _)) in outline.iter().zip(&runs) {
                 for (is_left, keys, text) in [(true, stroke.0 & Stroke::LEFT, left), (false, stroke.0 & Stroke::RIGHT, right)] {
                     if keys.count_ones() >= 2 {
                         *ways.entry((is_left, keys)).or_default().entry(text.clone()).or_default() += 1;
@@ -1233,7 +1271,7 @@ pub fn measure(
     let mut agree = BTreeSet::new();
     let reader = notation.reader();
     for (outline, runs) in &known {
-        let own: Vec<String> = outline.iter().zip(runs).map(|(&s, (l, r))| assemble(s, l, &notation.middle, r)).collect();
+        let own: Vec<String> = outline.iter().zip(runs).map(|(&s, runs)| assemble(s, runs, &notation.middle)).collect();
         let own = own.join("/");
         let raw = crate::stroke::render_outline(outline);
         // Known with no group at all: written raw either way, so not listed
@@ -1295,7 +1333,7 @@ fn compose_backups(notation: &mut Notation, agree: &mut BTreeSet<String>, known:
     let middle = notation.middle.clone();
     let reader = notation.reader();
     for (outline, runs) in known {
-        let texts = outline.iter().zip(runs).map(|(&s, (l, r))| assemble(Stroke(s.0 & !Stroke::JOIN), l, &middle, r)).collect();
+        let texts = outline.iter().zip(runs).map(|(&s, runs)| assemble(Stroke(s.0 & !Stroke::JOIN), runs, &middle)).collect();
         pieces.entry(key(outline)).or_insert(texts);
     }
     // The star marker after a word names no sound
@@ -1457,14 +1495,14 @@ mod tests {
         assert_eq!(t.stroke(s("TPHAEUGS")), "NĀŠN");
         assert_eq!(t.stroke(s("AEBGS")), "AEX");
         assert_eq!(t.stroke(s("PWAUL")), "BÔL");
-        assert_eq!(t.stroke(s("PWAOBG")), "BƱK");
+        assert_eq!(t.stroke(s("PWAOBG")), "BÜK", "the table writes AO as Ü");
         assert_eq!(t.stroke(s("PWOEUL")), "BOIL");
         assert_eq!(t.stroke(s("HOUS")), "HOUS");
         assert_eq!(t.stroke(s("WEURB")), "WIŠ");
         assert_eq!(t.stroke(s("PHUFP")), "MUČ");
         assert_eq!(t.stroke(s("TABGS")), "TAX");
         assert_eq!(t.stroke(s("KPEBGT")), "XEKT");
-        for (raw, short) in [("TPHAOEUT", "NĪT"), ("TPHAO*EUT", "NĪ*T"), ("TPHAEUGTS", "NĀTŠN"), ("WEURB", "WIŠ"), ("PWOEUL", "BOIL"), ("PWAOBG", "BƱK")] {
+        for (raw, short) in [("TPHAOEUT", "NĪT"), ("TPHAO*EUT", "NĪ*T"), ("TPHAEUGTS", "NĀTŠN"), ("WEURB", "WIŠ"), ("PWOEUL", "BOIL"), ("PWAOBG", "BÜK")] {
             assert_eq!(t.parse_stroke(short), Some(s(raw)), "{short}");
             assert_eq!(t.parse_stroke(raw), Some(s(raw)), "{raw}");
         }
@@ -1479,8 +1517,19 @@ mod tests {
         assert_eq!(t.parse_stroke("SING"), Some(s("SEUPBG")));
         assert_eq!(t.parse_stroke("N*ĪT"), Some(s("TPHAO*EUT")));
         assert_eq!(t.parse_stroke("NĪAT"), None, "a key twice");
-        assert_eq!(t.parse_stroke("BOOK"), Some(s("PWAOBG")), "OO for Ʊ");
+        assert_eq!(t.parse_stroke("BƱK"), Some(s("PWAOBG")), "Ʊ is AO too");
         assert_eq!(t.parse_stroke("BOI*L"), Some(s("PWO*EUL")));
+    }
+
+    #[test]
+    fn ao_is_written_for_the_sound_it_stands_for() {
+        let ao = Stroke::parse("AO").unwrap().0;
+        assert_eq!(sound_mark(ao, "UH1"), Some("Ʊ"), "book");
+        assert_eq!(sound_mark(ao, "UW.oo1"), None, "food: the table's Ü");
+        assert_eq!(sound_mark(ao, "OW.oa1"), Some("AO"), "float: its keys");
+        assert_eq!(sound_mark(Stroke::parse("AOU").unwrap().0, "UH1"), None, "only AO");
+        let runs = ("B".to_owned(), "K".to_owned(), Some("Ʊ"));
+        assert_eq!(assemble(Stroke::parse("PWAO*BG").unwrap(), &runs, &vowel_marks()), "BƱ*K");
     }
 
     /// The splits the generator recorded are written short: a key whose letter is not its sound's
