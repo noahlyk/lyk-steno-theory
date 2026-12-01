@@ -104,7 +104,8 @@ fn the_dictionary_has_every_phrase_and_the_codes_read_back() {
     let phrases = grammar.phrases(&codes);
     let questions = grammar.questions(&codes);
     // every statement and every question is there, except the questions a merged pair already writes
-    assert_eq!(own.len(), phrases.len() + questions.len() - generated.questions.kept.len(), "left out: {:?}", generated.grammar.unplaced);
+    let q = &generated.questions;
+    assert_eq!(own.len(), phrases.len() + questions.len() - q.kept.len() - q.awkward.len(), "left out: {:?}", generated.grammar.unplaced);
     assert!(generated.grammar.unplaced.is_empty(), "{:?}", generated.grammar.unplaced);
     assert!(generated.questions.unplaced.is_empty(), "{:?}", generated.questions.unplaced);
     for phrase in &phrases {
@@ -168,6 +169,44 @@ fn the_questions_read_in_question_order() {
 }
 
 #[test]
+fn the_number_bar_needs_a_comfortable_finger() {
+    use crate::ergonomics::{number_bar_finger, BarFinger};
+    // can you: the right hand is free, so the right index presses the bar
+    assert_eq!(number_bar_finger(stroke_of("KPWRA")), Some(BarFinger::Index));
+    assert!(comfortable(stroke_of("KPWRA")));
+    // do you have: the right index holds -F, the right middle is the best free finger
+    assert_eq!(number_bar_finger(stroke_of("KPWR-F")), Some(BarFinger::Middle));
+    assert!(comfortable(stroke_of("KPWR-F")));
+    // isn't it: both indexes and both middles are busy, a ring is the best left
+    assert_eq!(number_bar_finger(stroke_of("KPWH*B")), Some(BarFinger::Ring));
+    assert!(!comfortable(stroke_of("KPWH*B")));
+    // doesn't she take: every finger is on a key of the stroke
+    assert_eq!(number_bar_finger(stroke_of("SKWH*BGT")), None);
+    assert!(!comfortable(stroke_of("SKWH*BGT")));
+}
+
+#[test]
+fn a_question_is_placed_exactly_when_its_number_bar_is_comfortable() {
+    let generated = dictionary_fixture::generated();
+    let questions = grammar().questions(&codes());
+    let own: HashMap<&str, Stroke> =
+        generated.entries.iter().filter(|e| e.origin == Origin::Grammar).map(|e| (e.word.as_str(), e.outline[0])).collect();
+    let kept: Vec<&str> = generated.questions.kept.iter().map(|(t, _)| t.as_str()).collect();
+    let awkward: Vec<&str> = generated.questions.awkward.iter().map(|(t, _)| t.as_str()).collect();
+    assert!(awkward.len() >= 100, "{}", awkward.len());
+    for q in &questions {
+        let bar = stroke_of("#").0;
+        let statement = Stroke(q.stroke.0 & !bar);
+        if kept.contains(&q.text.as_str()) {
+            continue;
+        }
+        // placed if and only if a finger the stroke leaves free reaches the bar comfortably
+        assert_eq!(own.contains_key(q.text.as_str()), comfortable(statement), "{}", q.text);
+        assert_eq!(awkward.contains(&q.text.as_str()), !comfortable(statement), "{}", q.text);
+    }
+}
+
+#[test]
 fn a_question_never_changes_an_entry_the_dictionary_already_has() {
     let generated = dictionary_fixture::generated();
     let questions = grammar().questions(&codes());
@@ -187,7 +226,8 @@ fn a_question_never_changes_an_entry_the_dictionary_already_has() {
             *held.entry(stroke).or_default() += 1;
         }
     }
-    for q in questions.iter().filter(|q| !kept.contains(&q.text.as_str())) {
+    let awkward: Vec<&str> = generated.questions.awkward.iter().map(|(t, _)| t.as_str()).collect();
+    for q in questions.iter().filter(|q| !kept.contains(&q.text.as_str()) && !awkward.contains(&q.text.as_str())) {
         assert_eq!(held.get(&q.stroke), Some(&1), "{} {}", q.text, render_outline(&[q.stroke]));
     }
 }

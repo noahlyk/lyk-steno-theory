@@ -165,9 +165,10 @@ fn print_summary(setup: &Setup, generated: &Generated) {
     }
     let questions = &generated.questions;
     println!(
-        "  grammar questions (the number bar down): {} placed after the merged pairs, {} kept as the entry they already are, {} left out",
+        "  grammar questions (the number bar down): {} placed after the merged pairs, {} kept as the entry they already are, {} left out for a number bar no index or middle finger can reach, {} left out otherwise",
         questions.added,
         questions.kept.len(),
+        questions.awkward.len(),
         questions.unplaced.len()
     );
     for (text, outline) in &questions.kept {

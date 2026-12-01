@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import * as P from './js/trainer.js';
 import { needsHyphen } from './js/steno.js';
 import { decodeReport, REPORT_ID } from './js/hid.js';
-import { formatStroke, parseBarOutline, parseOutline, parseStroke } from './js/steno.js';
-import { auxChoices, phraseText } from './js/grammar.js';
+import { formatStroke, parseBarOutline, parseBarStroke, parseOutline, parseStroke } from './js/steno.js';
+import { auxChoices, barComfortable, phraseText } from './js/grammar.js';
 import { describe, explain, leading, tokens } from './js/phrasing.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -130,10 +130,19 @@ for (const id of refListed.filter((i) => refFiles.includes(i))) {
     const text = phraseText(grammar, who, keys, past, neg, verb, ask);
     if (text === null) continue;
     // a question a merged pair already writes (`do you`) is that entry, not a grammar stroke
-    if (!(text in grammar.entries) && !(text in grammar.merged)) fail(`grammar: the composer writes "${text}" but the dictionary has no stroke for it`);
+    if (!(text in grammar.entries) && !(text in grammar.merged)) {
+      // a question is left out when the number bar has no comfortable finger: the statement's keys say so
+      const statement = ask ? grammar.entries[phraseText(grammar, who, keys, past, neg, verb, false)] : null;
+      if (!(statement && !barComfortable(parseStroke(statement)))) fail(`grammar: the composer writes "${text}" but the dictionary has no stroke for it`);
+      continue;
+    }
     reached.add(text);
   }
-  for (const text of Object.keys(grammar.entries)) if (!reached.has(text)) noneWithNo.push(text);
+  for (const [text, stroke] of Object.entries(grammar.entries)) {
+    if (!reached.has(text)) noneWithNo.push(text);
+    // every question stroke in the dictionary has a comfortable number bar
+    if (stroke.startsWith('#') && !barComfortable(parseBarStroke(stroke))) fail(`grammar: "${text}" (${stroke}) has no comfortable finger for the number bar`);
+  }
   if (noneWithNo.length) fail(`grammar: ${noneWithNo.length} dictionary phrases the composer cannot make, e.g. ${noneWithNo.slice(0, 3).join(', ')}`);
 }
 
@@ -156,9 +165,9 @@ for (const id of refListed.filter((i) => refFiles.includes(i))) {
   same('She has been going', 'she has been', 3);
   if (describe(explain(grammar, 'SWRAB')) !== 'SWR starter (I) + A auxiliary (can) + -B verb (be)') fail(`phrasing: SWRAB is ${describe(explain(grammar, 'SWRAB'))}`);
   if (describe(explain(grammar, '#KPWRA')) !== '# question + KPWR starter (you) + A auxiliary (can)') fail(`phrasing: #KPWRA is ${describe(explain(grammar, '#KPWRA') ?? [])}`);
-  if (grammar.entries['can you'] !== '#KPWRA' || grammar.entries["isn't it"] !== '#KPWH*B' || grammar.merged['do you'] !== 'UD') fail('phrasing: a question has the wrong stroke');
+  if (grammar.entries['can you'] !== '#KPWRA' || grammar.entries["doesn't it"] !== '#KPWH*' || grammar.merged['do you'] !== 'UD') fail('phrasing: a question has the wrong stroke');
   same('can you make it', 'can you make', 3);
-  same("isn't it", "isn't it", 2);
+  same("doesn't it", "doesn't it", 2);
   if (describe(explain(grammar, 'SWRA*EFB')) !== 'SWR starter (I) + AE auxiliary (could) + * not + -FB verb (have been)') fail('phrasing: SWRA*EFB is explained wrongly');
   if (explain(grammar, 'KAT') !== null || explain(grammar, '-B') !== null) fail('phrasing: a stroke that is not the grammar\'s is explained');
   if (tokens("It's \"fine\"").join(' ') !== "it's fine") fail('phrasing: tokens');

@@ -3337,6 +3337,31 @@ strokes. Choices:
   then the question stroke). The independent port in `tools/phrasing_prototype.py` checks all 7,496
   strokes (0 different).
 
+## Questions need a number bar a finger can reach (2026-11-30)
+
+The `#` question flag (2026-11-23) was placed on every statement stroke, 3,738 of them, with no
+check that the bar could be pressed. On a QWERTY steno board `#` is the number row, two rows above
+the home row, pressed by a finger the stroke leaves idle. The ergonomics module had no number-bar
+term, so it scored `#KPWRA` and `KPWRA` the same. Measured over the 3,738 strokes: 1,463 have an
+idle index finger, 1,197 an idle middle finger, 550 only a ring, 429 only a pinky, 99 no free finger.
+
+- **A question is placed only if an index or middle finger is free** (`ergonomics::number_bar_finger`,
+  `grammar::comfortable`): 2,660 of the 3,738 (6,418 grammar strokes in all). The ring finger is out
+  because it has the least independence, and a number key pressed with it while its neighbours hold
+  keys is the awkward case; the pinky is the far corner. The cutoff is one function: loosening it to
+  allow the ring brings 550 back, among them *isn't it* and *have you been*.
+- **It costs almost nothing in use.** Of the author's own question use (1,403 occurrences over 4,546
+  messages, aggregate counts), 95% land on a stroke with a free index finger and all but one use on
+  index or middle; *can you* `#KPWRA` has the whole right hand free. The left-out ones are the
+  rare tail (negatives of *it/she/he*, *have been*, verbs with a long right bank).
+- **The left-out questions are the two words**, as before this entry; nothing already known moved.
+  Merged pairs keep their entries as before.
+- The ergonomics module, the Python prototype (`bar_comfortable`) and the site composer
+  (`barComfortable`) each hold the rule and are checked against each other: the prototype and the
+  generator agree on all 6,418 strokes, the site check proves every question entry passes the rule.
+- Not changed: the scorer's total for a stroke still ignores `#`; the bar is judged by whether a
+  finger can reach it, not priced. Any new phrase that carries `#` should be checked the same way.
+
 ## Native engine command names; `{:back}` on `PW*FP` (2026-11-22)
 
 keymux now spells its engine commands natively, so `commands.json` writes `PHRO*F` as

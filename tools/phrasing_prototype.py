@@ -105,6 +105,22 @@ def question_words(subject, person, aux, past, negative, verb, spec):
     return around(do, subject) + f' {verb}'
 
 
+# the finger of each key (QWERTY steno, the star on the right index), for the number bar
+LEFT_FINGER = {'S': 'pinky', 'T': 'ring', 'K': 'ring', 'P': 'middle', 'W': 'middle', 'H': 'index', 'R': 'index'}
+RIGHT_FINGER = {'F': 'index', 'R': 'index', 'P': 'middle', 'B': 'middle', 'L': 'ring', 'G': 'ring',
+                'T': 'pinky', 'S': 'pinky', 'D': 'pinky', 'Z': 'pinky'}
+
+
+def bar_comfortable(outline):
+    """Whether the number bar of a question stroke has a finger that reaches it comfortably: an index or
+    middle finger the stroke leaves free (a ring or a pinky two rows up is not worth teaching)."""
+    m = re.match(r'^([STKPWHR]*)([AO]*)(\*?)(-?)([EU]*)([FRPBLGTSDZ]*)$', outline.lstrip('#'))
+    left, _, star, _, _, right = m.groups()
+    busy_left = {LEFT_FINGER[k] for k in left}
+    busy_right = {RIGHT_FINGER[k] for k in right} | ({'index'} if star else set())
+    return any(f not in busy_left or f not in busy_right for f in ('index', 'middle'))
+
+
 def entries(questions=False):
     """Every (outline, text) the grammar writes: its statements, or with `questions` the same strokes
     with the number bar down and the words in question order."""
@@ -160,12 +176,14 @@ def entries(questions=False):
 def cross_check(directory):
     """Every stroke the generator wrote to `directory/02-lyk-phrasing.json` against this prototype's:
     prints each difference and returns how many there are."""
-    built = json.load(open(os.path.join(directory, '02-lyk-phrasing.json')))
+    # the dictionary's keys may be in the short notation: read back to raw keys by the shared reader
+    files = lyk_out.role_files(directory)
+    built = files['phrasing']
     spec = entries()
     assert len(set(spec.values())) == len(spec), 'two strokes write the same phrase'
     # a question a merged pair already writes (`do you`, `are you`) keeps that entry and is not a grammar stroke
-    merged = {t.lower() for t in json.load(open(os.path.join(directory, '02-lyk-phrases.json'))).values()}
-    asked = {o: t for o, t in entries(questions=True).items() if t.lower() not in merged}
+    merged = {t.lower() for t in files['phrases'].values()}
+    asked = {o: t for o, t in entries(questions=True).items() if t.lower() not in merged and bar_comfortable(o)}
     assert len(set(asked.values())) == len(asked) and not set(asked.values()) & set(spec.values()), 'a question reads as another phrase'
     spec.update(asked)
     bad = 0

@@ -85,6 +85,20 @@ function statementText(g, who, modalKeys, past, neg, verb) {
   return `${subject} ${past ? ed : third ? s3 : base}`;
 }
 
+const FINGERS = {
+  'S-': ['L', 'pinky'], 'T-': ['L', 'ring'], 'K-': ['L', 'ring'], 'P-': ['L', 'middle'], 'W-': ['L', 'middle'],
+  'H-': ['L', 'index'], 'R-': ['L', 'index'],
+  '-F': ['R', 'index'], '-R': ['R', 'index'], '*': ['R', 'index'], '-P': ['R', 'middle'], '-B': ['R', 'middle'],
+  '-L': ['R', 'ring'], '-G': ['R', 'ring'], '-T': ['R', 'pinky'], '-S': ['R', 'pinky'], '-D': ['R', 'pinky'], '-Z': ['R', 'pinky'],
+};
+
+/** Whether a statement's keys leave an index or middle finger free to press the number bar (`#`): a question whose
+ *  bar needs a ring or a pinky is not in the dictionary. Mirrors `comfortable` in src/phrases/grammar.rs. */
+export function barComfortable(keys) {
+  const busy = new Set([...keys].filter((k) => FINGERS[k]).map((k) => FINGERS[k].join(' ')));
+  return ['index', 'middle'].some((f) => !busy.has(`L ${f}`) || !busy.has(`R ${f}`));
+}
+
 /** The composer block. */
 export function grammarComposer() {
   const box = el('div', { class: 'try gcomp' }, el('div', { class: 'try__title' }, 'Build a stroke'));
@@ -117,7 +131,9 @@ export function grammarComposer() {
       const verb = verbs[Number(verbS.value)][0];
       const text = phraseText(g, who, keys, past, notB.checked, verb, askB.checked);
       const stroke = text ? (g.entries[text] ?? g.merged[text] ?? null) : null;
-      out.replaceChildren(...(stroke ? [...chip(`${text}|${stroke}`)] : [el('span', { class: 'word' }, 'the grammar writes nothing here')]));
+      const awkward = text && askB.checked && !stroke && phraseText(g, who, keys, past, notB.checked, verb, false);
+      out.replaceChildren(...(stroke ? [...chip(`${text}|${stroke}`)] : [el('span', { class: 'word' },
+        awkward ? `no question stroke for "${text}": the number bar would need a ring or pinky finger` : 'the grammar writes nothing here')]));
       const parsed = stroke ? parseBarStroke(stroke) : null;
       if (parsed) board.show(parsed); else board.clear();
     };

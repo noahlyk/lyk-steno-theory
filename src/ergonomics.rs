@@ -265,6 +265,44 @@ fn hands(bits: u32) -> ([FingerState; 4], [FingerState; 4]) {
     (left, right)
 }
 
+/// A finger that can press the number bar (`#`) while the rest of the stroke is held, best first.
+///
+/// On a QWERTY steno board `#` is the number row, a key two rows above the home row for every
+/// finger, so it is pressed by a finger the stroke leaves idle: the index and middle fingers
+/// reach it easily, the ring finger less so and the pinky badly. The thumbs hold the vowels and
+/// never press it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum BarFinger {
+    Index,
+    Middle,
+    Ring,
+    Pinky,
+}
+
+/// The most comfortable finger `stroke` leaves free to press the number bar, or `None` when every
+/// finger is on a key of the stroke. The bar itself, the join key and the spelling marker are not
+/// part of what is asked. The same finger states as [`score`], so the two never disagree about
+/// which finger holds which key.
+#[must_use]
+pub fn number_bar_finger(stroke: Stroke) -> Option<BarFinger> {
+    let bits = stroke.0 & !(Stroke::JOIN | Stroke::SPELL | 1);
+    let (left, right) = hands(bits);
+    // each hand pinky to index on the left, index to pinky on the right
+    [
+        (left[3], BarFinger::Index),
+        (right[0], BarFinger::Index),
+        (left[2], BarFinger::Middle),
+        (right[1], BarFinger::Middle),
+        (left[1], BarFinger::Ring),
+        (right[2], BarFinger::Ring),
+        (left[0], BarFinger::Pinky),
+        (right[3], BarFinger::Pinky),
+    ]
+    .into_iter()
+    .find(|(state, _)| state.is_none())
+    .map(|(_, finger)| finger)
+}
+
 /// Scores one stroke's physical comfort. Independent of word, frequency, or key count - just the
 /// shape of the keys actually held down.
 #[must_use]

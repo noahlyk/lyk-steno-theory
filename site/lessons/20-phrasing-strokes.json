@@ -78,7 +78,7 @@
     },
     {
       "t": "p",
-      "x": "Hold `#` (the number bar) with any phrase and it comes out as a question: the auxiliary first, then the starter. [[you can|KPWRA]] is *you can*; [[can you|#KPWRA]] is the same stroke plus `#`. Nothing else changes: starter, vowels, star and verb are where they were."
+      "x": "Hold `#` (the number row) with a phrase whose keys leave a finger free for it, and it comes out as a question: the auxiliary first, then the starter. [[you can|KPWRA]] is *you can*; [[can you|#KPWRA]] is the same stroke plus `#`. Nothing else changes: starter, vowels, star and verb are where they were."
     },
     {
       "t": "table",
@@ -99,9 +99,9 @@
           "[[it is|KPWH-B]]"
         ],
         [
-          "[[isn't it|#KPWH*B]]",
-          "`#KPWH*B`",
-          "[[it isn't|KPWH*B]]"
+          "[[doesn't it|#KPWH*]]",
+          "`#KPWH*`",
+          "[[it doesn't|KPWH*]]"
         ],
         [
           "[[do you think|#KPWR-PBG]]",
@@ -109,9 +109,9 @@
           "[[you think|KPWR-PBG]]"
         ],
         [
-          "[[have I been|#SWR-FB]]",
-          "`#SWR-FB`",
-          "[[I have been|SWR-FB]]"
+          "[[do I have|#SWR-F]]",
+          "`#SWR-F`",
+          "[[I have|SWR-F]]"
         ],
         [
           "[[did he say|#STWHES]]",
@@ -122,7 +122,7 @@
     },
     {
       "t": "p",
-      "x": "Only an auxiliary can open a question, so a plain verb takes *do*: *you think* becomes *do you think*, *he said* becomes *did he say*, *I have* becomes *do I have*. *have been* keeps its *have* (*have I been*). Twenty common questions already have their own stroke and keep it: [[do you|UD]], [[are you|R*U]], [[can we|KWAOE]], [[is there|STHR*]]. *what*, *how* and *why* are their own stroke, then the question: two strokes. Details and the full list: [questions](#/ref/phrases/questions)."
+      "x": "Only an auxiliary can open a question, so a plain verb takes *do*: *you think* becomes *do you think*, *he said* becomes *did he say*, *I have* becomes *do I have*. *have been* keeps its *have* (*has there been*). Twenty common questions already have their own stroke and keep it: [[do you|UD]], [[are you|R*U]], [[can we|KWAOE]], [[is there|STHR*]]. *what*, *how* and *why* are their own stroke, then the question: two strokes. Details and the full list: [questions](#/ref/phrases/questions). A question is in the dictionary only when an index or middle finger is free to press the number bar: 2,660 are, and the rest (*have you been*, *isn't it*) are the two words."
     },
     {
       "t": "h",
@@ -138,7 +138,7 @@
     },
     {
       "t": "p",
-      "x": "The generator fixes the grammar's 3,758 strokes before any word settles, as it does the suffix strokes, so every one is placed and a word whose own candidates landed on one took its next outline: 122 words changed an outline, and of the 5,000 commonest only {{pity}} and {{impress}} moved their primary. The merged two-word phrases leave the texts the grammar writes to it (*it is* is [[it is|KPWH-B]]). Every word keeps an outline. The 3,738 question strokes (`#` plus a statement's keys) are placed last, after the merged pairs and every word: the bar is free on all of them and a question that already has an entry keeps it."
+      "x": "The generator fixes the grammar's 3,758 strokes before any word settles, as it does the suffix strokes, so every one is placed and a word whose own candidates landed on one took its next outline: 122 words changed an outline, and of the 5,000 commonest only {{pity}} and {{impress}} moved their primary. The merged two-word phrases leave the texts the grammar writes to it (*it is* is [[it is|KPWH-B]]). Every word keeps an outline. The 2,660 question strokes (`#` plus a statement's keys) are placed last, after the merged pairs and every word: the bar is free on all of them and a question that already has an entry keeps it."
     },
     {
       "t": "h",
