@@ -1,5 +1,5 @@
 //! lyk's outline join: a keymux mod (a plugin that reads no words, see keymux's
-//! `docs/plugins/README.md`). While `{:outline:next}` (`PHRO*PBT`) or `{:outline:explain}`
+//! `docs/plugins/README.md`). While `{:outline:next}` (`PHRO*PBT`, or `PHRO*PBTS` in keys) or `{:outline:explain}`
 //! (`PHRO*EPBT`) is showing the next word's outline, every stroke with the join key `+` is part of
 //! that word: `TPHAT/+STKPWAEUGS` is named whole even where the solver does not read the run as
 //! one word and keymux would start a new translation with the `+` stroke.

@@ -280,7 +280,8 @@ fn firstup_marker_is_only_on_key_commands_and_comes_first() {
         .map(|(o, _)| o.as_str())
         .collect();
     let want: std::collections::BTreeSet<&str> =
-        ["PHRO*L", "PHRO*LS", "PHRO*LD", "PHRO*T", "PHRO*B", "PHRO*RPB", "PHRO*PBT", "PHRO*EPBT", "PHR*UP", "PHRUPD"]
+        ["PHRO*L", "PHRO*LS", "PHRO*LD", "PHRO*T", "PHRO*B", "PHRO*RPB", "PHRO*PBT", "PHRO*EPBT",
+            "PHRO*RPBS", "PHRO*PBTS", "PHRO*EPBTS", "PHRO*R", "PHRO*RS", "PHR*UP", "PHRUPD"]
             .into_iter()
             .collect();
     assert_eq!(marked_controls, want, "first-up controls changed: update the Reference too");
@@ -343,6 +344,11 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         ("PHRO*RPB", "{:firstup:except=PHRO*}{:transparent}{:outline:last}"),
         ("PHRO*PBT", "{:firstup:except=PHRO*}{:transparent}{:outline:next}"),
         ("PHRO*EPBT", "{:firstup:except=PHRO*}{:transparent}{:outline:explain}"),
+        ("PHRO*RPBS", "{:firstup:except=PHRO*}{:transparent}{:outline:last:keys}"),
+        ("PHRO*PBTS", "{:firstup:except=PHRO*}{:transparent}{:outline:next:keys}"),
+        ("PHRO*EPBTS", "{:firstup:except=PHRO*}{:transparent}{:outline:explain:keys}"),
+        ("PHRO*R", "{:firstup:except=PHRO*}{:transparent}{:outline:raw}"),
+        ("PHRO*RS", "{:firstup:except=PHRO*}{:transparent}{:outline:raw:keys}"),
         ("PHRO*PLZ", "{:transparent}{:engine:unload}"),
     ];
     for (outline, value) in expected {
@@ -363,12 +369,13 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
                 | "tape:show" | "tape:hide" | "tape:toggle" | "tape:clear"
                 | "keyboard:show" | "keyboard:hide" | "keyboard:toggle"
                 | "lookup:open" | "lookup:close" | "lookup:toggle"
-                | "outline:last" | "outline:next" | "outline:explain"
+                | "outline:last" | "outline:next" | "outline:explain" | "outline:raw"
+                | "outline:last:keys" | "outline:next:keys" | "outline:explain:keys" | "outline:raw:keys"
                 | "engine:unload"
         );
         assert!(valid && rest.matches('{').count() == 1, "{outline}: {value:?} is not a Keymux control");
     }
-    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented thirteen");
+    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented eighteen");
     for (outline, value) in [
         ("R*EUD", "{:redo}"),
         ("TK*UP", "{:undo_word}"),
@@ -390,7 +397,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
     for freed in ["PHRO*PB", "TKUPT"] {
         assert!(!reserved.contains_key(freed), "{freed} should be free");
     }
-    assert_eq!(commands.len(), 87, "commands.json entry count changed: update the Reference (87 strokes)");
+    assert_eq!(commands.len(), 92, "commands.json entry count changed: update the Reference (92 strokes)");
 }
 
 /// `Setup::load` fills in a translated MFA/WikiPron pronunciation (see `crate::ipa` and
