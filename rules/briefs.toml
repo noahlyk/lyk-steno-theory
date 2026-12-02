@@ -340,7 +340,7 @@ onchocerciasis = "O*PBG/SERBG/AOEUS/EUS"  # Plover's own
 hippopotomonstrosesquipedaliophobia = "H*EUP/H*EUP"  # the Stan theory's own: the hippo stroke twice
 
 # Vanity outlines for a band's name, as one stroke: `KP`+`SR` is X and V, then A, L, G
-# (`xavleg`'s sounds, ZAV-lehg). The long name takes the skeleton, its short name the same chord
-# with the E.
-xavlegbmaofffassssitimiwoamndutroabcwapwaeiippohfffx = "SKPRALG"
-xavleg = "SKPRAELG"
+# (`xavleg`'s sounds, ZAV-lehg). The long name takes the full sounds with the E, its short name the
+# skeleton without it.
+xavlegbmaofffassssitimiwoamndutroabcwapwaeiippohfffx = "SKPRAELG"
+xavleg = "SKPRALG"
