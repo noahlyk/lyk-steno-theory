@@ -289,7 +289,7 @@ fn solver_agrees_with_entries(every_nth: usize, allowed: usize) {
     let chords: Vec<String> = hard_suffixes(fx).into_iter().map(|(chord, _)| chord).collect();
     let mut words: Vec<(&str, &str)> = Vec::new();
     for (name, map) in fx.files.in_order.iter().rev() {
-        if ["words", "short", "alternates", "extras"].iter().any(|k| name.contains(k)) {
+        if ["memorized", "words", "short", "alternates", "extras"].iter().any(|k| name.contains(k)) {
             // An outline with a lone `+` (the lock) or `+*` (the late star) stroke, or a starred suffix chord,
             // in it is read by the solver with that stroke as the lock, the star or the suffix: what the entry spells there is the
             // dictionary's alone (the entry wins: guarantee 1)
@@ -393,7 +393,7 @@ fn contract_full_2_the_solver_reads_only_what_has_no_entry() {
 fn stem_words(fx: &Fixture, count: usize) -> Vec<(String, String)> {
     let mut all: BTreeMap<&str, &str> = BTreeMap::new();
     for (name, map) in fx.files.in_order.iter().rev() {
-        if ["words", "short", "alternates", "extras"].iter().any(|k| name.contains(k)) {
+        if ["memorized", "words", "short", "alternates", "extras"].iter().any(|k| name.contains(k)) {
             for (outline, text) in map {
                 if !outline.starts_with('+') && !outline.contains("/+") && text.len() > 2 && text.chars().all(|c| c.is_ascii_lowercase()) {
                     all.insert(outline, text);

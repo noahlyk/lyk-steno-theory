@@ -16,14 +16,23 @@ use std::collections::HashMap;
 /// per word, stable and already heavily tested - and that is what phrase-briefing is built on. See
 /// `site/reference/phrases.json`'s "why primary-only" section for the full reasoning.
 pub fn primary_single_strokes(entries: &[Entry]) -> HashMap<&str, Stroke> {
-    entries
+    let single = |e: &Entry| match e.outline[..] {
+        [stroke] => Some(stroke),
+        _ => None,
+    };
+    let mut primary: HashMap<&str, Stroke> = entries
         .iter()
         .filter(|e| matches!(e.origin, Origin::Brief | Origin::Rules | Origin::Spelling | Origin::Ladder(_) | Origin::Family))
-        .filter_map(|e| match e.outline[..] {
-            [stroke] => Some((e.word.as_str(), stroke)),
-            _ => None,
-        })
-        .collect()
+        .filter_map(|e| Some((e.word.as_str(), single(e)?)))
+        .collect();
+    // A memorized word's own outline (`rules/memorized.toml`) is its primary.
+    for (word, e) in crate::generate::memorized_primaries(entries) {
+        match single(e) {
+            Some(stroke) => primary.insert(word, stroke),
+            None => primary.remove(word),
+        };
+    }
+    primary
 }
 
 /// Each word's own settled *primary* outline, any length - the generalized counterpart of
@@ -35,11 +44,16 @@ pub fn primary_single_strokes(entries: &[Entry]) -> HashMap<&str, Stroke> {
 /// leaves every later stroke (join bits included) untouched, real, shipped, tested code this
 /// mirrors rather than a new risk. See `site/reference/phrases.json`.
 pub fn primary_outlines(entries: &[Entry]) -> HashMap<&str, &[Stroke]> {
-    entries
+    let mut primary: HashMap<&str, &[Stroke]> = entries
         .iter()
         .filter(|e| matches!(e.origin, Origin::Brief | Origin::Rules | Origin::Spelling | Origin::Ladder(_) | Origin::Family))
         .map(|e| (e.word.as_str(), e.outline.as_slice()))
-        .collect()
+        .collect();
+    // A memorized word's own outline (`rules/memorized.toml`) is its primary.
+    for (word, e) in crate::generate::memorized_primaries(entries) {
+        primary.insert(word, e.outline.as_slice());
+    }
+    primary
 }
 
 /// One eligible phrase candidate: the two words' own primary strokes OR'd together, when

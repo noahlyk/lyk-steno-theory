@@ -30,7 +30,7 @@ REFERENCE = sorted(p for p in glob.glob(os.path.join(SITE, 'reference', '*.json'
 TOP = 12000  # words in the lookup
 JOINS_PER_WORD = 12  # backups kept per common word for the engine
 # in the order an outline's word is decided when two roles write the same outline
-ENGINE_ROLES = ['words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates']
+ENGINE_ROLES = ['memorized', 'words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates']
 LETTER = re.compile(r'^(\{>\})?\{&.\}$')
 
 
@@ -204,7 +204,7 @@ def main():
     check_only = '--check' in sys.argv
     require_fresh()
     files = role_files()
-    for role in ('words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates', 'backups'):
+    for role in ('memorized', 'words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates', 'backups'):
         if not files.get(role):
             sys.exit(f'{STALE}\n  (02-lyk-{role}.json is missing or empty)')
     by_word = defaultdict(lambda: defaultdict(set))  # word -> outline -> roles
@@ -239,13 +239,18 @@ def main():
     words = {}
     for w in pick:
         outs = by_word[w]
-        main = [o for o, r in outs.items() if r & {'words', 'short', 'suffixes', 'phrases', 'phrasing'}]
+        # a memorized outline (rules/memorized.toml) is the word's outline whenever it has one
+        main = [o for o, r in outs.items() if 'memorized' in r] or \
+            [o for o, r in outs.items() if r & {'words', 'short', 'suffixes', 'phrases', 'phrasing'}]
+        first = min(main, key=cost) if main else None
+        # a memorized word's other memorized outlines come before its extras
+        more = sorted((o for o in main if o != first and 'memorized' in outs[o]), key=cost)
         extra = [o for o, r in outs.items() if r & {'extras', 'alternates'} and o not in main]
         joins = [o for o, r in outs.items() if r & {'backups'} and o not in main and o not in extra]
         row = []
-        if main:
-            row.append(min(main, key=cost))
-        row += sorted(extra, key=cost)[:2]
+        if first:
+            row.append(first)
+        row += (more + sorted(extra, key=cost))[:max(2, len(more))]
         row += sorted(joins, key=cost)[:3]
         if row:
             words[w] = row

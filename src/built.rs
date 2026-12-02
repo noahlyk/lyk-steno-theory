@@ -23,6 +23,7 @@ use std::path::Path;
 /// (`generate::priority`), and a suffix never counts as a word.
 const fn origin_of(role: Role) -> Origin {
     match role {
+        Role::Memorized => Origin::Memorized,
         Role::Words => Origin::Rules,
         Role::Short => Origin::Short(Step::Skeleton),
         Role::Alternates => Origin::Alternate,
@@ -104,7 +105,7 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>> {
             } else {
                 word.to_lowercase()
             };
-            if matches!(role, Role::Words | Role::Short) {
+            if matches!(role, Role::Memorized | Role::Words | Role::Short) {
                 let held = fewest.entry(word.clone()).or_insert(usize::MAX);
                 *held = (*held).min(strokes.len());
             }

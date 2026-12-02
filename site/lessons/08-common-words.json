@@ -30,11 +30,11 @@
     ] },
     { "t": "h", "x": "More every day" },
     { "t": "table", "head": ["Word", "Stroke", "Word", "Stroke", "Word", "Stroke"], "rows": [
-      ["{{there}}", "[[there|THR]]", "{{their}}", "[[their|THAER]]", "{{then}}", "[[then|THEB]]"],
+      ["{{there}}", "[[there|THR]]", "{{their}}", "[[their|THAER]]", "{{then}}", "[[then|THEPB]]"],
       ["{{them}}", "[[them|THEP]]", "{{these}}", "[[these|THEZ]]", "{{some}}", "[[some|SPH]]"],
       ["{{would}}", "[[would|WO]]", "{{could}}", "[[could|KO]]", "{{said}}", "[[said|SAEUD]]"],
       ["{{one}}", "[[one|WUPB]]", "{{two}}", "[[two|TWO]]", "{{your}}", "[[your|HUR]]"],
-      ["{{like}}", "[[like|HRAOEU]]", "{{look}}", "[[look|HRAOBG]]", "{{make}}", "[[make|AEUBG]]"],
+      ["{{like}}", "[[like|HRAOEUBG]]", "{{look}}", "[[look|HRAOBG]]", "{{make}}", "[[make|AEUBG]]"],
       ["{{time}}", "[[time|TAOEUPL]]", "{{people}}", "[[people|PEPL]]", "{{water}}", "[[water|WAUR]]"],
       ["{{get}}", "[[get|ET]]", "{{come}}", "[[come|KUPL]]", "{{day}}", "[[day|AEU]]"],
       ["{{just}}", "[[just|UFT]]", "{{very}}", "[[very|SRE]]", "{{because}}", "[[because|AUS]]"]
@@ -60,8 +60,8 @@
       ["this", "TH"], ["have", "SR"], ["she", "SHE"], ["we", "WE"], ["they", "THE"], ["at", "AT"], ["as", "AZ"], ["or", "OR"],
       ["on", "OB"], ["from", "PR"], ["by", "PWEU"], ["but", "UT"], ["not", "OT"], ["what", "WHA"], ["so", "SO"], ["no", "PHO"],
       ["my", "PHEU"], ["when", "WH"], ["which", "KH"], ["who", "HO"], ["her", "HER"], ["him", "HEUPL"], ["his", "HEUZ"],
-      ["there", "THR"], ["their", "THAER"], ["then", "THEB"], ["them", "THEP"], ["these", "THEZ"], ["some", "SPH"],
-      ["would", "WO"], ["could", "KO"], ["said", "SAEUD"], ["one", "WUPB"], ["two", "TWO"], ["your", "HUR"], ["like", "HRAOEU"],
+      ["there", "THR"], ["their", "THAER"], ["then", "THEPB"], ["them", "THEP"], ["these", "THEZ"], ["some", "SPH"],
+      ["would", "WO"], ["could", "KO"], ["said", "SAEUD"], ["one", "WUPB"], ["two", "TWO"], ["your", "HUR"], ["like", "HRAOEUBG"],
       ["look", "HRAOBG"], ["make", "AEUBG"], ["time", "TAOEUPL"], ["people", "PEPL"], ["water", "WAUR"], ["get", "ET"],
       ["come", "KUPL"], ["day", "AEU"], ["just", "UFT"], ["very", "SRE"], ["because", "AUS"]
     ]

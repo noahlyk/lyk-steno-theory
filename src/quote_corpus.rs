@@ -494,7 +494,10 @@ fn extracted_passages() -> Vec<String> {
 const EXTRACTED: Bar = Bar {
     passage_win: [76.0, 90.0],
     word_fewer_keys: [20.0, 32.0],
-    word_more_keys_max: [7.2, 3.4],
+    // 7.2 until `rules/memorized.toml`: the typist's memorized outlines are often longer than the
+    // cheapest one on purpose (*than* `ÞAN` over `THAP`), which put 7.9% of words over Plover's.
+    // A cost of the typist's choice, not of the theory (see `docs/decisions.md`).
+    word_more_keys_max: [8.0, 3.4],
     savings: [6.0, 13.0],
 };
 

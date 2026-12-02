@@ -461,10 +461,11 @@ mod tests {
         for query in ["FLĪT", "TPHRAOEUT"] {
             assert!(self::lines(query, ALL, false, false)[1].contains("\"flight\""), "{query}");
         }
-        // `nature`: its first outline attributed to its sounds, `TPHRAEUFP` not (raw)
+        // `nature`: an outline attributed to its sounds, `TPHAEURT` not (raw); its first line is
+        // the memorized `TPHAUR` (`rules/memorized.toml`)
         let nature = self::lines("nature", ALL, false, false);
-        assert_eq!(nature[1].split_whitespace().nth(1), Some("NĀČ"), "known from its sounds: {nature:?}");
-        assert!(nature.iter().any(|l| l.split_whitespace().next() == Some("TPHRAEUFP")), "{nature:?}");
+        assert!(nature.iter().any(|l| l.split_whitespace().any(|t| t == "NĀČ")), "known from its sounds: {nature:?}");
+        assert!(nature.iter().any(|l| l.split_whitespace().next() == Some("TPHAEURT")), "{nature:?}");
         // A brief stays raw, and so does a stroke no entry has, though both read as input short
         let enemy = self::lines("enemy", ALL, false, false);
         assert_eq!(enemy[1].split_whitespace().nth(1), Some("TPHAEPL"), "{enemy:?}");

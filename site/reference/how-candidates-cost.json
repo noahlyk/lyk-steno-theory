@@ -71,8 +71,7 @@
     ] },
     { "t": "p", "x": "At 25 these trades do not happen. Words moved to a one-stroke form as a result (current build):" },
     { "t": "table", "head": ["Word", "Outline"], "rows": [
-      ["[[like|HRAOEU]]", "one stroke"],
-      ["[[day|AEU]]", "one stroke"],
+            ["[[day|AEU]]", "one stroke"],
       ["[[better|PWERT]]", "one stroke"]
     ] },
     { "t": "p", "x": "Trades can also go the other way: a rare word may take a longer form so a commoner word holds the one-stroke form." },

@@ -1,0 +1,118 @@
+{
+ "id": "memorized",
+ "title": "Memorized outlines",
+ "goal": "The outlines you have drilled into muscle memory: how they are listed, what they outrank, and what happens to the word's other outlines.",
+ "blocks": [
+  {
+   "t": "h",
+   "x": "Two lists, two meanings"
+  },
+  {
+   "t": "table",
+   "head": [
+    "List",
+    "File",
+    "Whose",
+    "Can the generator move it?"
+   ],
+   "rows": [
+    [
+     "**Memorized outlines**",
+     "`rules/memorized.toml`",
+     "the person typing: strokes drilled into muscle memory",
+     "never"
+    ],
+    [
+     "**Briefs**",
+     "`rules/briefs.toml`",
+     "the theory: short forms it chose (see [briefs](#/ref/briefs))",
+     "a *set* brief is fixed until the theory is revised; a `plover`/`lapwing` source still competes"
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "x": "A memorized outline outranks every brief and every generated outline. When a word is in both lists, its brief is ignored."
+  },
+  {
+   "t": "h",
+   "x": "The file"
+  },
+  {
+   "t": "pre",
+   "x": "[word]\nthan = [\"THAPB\"]           # = ÞAN\nchild = [\"KHAOEULD\"]       # = ČĪLD\ngeneral = [\"SKWRERL\", \"SKWREPBL\", \"EPBL\"]"
+  },
+  {
+   "t": "list",
+   "items": [
+    "Per word, a list of outlines in raw keys. The cheapest of them (strokes, then keys) is the word's outline: `lookup` lists it first and the site shows it as the way to write the word.",
+    "Every outline listed types the word, so a second habit for the same word (*general* `JERL` and `EPBL`) keeps working.",
+    "The comment after an entry gives lyk's short notation and the counts it was mined with. It is for reading only.",
+    "The file is built into `lyk`: after editing it, rebuild the binary (`cargo build --release`), then `lyk build` and `lyk deploy`."
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "x": "What a memorized outline outranks"
+  },
+  {
+   "t": "list",
+   "items": [
+    "It is fixed before everything except the [reserved strokes](#/ref/reserved-strokes), the standalone [suffixes](#/ref/suffixes) and the pronoun *I*: ahead of every brief, every phrasing-grammar stroke and every settled word.",
+    "Nothing can take it: not a phrase, not a family shape, not a word that would otherwise win the stroke on frequency.",
+    "A memorized outline that collides with a reserved stroke, a suffix or another word's memorized outline is a **hard build error** naming both."
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "x": "The word's other outlines are typo protection"
+  },
+  {
+   "t": "p",
+   "x": "A memorized word still gets other outlines, but only ones nobody else wants. It keeps competing in the [solver](#/ref/how-solver), with its frequency weight divided by **1,000,000** (`MEMORIZED_WEIGHT_DIVISOR` in `src/generate/mod.rs`). Even *the*, said about 25 million times, then bids like a word said 25 times. This is a weight, not a ban: a stroke no other word bids for stays with the memorized word."
+  },
+  {
+   "t": "list",
+   "items": [
+    "The outline it settles on is filed as an **extra** (`02-lyk-extras.json`), never as a second primary. *than* keeps `THAP` only while nothing else wants it; today the phrase *that that* takes it.",
+    "It reserves nothing for its extras, and the strokes rarer words give up go to other words first (see [extra one-stroke entries](#/ref/briefs)).",
+    "A phrase may take one of these extras at any rank. The loss is priced at the divided weight, and the word is not given another stroke in exchange."
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "x": "How the list was filled"
+  },
+  {
+   "t": "p",
+   "x": "From the steno tape (keymux's log of every stroke). A stroke counts as a **miss** only when it is undone and the next stroke is a different outline. Striking the same outline again after an undo is drilling, not a miss."
+  },
+  {
+   "t": "list",
+   "items": [
+    "Whole tape: struck 20+ times with at most 15% misses, typing that word at least 80% of the time, and still in use (5+ uses in the most recent stretch of the tape, or 100+ overall).",
+    "Last five days: kept 8+ times on 2+ days with at most 15% misses.",
+    "For a word already listed: every other outline kept for it in the last five days (10+ overall or 3+ recently, typing that word at least 60% of the time there).",
+    "Never: punctuation, commands, single letters, a reserved stroke or a suffix.",
+    "By hand: *than* `ÞAN`, *then* `ÞEN`, *lie* `LĪ`, *child* `ČĪLD`, *consider* `KHR`. A shorter outline you dropped on purpose (*child* `ĪLD`) is left out, so another word can have it."
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "kind": "rule",
+   "x": "Remove an outline from the list and it goes back to competing on cost like any other outline."
+  },
+  {
+   "t": "h",
+   "x": "In the built dictionary"
+  },
+  {
+   "t": "p",
+   "x": "`02-lyk-memorized.json` holds these entries and loads in keymux beside the other files. Read back from disk, an entry from this file always ranks as its word's outline."
+  }
+ ]
+}

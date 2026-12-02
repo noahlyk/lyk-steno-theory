@@ -1216,7 +1216,7 @@ mod tests {
     fn a_word_family_follows_three_rules() {
         for (outline, word, rule) in [
             ("PROBL", "probable", "a: brief"),
-            ("PROEBL", "probably", "a: brief"),
+            ("PR-BL", "probably", "a: brief"),
             ("PROB/+ABL", "probable", "c: prob-able"),
             ("PRO/+PWABL", "probable", "c: pro-bable"),
             ("PROB/+-BL", "probable", "b: prob + -able"),

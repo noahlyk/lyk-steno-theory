@@ -7,7 +7,7 @@ backup, joined ways in per word, and the share with two or more. See site/refere
 import sys
 import lyk_out
 
-ROLES = ['words', 'short', 'backups', 'alternates', 'extras']
+ROLES = ['memorized', 'words', 'short', 'backups', 'alternates', 'extras']
 files = lyk_out.role_files()
 outs = lyk_out.outlines_by_word(files, ROLES)
 syl = lyk_out.syllables()

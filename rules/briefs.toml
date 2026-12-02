@@ -1,5 +1,8 @@
-# Common words keep the short outlines people already know. They are pinned before the rules run,
-# and nothing generated can take their strokes.
+# Briefs: the theory's own short forms. A literal outline here is a *set brief*, fixed before the
+# rules run, and nothing generated can take its stroke; the theory may still revise it.
+#
+# The strokes the person typing has drilled into muscle memory live in rules/memorized.toml, which
+# outranks this file: a word listed there takes its memorized outline and its brief here is ignored.
 
 # How many of the most common words get a brief
 count = 1500

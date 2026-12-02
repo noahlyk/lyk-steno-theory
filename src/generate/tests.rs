@@ -143,7 +143,9 @@ fn the_acceptance_gate_reproduces_or_beats_every_removed_override() {
     // see `rules/briefs.toml`'s own `which = "KH"` entry and comment, which pins it back.
     let setup = crate::dictionary_fixture::setup();
     let lyk = crate::dictionary_fixture::cheapest();
-    for (word, overridden) in OVERRIDDEN_WORDS {
+    // A memorized word's outline is the typist's own, not the cost model's (`rules/memorized.toml`).
+    let memorized = super::Memorized::built_in().expect("rules/memorized.toml loads");
+    for (word, overridden) in OVERRIDDEN_WORDS.iter().filter(|(w, _)| !memorized.contains(w)) {
         let mut forced = parse_outline(overridden).expect("every override text parses");
         setup.rules.joined(&mut forced);
         let overridden_cost = candidate_cost(&forced);

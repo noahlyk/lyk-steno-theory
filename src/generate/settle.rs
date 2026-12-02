@@ -47,8 +47,12 @@ pub struct Pools<'a> {
     /// dictionaries vouch for past the frequency cut) are settled with them but not counted
     /// toward the guards on how much the solver has to arbitrate.
     pub common: usize,
-    /// How often each word is said, at least once (see `problem`).
+    /// How often each word is said, at least once, divided by `MEMORIZED_WEIGHT_DIVISOR` for a
+    /// memorized word: the weight the solver charges its candidates with (see `problem`).
     pub weights: Vec<u64>,
+    /// Whether each word has memorized outlines (`rules/memorized.toml`): its weight is already
+    /// divided down, and it takes no extras the commoner words gave up (see `fill::extras`).
+    pub memorized: Vec<bool>,
     /// The one-stroke texts a common word keeps for its extras (`fill::reserved_extras`), with the
     /// count of the commonest word that keeps each.
     pub reserved: HashMap<String, u64>,
@@ -73,7 +77,8 @@ impl<'a> Pools<'a> {
         let texts = candidates.iter().map(|list| list.iter().map(|c| render_outline(&c.outline)).collect()).collect();
         let (words, ranks): (Vec<&str>, Vec<usize>) = words.into_iter().unzip();
         let no_prose = vec![false; words.len()];
-        Self { words, ranks, candidates, texts, common, weights, reserved, no_prose }
+        let memorized = vec![false; words.len()];
+        Self { words, ranks, candidates, texts, common, weights, memorized, reserved, no_prose }
     }
 
     /// Whether the `i`th word leaves `text` alone: a rare word (said at most `RESERVE_MAX_COUNT`
@@ -170,7 +175,7 @@ pub fn settle(setup: &Setup, pools: &Pools, families: &Families, book: &mut Book
             book.reset(&base);
         }
         let open = open_words(pools, &offers, &holds, book);
-        contested = place(setup, open, book, &core);
+        contested = place(pools, open, book, &core);
     }
     let released = release(pools, base.entries, book);
     unstrand(pools, base.entries, book, &released);
@@ -182,8 +187,12 @@ pub fn settle(setup: &Setup, pools: &Pools, families: &Families, book: &mut Book
 /// prefixed word its prefix's stroke then its stem's outline (`rebuild` `RE/+PWHR`). `entries`
 /// must hold every settled primary.
 fn family_offers(families: &Families, entries: &[Entry]) -> HashMap<String, Vec<Vec<Stroke>>> {
-    let primary: HashMap<&str, &[Stroke]> =
+    let mut primary: HashMap<&str, &[Stroke]> =
         entries.iter().filter(|e| e.origin != Origin::Suffix).map(|e| (e.word.as_str(), e.outline.as_slice())).collect();
+    // A memorized word's own outline is its outline, whatever else it settled on.
+    for (word, e) in super::memorized_primaries(entries) {
+        primary.insert(word, e.outline.as_slice());
+    }
     let mut out: HashMap<String, Vec<Vec<Stroke>>> = HashMap::new();
     for word in families.links.keys() {
         let Some((root, keys)) = crate::family::chain(families.links, word) else { continue };
@@ -261,7 +270,8 @@ fn open_words<'a>(pools: &Pools<'a>, offers: &HashMap<String, Vec<Vec<Stroke>>>,
 
 /// Settles every open word into `book`: peeling, then the solver per component. Returns how many
 /// words the solver had to arbitrate.
-fn place(setup: &Setup, open: Vec<Open>, book: &mut Book, core: &HashSet<&str>) -> usize {
+fn place(pools: &Pools, open: Vec<Open>, book: &mut Book, core: &HashSet<&str>) -> usize {
+    let weight_of: HashMap<&str, u64> = pools.words.iter().copied().zip(pools.weights.iter().copied()).collect();
     let graph = Graph::new(&open);
     let settled = graph.peel();
     let mut components = graph.components(&settled);
@@ -282,7 +292,7 @@ fn place(setup: &Setup, open: Vec<Open>, book: &mut Book, core: &HashSet<&str>) 
     // Every component's words with their edges (frequency weight times cost) and what leaving each
     // out would cost, solved on every core and placed back in component order, so the result is
     // the same however the work was split.
-    let problems: Vec<Problem> = components.into_iter().map(|component| problem(setup, &component, &mut open)).collect();
+    let problems: Vec<Problem> = components.into_iter().map(|component| problem(&weight_of, &component, &mut open)).collect();
     let assignments = solve_in_parallel(&problems);
     for ((words, _), assignment) in problems.into_iter().zip(assignments) {
         for (word, candidates) in words {
@@ -402,14 +412,15 @@ impl UnionFind {
 }
 
 /// One component's words taken out of `open`, as a solver problem.
-fn problem<'a>(setup: &Setup, component: &[usize], open: &mut [Option<Open<'a>>]) -> Problem<'a> {
+fn problem<'a>(weight_of: &HashMap<&str, u64>, component: &[usize], open: &mut [Option<Open<'a>>]) -> Problem<'a> {
     let mut no_match = Vec::with_capacity(component.len());
     let words = component
         .iter()
         .map(|&w| {
             let o = open[w].take().expect("each word is in one component");
-            // at least once said: a word the frequency list has never seen still counts for a stroke
-            let weight = setup.count.get(o.word).copied().unwrap_or(0).max(1);
+            // The settling weight (`Pools::weights`): the word's count, at least once said so a word the
+            // frequency list has never seen still counts for a stroke, divided down for a memorized word.
+            let weight = weight_of.get(o.word).copied().unwrap_or(1).max(1);
             let candidates: Vec<Candidate> = o.options.into_iter().map(|(_, c)| c).collect();
             no_match.push(no_match_cost(o.word, weight, &candidates));
             let edges = candidates

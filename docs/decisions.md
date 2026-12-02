@@ -3474,3 +3474,26 @@ already knows: the number bar turns a stroke into a variant of itself (a stateme
 question). The wrapping itself is a generic keymux meta (`{:surround}`); lyk only maps strokes to
 it. What regresses if undone: wrapping a word takes three strokes (open, word, close) and wrapping
 one already typed needs undo and retype.
+
+## Memorized outlines: the typist's own strokes outrank every brief
+
+`rules/memorized.toml` lists, per word, the outlines the person typing has drilled into muscle
+memory (802 words, 877 outlines at first, mined from the steno tape plus five named by hand:
+*than* `ÞAN`, *then* `ÞEN`, *lie* `LĪ`, *child* `ČĪLD`, *consider* `KHR`). They are fixed before
+every brief and every settled word, and nothing can take them. `rules/briefs.toml`'s literal
+entries are renamed *set briefs* (the theory's choice, still revisable); the word "pinned" no
+longer names them. Why a separate list rather than more set briefs: the two differ in who owns
+them (the typist vs the theory) and in what happens to the word's other outlines. A memorized
+word keeps competing for other strokes, but at its frequency weight divided by 1,000,000, so its
+other outlines are typo protection that any word with a real use outbids (*than*'s `THAP` goes to
+the phrase *that that*). This is a weight, not a ban: with no other bidder the word keeps the
+stroke. The spare is filed as an extra (never a second primary), reserves nothing, takes none of
+the strokes rarer words give up, and a phrase may take it at any rank without rehoming it. Found
+while building it: `settle::problem` weighted words by `setup.count`, ignoring `Pools::weights`,
+and the phrase and family primary maps kept the *last* primary-type entry per word; both now take
+the memorized outline. Measured against a fresh `main` build: of the outlines kept on the tape in
+the last five days, 31 change meaning, 3 by request (*child* `ĪLD`, *like* `LĪ`, *lie* `LĪ*`) and
+the rest kept once each. Frequency-weighted keys per stroke went from 3.25 to 3.28. What regresses if undone: the generator may again move or reassign
+strokes the typist uses daily whenever a cost or frequency changes elsewhere. Cost of it: the
+Gutenberg quote benchmark's share of words costing more keys than Plover's rose from at most 7.2%
+to 7.9%, the memorized outlines being longer than the cheapest on purpose; its bar is now 8.0%.

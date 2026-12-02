@@ -30,6 +30,18 @@ use std::path::Path;
 
 const BUILT_IN_BRIEFS: &str = include_str!("../../rules/briefs.toml");
 
+/// The outlines the person typing has memorized (`rules/memorized.toml`): fixed before everything
+/// else, never moved. See [`Memorized`].
+const BUILT_IN_MEMORIZED: &str = include_str!("../../rules/memorized.toml");
+
+/// How much less a memorized word bids for any *other* stroke: its frequency weight is divided by
+/// this in the settling solve, so its other outlines (`THAP` beside the memorized `ÞAN` for
+/// "than") are typo protection that every word with a real use for the stroke outbids (even "the",
+/// said some 25 million times, then bids like a word said 25 times), and stay only where nobody
+/// else wants them. A weight, not a ban: with nobody else bidding, the word
+/// still gets its cheapest free stroke.
+pub const MEMORIZED_WEIGHT_DIVISOR: u64 = 1_000_000;
+
 const BUILT_IN_SUFFIXES: &str = include_str!("../../rules/suffixes.toml");
 
 /// Every stroke that isn't a word at all: the commands, punctuation, and fingerspelling/OS-key
@@ -65,6 +77,36 @@ pub struct Briefs {
     /// come from, still fully competing on cost). See `enumerate_candidates`.
     #[serde(default)]
     word: HashMap<String, String>,
+    /// `rules/memorized.toml`, loaded beside whichever briefs file is used.
+    #[serde(skip)]
+    pub memorized: Memorized,
+}
+
+/// `rules/memorized.toml`: per word, the outlines the person typing has drilled into muscle memory.
+/// They outrank every brief and every generated outline: fixed before any other word competes, the
+/// cheapest of them always the word's own outline (see [`priority`]), and the word's other outlines only
+/// bid for strokes at [`MEMORIZED_WEIGHT_DIVISOR`] less weight, and the one it settles on is filed as
+/// an extra, never a second primary.
+#[derive(Deserialize, Default)]
+pub struct Memorized {
+    #[serde(default)]
+    pub word: BTreeMap<String, Vec<String>>,
+}
+
+impl Memorized {
+    pub fn built_in() -> Result<Self> {
+        let memorized: Self = toml::from_str(BUILT_IN_MEMORIZED).context("rules/memorized.toml")?;
+        // The generator's words are lowercase ("i'm"; `written` capitalizes on the way out), so a
+        // capitalized key would be a second, unrelated word.
+        if let Some(word) = memorized.word.keys().find(|w| w.chars().any(char::is_uppercase)) {
+            anyhow::bail!("rules/memorized.toml lists {word:?}: write the word in lowercase, as the dictionary keys it");
+        }
+        Ok(memorized)
+    }
+
+    pub fn contains(&self, word: &str) -> bool {
+        self.word.contains_key(word)
+    }
 }
 
 fn plover() -> String {
@@ -78,17 +120,22 @@ impl Briefs {
     }
 
     pub fn built_in() -> Result<Self> {
-        Ok(toml::from_str(BUILT_IN_BRIEFS)?)
+        let mut briefs: Self = toml::from_str(BUILT_IN_BRIEFS)?;
+        briefs.memorized = Memorized::built_in()?;
+        Ok(briefs)
     }
 
     pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path).with_context(|| path.display().to_string())?;
-        Ok(toml::from_str(&text)?)
+        let mut briefs: Self = toml::from_str(&text)?;
+        briefs.memorized = Memorized::built_in()?;
+        Ok(briefs)
     }
 
-    /// Whether `word` is pinned to a literal outline, not just to a `"plover"`/`"lapwing"` source.
+    /// Whether `word` is set to a literal outline, not just to a `"plover"`/`"lapwing"` source. A
+    /// memorized word's brief is ignored: its memorized outline is its outline.
     fn is_literal(&self, word: &str) -> bool {
-        self.word.get(word).is_some_and(|s| s != "plover" && s != "lapwing")
+        !self.memorized.contains(word) && self.word.get(word).is_some_and(|s| s != "plover" && s != "lapwing")
     }
 }
 
@@ -98,6 +145,9 @@ pub enum Origin {
     /// A standalone suffix: a continuation stroke that stands for it on its own, not folded onto
     /// any particular word (see `rules/suffixes.toml`)
     Suffix,
+    /// An outline from `rules/memorized.toml`: the person typing's own, fixed first, never moved,
+    /// and always its word's outline (see [`priority`])
+    Memorized,
     Brief,
     Rules,
     /// A long word written shorter by one of the shortening steps
@@ -350,6 +400,19 @@ impl Book {
     }
 }
 
+/// Every outline in `rules/memorized.toml`, fixed ahead of every brief and every generated word.
+fn fix_memorized(setup: &Setup, memorized: &Memorized, book: &mut Book) -> Result<()> {
+    for (word, outlines) in &memorized.word {
+        for text in outlines {
+            let mut outline = parse_outline(text)
+                .with_context(|| format!("{word:?}'s memorized outline {text:?} (rules/memorized.toml) does not parse"))?;
+            setup.rules.joined(&mut outline);
+            book.fix(word, outline, Origin::Memorized, &format!("{word:?}'s memorized outline {text:?} (rules/memorized.toml)"))?;
+        }
+    }
+    Ok(())
+}
+
 /// Every literal `[word]` outline from `rules/briefs.toml`, fixed in rank order. A literal word the
 /// word list leaves out (no pronunciation, such as the apostrophe-less `thats`) is placed too,
 /// after the listed ones.
@@ -396,8 +459,11 @@ fn fix_literals(
 /// The whole dictionary, in the order every choice is made (see `site/reference/collisions.json`):
 ///
 /// 1. reserved strokes (commands, punctuation, fingerspelling), the standalone suffixes, the
-///    pronoun "I", and every literal `[word]` outline from `rules/briefs.toml`, fixed first;
-/// 2. every other word's primary, settled at once over every word's candidates ([`settle`]);
+///    pronoun "I", every memorized outline (`rules/memorized.toml`), and every literal `[word]`
+///    outline from `rules/briefs.toml` (a set brief), fixed first;
+/// 2. every other word's primary, settled at once over every word's candidates ([`settle`]); a
+///    memorized word competes too, at [`MEMORIZED_WEIGHT_DIVISOR`] less weight, and what it settles
+///    on is filed as an extra;
 /// 3. other pronunciations, then the backup joins ([`backup`]), then bonus short forms, each only
 ///    where nobody holds the text;
 /// 4. phrases (`crate::phrases`), which may take a rarer word's stroke;
@@ -416,6 +482,8 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     // pronoun. The bare letter is not a word (fingerspelling writes it), so it can't take `AOEU`
     // from "eye". See `written` for how "i'm" and "i think" come out.
     book.fix("I", parse_outline("EU").context("\"EU\" for the pronoun \"I\"")?, Origin::Brief, "the pronoun \"I\"")?;
+
+    fix_memorized(setup, &briefs.memorized, &mut book)?;
 
     let words = ranked_words(setup, common);
     // The texts any word's plain rules give, which a brevity candidate never takes, and the
@@ -446,9 +514,18 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
             if noise && !starred.is_empty() { starred } else { list }
         })
         .collect();
-    let weights: Vec<u64> = competing.iter().map(|(w, _)| setup.count.get(*w).copied().unwrap_or(0).max(1)).collect();
+    // A memorized word still competes, for typo-protection outlines beside its memorized ones, at
+    // a fraction of its weight (see `MEMORIZED_WEIGHT_DIVISOR`).
+    let weights: Vec<u64> = competing
+        .iter()
+        .map(|(w, _)| {
+            let count = setup.count.get(*w).copied().unwrap_or(0).max(1);
+            if briefs.memorized.contains(w) { (count / MEMORIZED_WEIGHT_DIVISOR).max(1) } else { count }
+        })
+        .collect();
     let mut pools = settle::Pools::new(competing, candidates, common, weights, HashMap::new());
     pools.no_prose = no_prose;
+    pools.memorized = pools.iter().map(|(w, _)| briefs.memorized.contains(w)).collect();
     pools.reserved = fill::reserved_extras(setup, &pools);
 
     let vocabulary = || words.iter().map(|(w, _)| w.as_str());
@@ -460,6 +537,17 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
         crate::family::prefix_links_with(&setup.pron, &setup.count, vocabulary(), crate::family::BACKUP_PREFIXES);
 
     let settled = settle::settle(setup, &pools, &settle::Families { links: &links, prefixes: &prefix_links }, &mut book);
+    // A memorized word's settled outline is typo protection beside its memorized one: an extra,
+    // so every later pass sees one primary per word. One of more than one stroke protects nothing
+    // (an extra is one stroke) and is let go.
+    let spare = |e: &Entry| e.origin != Origin::Memorized && is_primary_origin(e.origin) && briefs.memorized.contains(&e.word);
+    for entry in book.entries.iter().filter(|e| spare(e) && e.outline.len() > 1) {
+        book.taken.remove(&render_outline(&entry.outline));
+    }
+    book.entries.retain(|e| !(spare(e) && e.outline.len() > 1));
+    for entry in book.entries.iter_mut().filter(|e| spare(e)) {
+        entry.origin = Origin::Extra;
+    }
     // The strokes rare words gave up go to the commoner words' extras before anything else takes them.
     fill::extras(setup, &pools, &settled.offers, &mut book, Some(&settled.released));
     let noise: HashSet<&str> = pools.iter().zip(&pools.no_prose).filter(|(_, n)| **n).map(|((w, _), _)| w).collect();
@@ -491,13 +579,16 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     // has an entry alone, and the number bar is free on all of them. See `crate::phrases::grammar`.
     let questions = crate::phrases::grammar::place_questions(setup, &mut book).map_err(anyhow::Error::msg)?;
     let extras_added = fill::extras(setup, &pools, &settled.offers, &mut book, None);
-    let stranded = fill::stranded(setup, &book, &settled.released, &noise);
+    let stranded: Vec<String> = fill::stranded(setup, &book, &settled.released, &noise)
+        .into_iter()
+        .filter(|w| !briefs.memorized.contains(w))
+        .collect();
     let splits = split::record(setup, &pools, &links, &book.entries, &book.splits);
 
     Ok(Generated {
         entries: book.entries,
         // only the core vocabulary counts: a gold-only word with no outline is just not written
-        unresolved: book.unresolved.into_iter().filter(|w| setup.rank.get(w).is_some_and(|&r| r < common) && setup.pron.contains_key(w)).collect(),
+        unresolved: book.unresolved.into_iter().filter(|w| !briefs.memorized.contains(w)).filter(|w| setup.rank.get(w).is_some_and(|&r| r < common) && setup.pron.contains_key(w)).collect(),
         backup_skipped,
         stranded,
         contested: settled.contested,
@@ -531,19 +622,31 @@ pub fn best_entry_per_word<'a>(entries: impl Iterator<Item = &'a Entry>) -> Hash
     best
 }
 
-/// How good an entry is as its word's outline, lowest best: any other origin before another
+/// How good an entry is as its word's outline, lowest best: a memorized outline before anything,
+/// any other origin before another
 /// pronunciation or an extra, then strokes, then keys and ergonomics as one number (a family
 /// shape's `FAMILY_DISCOUNT` applied as the solver applied it, so a bonus short form that merely
 /// ties it doesn't shadow it), then the outline itself, so the answer never depends on the order
 /// entries were pushed in.
-pub fn priority(e: &Entry) -> (bool, usize, u32, &[Stroke]) {
+pub fn priority(e: &Entry) -> (u8, usize, u32, &[Stroke]) {
     let discount = if e.origin == Origin::Family { FAMILY_DISCOUNT } else { 0 };
     (
-        matches!(e.origin, Origin::Alternate | Origin::Extra),
+        match e.origin {
+            Origin::Memorized => 0,
+            Origin::Alternate | Origin::Extra => 2,
+            _ => 1,
+        },
         e.outline.len(),
         (KEY_WEIGHT * keys(&e.outline) + ergonomics::weighted_outline(&e.outline)).saturating_sub(discount),
         e.outline.as_slice(),
     )
+}
+
+/// Each memorized word's own outline: the best of its `Origin::Memorized` entries by [`priority`],
+/// the one `cheapest` reports for it. The passes that index one primary per word lay this over
+/// theirs, so a memorized word is never represented by anything else.
+pub fn memorized_primaries(entries: &[Entry]) -> HashMap<&str, &Entry> {
+    best_entry_per_word(entries.iter().filter(|e| e.origin == Origin::Memorized))
 }
 
 /// Each word's cheapest outline (fewest strokes, then fewest keys) among a list of entries.
@@ -591,7 +694,7 @@ pub fn index_of(entries: &[Entry]) -> HashMap<String, &str> {
 /// Whether an entry made in this way is a word's own primary outline (not a short form, backup,
 /// alternate, extra, phrase or suffix).
 const fn is_primary_origin(origin: Origin) -> bool {
-    matches!(origin, Origin::Brief | Origin::Rules | Origin::Spelling | Origin::Voicing | Origin::Ladder(_) | Origin::Family)
+    matches!(origin, Origin::Memorized | Origin::Brief | Origin::Rules | Origin::Spelling | Origin::Voicing | Origin::Ladder(_) | Origin::Family)
 }
 
 /// Every single-stroke word's primary outline, by its own bare stroke — what

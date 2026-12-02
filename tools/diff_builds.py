@@ -15,7 +15,7 @@ for role in sorted(set(before) | set(after)):
     a, b = before.get(role, {}), after.get(role, {})
     print(f"{role:12} entries {len(a):>7} -> {len(b):>7}   words {len(set(a.values())):>6} -> {len(set(b.values())):>6}")
 
-ROLES = {'words', 'short', 'backups', 'alternates', 'extras'}
+ROLES = {'memorized', 'words', 'short', 'backups', 'alternates', 'extras'}
 a_out, b_out = lyk_out.outlines_by_word(before, ROLES), lyk_out.outlines_by_word(after, ROLES)
 gone, new = sorted(set(a_out) - set(b_out)), sorted(set(b_out) - set(a_out))
 print(f"\nwords only before: {len(gone)}  {' '.join(gone[:30])}")

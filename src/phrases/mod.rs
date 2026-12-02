@@ -101,6 +101,9 @@ struct Pass<'a> {
     used: HashSet<String>,
     gone: HashSet<String>,
     protected: HashSet<&'a str>,
+    /// The words with memorized outlines (`rules/memorized.toml`): their other outlines are typo
+    /// protection, which a phrase may take at their divided-down weight.
+    memorized: HashSet<String>,
     stems: &'a HashSet<&'a str>,
     pools: &'a HashMap<&'a str, &'a [Candidate]>,
     natural: &'a dyn Fn(&str) -> Option<Vec<Stroke>>,
@@ -139,17 +142,28 @@ impl Pass<'_> {
             .min_by_key(|(outline, _)| (candidate_cost(outline), render_outline(outline)))
     }
 
+    /// Whether `text` is a memorized word's typo-protection outline (an extra beside its memorized
+    /// one, see `rules/memorized.toml`).
+    fn is_spare(&self, text: &str) -> bool {
+        self.owner
+            .get(text)
+            .and_then(|&i| self.entries.get(i))
+            .is_some_and(|e| e.origin == Origin::Extra && self.memorized.contains(&e.word))
+    }
+
     /// Whether a pair said `count` times is worth the stroke `text` that a word holds, and if so
     /// what happens to that word. `None` when it is not (or the stroke cannot be taken).
     fn takeover(&self, text: &str, count: u64) -> Option<Takeover> {
         let index = *self.owner.get(text)?;
         let victim = self.entries.get(index)?;
-        if self.removed.contains(&index) || !can_be_taken(victim) {
+        let word = victim.word.as_str();
+        // A memorized word's typo-protection outline, which it keeps only while nothing wants it
+        let spare = victim.origin == Origin::Extra && self.memorized.contains(word);
+        if self.removed.contains(&index) || !(can_be_taken(victim) || spare) {
             return None;
         }
-        let word = victim.word.as_str();
         let primary = is_primary(victim.origin);
-        if self.used.contains(word)
+        if (self.used.contains(word) && !spare)
             || (self.literal)(word)
             || (primary && (self.stems.contains(word) || self.protected.contains(word)))
         {
@@ -161,6 +175,7 @@ impl Pass<'_> {
         let other = self.others(word, index).map(|(_, e)| (e.outline.len(), keys(&e.outline))).min();
         let rehome = self
             .unclaimed_candidate(word, text)
+            .filter(|_| !spare)
             .filter(|(outline, _)| other.is_none_or(|o| (outline.len(), keys(outline)) < o));
         let next_best = self
             .others(word, index)
@@ -169,6 +184,7 @@ impl Pass<'_> {
             .min()?;
         let gain = share(count, self.total_pairs) * f64::from(STROKE_WEIGHT);
         let word_count = self.setup.count.get(word).copied().unwrap_or(0);
+        let word_count = if spare { word_count / crate::generate::MEMORIZED_WEIGHT_DIVISOR } else { word_count };
         let loss = share(word_count, self.total_words) * f64::from(next_best.saturating_sub(candidate_cost(&victim.outline)));
         (gain > loss).then_some(Takeover { index, rehome })
     }
@@ -237,6 +253,7 @@ pub fn place(
         ranked.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
         ranked.into_iter().take(PROTECTED_WORDS).map(|(w, _)| w.as_str()).collect()
     };
+    let memorized: HashSet<String> = entries.iter().filter(|e| e.origin == Origin::Memorized).map(|e| e.word.clone()).collect();
     let owner = entries.iter().enumerate().map(|(i, e)| (render_outline(&e.outline), i)).collect();
     let mut by_word: HashMap<String, Vec<usize>> = HashMap::new();
     for (i, e) in entries.iter().enumerate() {
@@ -252,6 +269,7 @@ pub fn place(
         used: HashSet::new(),
         gone: HashSet::new(),
         protected,
+        memorized,
         stems,
         pools,
         natural,
@@ -271,7 +289,8 @@ pub fn place(
         let text = render_outline(&outline);
         if pass.taken.contains_key(&text) {
             // `candidates` is in count order, so `i` is the pair's rank among eligible pairs.
-            let Some(takeover) = (i < TAKEOVER_TOP_N).then(|| pass.takeover(&text, count)).flatten() else {
+            // Past the commonest pairs only a memorized word's typo-protection outline is taken.
+            let Some(takeover) = (i < TAKEOVER_TOP_N || pass.is_spare(&text)).then(|| pass.takeover(&text, count)).flatten() else {
                 placed.skipped += 1;
                 continue;
             };

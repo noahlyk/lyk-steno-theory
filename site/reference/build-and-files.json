@@ -227,6 +227,11 @@
    ],
    "rows": [
     [
+     "`02-lyk-memorized.json`",
+     "the outlines you drilled into muscle memory (`rules/memorized.toml`): fixed first, each word's outline when it has one (see [memorized outlines](#/ref/memorized))",
+     "866"
+    ],
+    [
      "`02-lyk-words.json`",
      "each word's own outline: gold briefs, the plain rules reading, spelling and voicing variants, ladder-settled clashes, family members' shapes",
      "63,760"

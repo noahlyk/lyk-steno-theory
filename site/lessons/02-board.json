@@ -43,7 +43,7 @@
       {"p": "TH", "o": ["TH"], "w": "this"},
       {"p": "THR", "o": ["THR"], "w": "there"},
       {"p": "HR", "o": ["HR"], "w": "will"},
-      {"p": "KR", "o": ["KR"], "w": "why"},
+      {"p": "KR", "o": ["KR"], "w": "credit"},
       {"p": "AOEU", "o": ["AOEU"], "w": "eye"},
       {"p": "AEU", "o": ["AEU"], "w": "day"},
       {"p": "OE", "o": ["OE"], "w": "oh"},

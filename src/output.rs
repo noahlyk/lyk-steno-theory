@@ -21,6 +21,8 @@ use std::path::Path;
 /// orders the whole theory by (`01-` commands, `03-` punctuation, `04-` modifiers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Role {
+    /// The outlines the person typing memorized (`rules/memorized.toml`): each word's own, first
+    Memorized,
     /// Where each word's own outline lives: gold briefs, the plain rules reading, spelling and
     /// voicing variants, ladder-settled clashes, and family members' shapes
     Words,
@@ -41,7 +43,8 @@ pub enum Role {
 }
 
 impl Role {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
+        Self::Memorized,
         Self::Words,
         Self::Short,
         Self::Alternates,
@@ -55,6 +58,7 @@ impl Role {
     /// The file this role is written to.
     pub const fn file_name(self) -> &'static str {
         match self {
+            Self::Memorized => "02-lyk-memorized.json",
             Self::Words => "02-lyk-words.json",
             Self::Short => "02-lyk-short.json",
             Self::Alternates => "02-lyk-alternates.json",
@@ -69,6 +73,7 @@ impl Role {
     /// Which file an entry made in this way belongs to.
     pub const fn of(origin: Origin) -> Self {
         match origin {
+            Origin::Memorized => Self::Memorized,
             Origin::Brief
             | Origin::Rules
             | Origin::Spelling

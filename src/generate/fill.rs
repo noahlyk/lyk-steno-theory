@@ -89,8 +89,10 @@ fn extra_options(
 /// not `ees`).
 pub fn reserved_extras(setup: &Setup, pools: &Pools) -> HashMap<String, u64> {
     let mut reserved: HashMap<String, u64> = HashMap::new();
-    for (word, candidates) in pools.iter() {
-        let weight = setup.count.get(word).copied().unwrap_or(0).max(1);
+    for (p, (word, candidates)) in pools.iter().enumerate() {
+        // The settling weight, so a memorized word's divided-down claim reserves nothing a
+        // commoner word wants.
+        let weight = pools.weights.get(p).copied().unwrap_or_else(|| setup.count.get(word).copied().unwrap_or(0).max(1));
         let floor = candidates.iter().map(|c| c.cost).min().unwrap_or(u32::MAX);
         for (_, text, _) in extra_options(setup, word, candidates, &[], floor).into_iter().take(MAX_EXTRAS_PER_WORD + 1) {
             let held = reserved.entry(text).or_insert(0);
@@ -122,6 +124,11 @@ pub fn extras(
     let mut added = 0;
     for (p, (word, candidates)) in pools.iter().enumerate() {
         if pools.no_prose[p] {
+            continue;
+        }
+        // The strokes the rare words gave up go to the words that outbid them, never to a
+        // memorized word's typo protection; the last pass may still give it ones nobody wanted.
+        if only.is_some() && pools.memorized.get(p).copied().unwrap_or(false) {
             continue;
         }
         let family: Vec<Vec<Stroke>> = offers.get(word).cloned().unwrap_or_default();

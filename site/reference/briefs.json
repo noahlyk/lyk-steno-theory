@@ -1,7 +1,7 @@
 {
  "id": "briefs",
  "title": "Briefs",
- "goal": "What a brief is, how an outline is picked from the candidates, hand-pinned overrides, and the rules that keep a brief faithful.",
+ "goal": "What a brief is, how an outline is picked from the candidates, set briefs, and the rules that keep a brief faithful.",
  "blocks": [
   {
    "t": "h",
@@ -10,6 +10,11 @@
   {
    "t": "p",
    "x": "A **brief** is a word's outline taken from Plover's or Lapwing's gold dictionary instead of derived from lyk's phonetic rules: [[he|E]], not `HAOE`. A brief may be a memorized shortcut with no phonetic link to its word. A word's primary outline from any source need only be the **cheapest** available, not guessable."
+  },
+  {
+   "t": "note",
+   "kind": "rule",
+   "x": "A **set brief** is a literal outline in `rules/briefs.toml`: the theory's choice, fixed before other words compete. Your own drilled strokes are a separate list that outranks it: [memorized outlines](#/ref/memorized). A word in both lists takes its memorized outline and its set brief is ignored."
   },
   {
    "t": "p",
@@ -36,7 +41,7 @@
   },
   {
    "t": "p",
-   "x": "The solver picks the assignment minimizing the **whole dictionary's total cost, weighted by word frequency**. A brief, a rules-derived reading and a brevity-shortened form compete in one pool for the word; the cheapest wins, weighed against other words' stakes in the same strokes. A brief is not pinned when found."
+   "x": "The solver picks the assignment minimizing the **whole dictionary's total cost, weighted by word frequency**. A brief, a rules-derived reading and a brevity-shortened form compete in one pool for the word; the cheapest wins, weighed against other words' stakes in the same strokes. A brief is not fixed when found."
   },
   {
    "t": "p",
@@ -65,7 +70,7 @@
   },
   {
    "t": "p",
-   "x": "A stroke weighs 25 keys: [[like|HRAOEU]] beats `HRAOEUB`, [[day|AEU]] beats `TAEU`; *you* stays [[U]], not 7-key `KWRAOU`."
+   "x": "A stroke weighs 25 keys: [[day|AEU]] beats `TAEU`; *you* stays [[U]], not 7-key `KWRAOU`."
   },
   {
    "t": "h",
@@ -105,7 +110,7 @@
   },
   {
    "t": "p",
-   "x": "A gold outline missing a key of the word's first onset (*grab* `RAB`, *graph* `TPWRAF`, *got* `TKPOT`) is offered only if it saves a whole stroke on every other candidate, the word is among the 550 commonest, or it is pinned in `rules/briefs.toml`. The end of the word is free: [[find|TPAOEUD]] drops the N. Rule, allowances and the measured 550: [faithful outlines](#/ref/collisions). A pinned `plover` or `lapwing` source counts as pinned; *got* and *find* are pinned to their faithful outlines."
+   "x": "A gold outline missing a key of the word's first onset (*grab* `RAB`, *graph* `TPWRAF`, *got* `TKPOT`) is offered only if it saves a whole stroke on every other candidate, the word is among the 550 commonest, or it is set in `rules/briefs.toml`. The end of the word is free: [[find|TPAOEUD]] drops the N. Rule, allowances and the measured 550: [faithful outlines](#/ref/collisions). A `plover` or `lapwing` source set for the word counts too; *got* and *find* are set to their faithful outlines."
   },
   {
    "t": "h",
@@ -120,14 +125,14 @@
    "items": [
     "**At most three per word**, cheapest first, each **within three keys** of the word's own outline.",
     "Star and `/+*` ladder markers are collision fallbacks: excluded.",
-    "They run strictly last: they never take a stroke any primary, backup or phrase wanted, and every lookup tool ranks them below the primary. *like* is [[like|HRAOEU]] with other one-stroke outlines as extras.",
-    "**Kept from rare words.** A word said at most 200 times that holds the stroke of one of another word's four cheapest extra options, that word being at least 30 times as common, gives the stroke up and the common word gets it as an extra, before short forms and phrases (see [a rare word does not hold a common word's extra](#/ref/collisions)). *ease* has [[ease|AOEZ]] beside [[ease|AEZ]]; the junk *ees* does not.",
+    "They run strictly last: they never take a stroke any primary, backup or phrase wanted, and every lookup tool ranks them below the primary. *probably* is [[probably|PRAL]] with other one-stroke outlines as extras ([[probably|PR-BL]], [[probably|PRABL]]).",
+    "**Kept from rare words.** A word said at most 200 times that holds the stroke of one of another word's four cheapest extra options, that word being at least 30 times as common, gives the stroke up and the common word gets it as an extra, before short forms and phrases (see [a rare word does not hold a common word's extra](#/ref/collisions)). *went* has [[went|WEPBT]] (its plain reading) beside its primary [[went|WELT]]; the rarer word that would have settled on it does not.",
     "The current build has about 33,000 of them."
    ]
   },
   {
    "t": "h",
-   "x": "Hand-pinned overrides"
+   "x": "Set briefs"
   },
   {
    "t": "p",
@@ -137,9 +142,9 @@
    "t": "list",
    "items": [
     "A literal override resolves first, like a reserved outline or standalone suffix, so every other word's candidate pool treats the stroke as taken from the start.",
-    "A collision between a literal override and something already pinned (reserved stroke, suffix table, *I*, another override) is a **hard build error** to fix in `rules/briefs.toml`, never silently resolved.",
+    "A collision between a literal override and something already fixed (reserved stroke, suffix table, *I*, another override) is a **hard build error** to fix in `rules/briefs.toml`, never silently resolved.",
     "The literal outline is the word's **only** candidate: the word gets no extra one-stroke entries, and its other outlines are left to other words. Multi-stroke join backups from its pronunciation still reach it.",
-    "A literal override places its word even when the word list leaves it out (no pronunciation on record): [[thats|TAZ]]. It also places a listed word that has no pronunciation, where the rules have no candidate to offer: the outline is taken as written, as for [[onchocerciasis|O*PBG/SERBG/AOEUS/EUS]] (Plover's outline). Long show-off words are pinned this way: [[hippopotomonstrosesquipedaliophobia|H*EUP/H*EUP]] (the Stan theory's: the hippo stroke twice), and a vanity pair for a band's name, [[xavlegbmaofffassssitimiwoamndutroabcwapwaeiippohfffx|SKPRAELG]] and its short name [[xavleg|SKPRALG]], one stroke each; and [[esophagogastroduodenoscopy|EUS/+AF/+TKPWOE/+TKPWA/+STROE/+TKAOU/+OED/+TPHAFBG/+PEU]] one syllable per stroke."
+    "A literal override places its word even when the word list leaves it out (no pronunciation on record): [[thats|TAZ]]. It also places a listed word that has no pronunciation, where the rules have no candidate to offer: the outline is taken as written, as for [[onchocerciasis|O*PBG/SERBG/AOEUS/EUS]] (Plover's outline). Long show-off words are set this way: [[hippopotomonstrosesquipedaliophobia|H*EUP/H*EUP]] (the Stan theory's: the hippo stroke twice), and a vanity pair for a band's name, [[xavlegbmaofffassssitimiwoamndutroabcwapwaeiippohfffx|SKPRAELG]] and its short name [[xavleg|SKPRALG]], one stroke each; and [[esophagogastroduodenoscopy|EUS/+AF/+TKPWOE/+TKPWA/+STROE/+TKAOU/+OED/+TPHAFBG/+PEU]] one syllable per stroke."
    ]
   },
   {
@@ -196,7 +201,7 @@
   },
   {
    "t": "h3",
-   "x": "Other pinned words"
+   "x": "Other set briefs"
   },
   {
    "t": "table",
@@ -290,7 +295,7 @@
   },
   {
    "t": "p",
-   "x": "Words pinned to the `plover` source (only Plover's outline competes; the rules reading loses) include *contract*, *introduce*, *organization*, *individual*, *significant*, *underground*, *intelligence*, *ordinary*, *influence*, *unique*, *everyday*, *including*, *include*, *understanding*, *imagination*, *they're*, *shouldn't*, *easier*, *female*, *realized*, *subject*, *ideas*, *incredible*, *performance*, *perfectly*, *audience*, *obvious*, *neighborhood*, *suggest*, *gentleman*, *object*, *remind*, *confused*, *amount*, *agency*, *license*, *remain*, *nowhere*, *began*, *season*, *issue*, *unit*, *fortune*, *success*, *drinks*, *insurance*, *elevator*, *challenge*, *student*, *strength*, *argue*, *greatest*, *reasons*, *concentrate*, *breaking*, *noticed*, *deserves*, *airport*, *onto*, *research*, *mountain*, *urgent*, *agents*, *inform*, *program*, *changing*, *opened*, *mister*, *opens*, *opening*, *yourselves*, *disease*, *anytime* and a few more. Each saves several keys over the rules reading, e.g. [[contract|KR-T]] (one stroke) vs `KOPB/+TRABGT`."
+   "x": "Words set to the `plover` source (only Plover's outline competes; the rules reading loses) include *contract*, *introduce*, *organization*, *individual*, *significant*, *underground*, *intelligence*, *ordinary*, *influence*, *unique*, *everyday*, *including*, *include*, *understanding*, *imagination*, *they're*, *shouldn't*, *easier*, *female*, *realized*, *subject*, *ideas*, *incredible*, *performance*, *perfectly*, *audience*, *obvious*, *neighborhood*, *suggest*, *gentleman*, *object*, *remind*, *confused*, *amount*, *agency*, *license*, *remain*, *nowhere*, *began*, *season*, *issue*, *unit*, *fortune*, *success*, *drinks*, *insurance*, *elevator*, *challenge*, *student*, *strength*, *argue*, *greatest*, *reasons*, *concentrate*, *breaking*, *noticed*, *deserves*, *airport*, *onto*, *research*, *mountain*, *urgent*, *agents*, *inform*, *program*, *changing*, *opened*, *mister*, *opens*, *opening*, *yourselves*, *disease*, *anytime* and a few more. Each saves several keys over the rules reading, e.g. [[contract|KR-T]] (one stroke) vs `KOPB/+TRABGT`."
   },
   {
    "t": "h3",
@@ -383,7 +388,7 @@
   },
   {
    "t": "h",
-   "x": "The th family is pinned"
+   "x": "The th family is set"
   },
   {
    "t": "p",
@@ -424,7 +429,7 @@
   },
   {
    "t": "p",
-   "x": "The same family, not pinned but following the pattern: [[this|TH]], [[them|THEP]], [[there|THR]]."
+   "x": "The same family, not set but following the pattern: [[this|TH]], [[them|THEP]], [[there|THR]]."
   },
   {
    "t": "h",
@@ -444,7 +449,7 @@
   },
   {
    "t": "p",
-   "x": "A literal override is exempt from this check (a human chose it) and from the faithful check above, so a literal override should not be a half-held chord. *on*, *from*, *no*, *then* and *day* have no override and take their own full phonetic reading; *which* is pinned to [[KH]] (listed above)."
+   "x": "A literal override is exempt from this check (a human chose it) and from the faithful check above, so a literal override should not be a half-held chord. *on*, *from*, *no*, *then* and *day* have no override and take their own full phonetic reading; *which* is set to [[KH]] (listed above)."
   },
   {
    "t": "h",
