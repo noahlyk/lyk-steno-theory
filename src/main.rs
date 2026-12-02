@@ -399,9 +399,11 @@ enum Command {
     /// Translate English text to strokes
     ///
     /// As few strokes as the theory's dictionary allows: phrase entries (`as well as`), lyk's
-    /// phrasing grammar, each word's best outline, its punctuation and capitals. Text from the
-    /// arguments, `-f FILE` or stdin. On a terminal: strokes over the words in columns and a
-    /// summary on stderr. Piped: the plain strokes, a line per paragraph.
+    /// phrasing grammar, each word's best outline, its punctuation and capitals. A word with no
+    /// entry tries its capitalized entry (names) and a stem plus suffix or prefix, else is `?`
+    /// (fingerspelled only with `--spell`). Text from the arguments, `-f FILE` or stdin. On a
+    /// terminal: strokes over the words in columns and a summary on stderr. Piped: the plain
+    /// strokes, a line per paragraph.
     Translate {
         /// The text; leave it out to read `--file` or stdin
         text: Vec<String>,
@@ -426,6 +428,9 @@ enum Command {
         /// Words the lyk dictionary was built with (as `lookup`)
         #[arg(long, default_value_t = 100_000)]
         common: usize,
+        /// Fingerspell a word or number with no entry and no composition (off: it is `?`)
+        #[arg(long)]
+        spell: bool,
     },
     /// Check that every outline lookup lists types its word in keymux
     ///
@@ -746,9 +751,9 @@ fn main() -> Result<()> {
             let options = commands::LookupOptions { show_keys: *show_keys, fast: *fast, all: *all, stroke_mode: false };
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), query.as_deref(), options, *common, briefs.as_deref(), *rebuild)
         }
-        Command::Translate { text, files, theory, strokes, pretty, tsv, common } => {
+        Command::Translate { text, files, theory, strokes, pretty, tsv, common, spell } => {
             let mode = translate::Mode::pick(*tsv, *strokes, *pretty, std::io::IsTerminal::is_terminal(&std::io::stdout()));
-            commands::run_translate((&data_dir, cli.rules.as_deref()), text, files, theory, mode, *common)
+            commands::run_translate((&data_dir, cli.rules.as_deref()), text, files, theory, mode, *common, *spell)
         }
         Command::VerifyLookup { full, common_words, random, seed, dir, common } => {
             let sampling = if *full {

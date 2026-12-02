@@ -7,11 +7,14 @@
 //! keys, then the fewest pieces), choosing at each word between a multi-word entry of the
 //! dictionary itself (`as well as`, `in the`: exact entries only, six words down to two), the
 //! phrasing grammar for lyk (`I was`, `she has been`), and the word's own best outline. A word with
-//! no entry is composed from a stem and a suffix or prefix entry, else fingerspelled, else shown as
-//! `??`. Punctuation is whatever the dictionary writes the mark with (`{.}`, `{^.}{-|}`, ...); a
-//! theory that has no stroke for a mark, for capitalizing or for a letter borrows Plover's, and
-//! the piece is marked. Capitals: the word after a mark that capitalizes is free; any other
-//! capitalized word takes its exact-case entry, else the capitalize stroke and the lowercase word.
+//! no entry tries its capitalized entry (`sarah`: `Sarah`), then a stem and a suffix or prefix
+//! entry, else is shown as `?` (fingerspelling only with `--spell`). Punctuation is whatever the
+//! dictionary writes the mark with (`{.}`, `{^.}{-|}`, ...); a theory that has no stroke for a
+//! mark or for capitalizing borrows Plover's, and the piece is marked. Capitals: the word after a
+//! mark that capitalizes is free; any other capitalized word takes its exact-case entry, else the
+//! capitalize stroke and the lowercase word; a word in capitals is its lowercase entry behind the
+//! uppercase stroke (`{<}`), or flagged when the dictionary has none. `Dr.` is one word when the
+//! dictionary has `Dr.` and no `Dr`.
 
 use crate::answer::{Ask, How, Lookup, Mark};
 use crate::generate;
@@ -48,6 +51,8 @@ pub enum Kind {
     Punct,
     /// The stroke that capitalizes the next word
     Capital,
+    /// The stroke that writes the next word in capitals (`{<}`)
+    Upper,
 }
 
 /// An outline for a piece, as the theory writes it.
@@ -95,13 +100,16 @@ pub struct Piece {
     pub outline: Option<Outline>,
     /// How many words of the text it covers (0 for a mark or the capitalize stroke)
     pub covers: usize,
+    /// Words in capitals the dictionary has no uppercase stroke for: typed lowercase
+    pub caps_unwritten: bool,
 }
 
 /// What a theory can say about text.
 pub trait Theory {
     /// The best outline of the entry with exactly this text.
     fn entry(&self, text: &str) -> Option<Outline>;
-    /// A lowercase word's best outline: its entry, else composed or spelled.
+    /// A lowercase word's best outline: its entry, else composed (else spelled, when spelling is
+    /// on).
     fn word(&self, lower: &str) -> Option<Outline>;
     /// The phrasing grammar: how many of `words` (from the first) one stroke writes, and that
     /// stroke.
@@ -112,7 +120,11 @@ pub trait Theory {
     fn punct(&self, mark: &str, opening: bool) -> Option<Outline>;
     /// The stroke that capitalizes the next word.
     fn capital(&self) -> Option<Outline>;
-    /// A number written as digits.
+    /// The theory's own stroke that writes the next word in capitals (`{<}`); never borrowed.
+    fn upper(&self) -> Option<Outline> {
+        self.entry("{<}").map(|o| Outline { kind: Kind::Upper, ..o })
+    }
+    /// A number written as digits: its entry (else spelled, when spelling is on).
     fn number(&self, digits: &str) -> Option<Outline>;
 }
 
@@ -275,8 +287,10 @@ pub struct Plain {
     punct: Vec<(String, Outline)>,
     /// Fingerspelled letters and digits, as the dictionary writes them
     letters: HashMap<char, Outline>,
-    /// Plover's, for a mark, the capitalize stroke or a letter this theory has none of
+    /// Plover's, for a mark, the capitalize stroke or (spelling) a letter this theory has none of
     fallback: Option<Box<Self>>,
+    /// Fingerspell a word or number nothing else writes (`--spell`; off by default)
+    spell: bool,
 }
 
 impl Plain {
@@ -321,7 +335,7 @@ impl Plain {
                 }
             }
         }
-        Self { by_text, punct, letters, fallback: None }
+        Self { by_text, punct, letters, fallback: None, spell: false }
     }
 
     /// The same, borrowing Plover's (`fallback`) marks, capitalize stroke and letters it lacks.
@@ -331,6 +345,12 @@ impl Plain {
         self
     }
 
+    /// The same, fingerspelling (`on`) a word or number nothing else writes.
+    #[must_use]
+    pub const fn spelling(mut self, on: bool) -> Self {
+        self.spell = on;
+        self
+    }
 
     fn own_punct(&self, mark: &str, opening: bool) -> Option<Outline> {
         self.punct
@@ -363,7 +383,7 @@ impl Theory for Plain {
     }
 
     fn word(&self, lower: &str) -> Option<Outline> {
-        self.entry(lower).or_else(|| compose(self, lower, 2)).or_else(|| self.spell(lower))
+        self.entry(lower).or_else(|| compose(self, lower, 2)).or_else(|| if self.spell { self.spell(lower) } else { None })
     }
 
     fn punct(&self, mark: &str, opening: bool) -> Option<Outline> {
@@ -375,7 +395,7 @@ impl Theory for Plain {
     }
 
     fn number(&self, digits: &str) -> Option<Outline> {
-        self.entry(digits).or_else(|| self.spell(digits))
+        self.entry(digits).or_else(|| if self.spell { self.spell(digits) } else { None })
     }
 }
 
@@ -385,15 +405,17 @@ pub struct Lyk<'a, 'b> {
     lookup: &'b Lookup<'a>,
     reserved: Plain,
     words: RefCell<HashMap<String, Option<Outline>>>,
+    /// Keep the lookup's spelled answer (`--spell`); otherwise such a word is missing
+    spell: bool,
 }
 
 impl<'a, 'b> Lyk<'a, 'b> {
     #[must_use]
-    pub fn new(lookup: &'b Lookup<'a>) -> Self {
+    pub fn new(lookup: &'b Lookup<'a>, spell: bool) -> Self {
         let reserved = Plain::from_items(
             generate::reserved_entries().unwrap_or_default().into_iter().map(|r| (r.shown.clone(), Self::outline(&r.outline, Kind::Word, &r.shown))),
         );
-        Self { lookup, reserved, words: RefCell::new(HashMap::new()) }
+        Self { lookup, reserved: reserved.spelling(spell), words: RefCell::new(HashMap::new()), spell }
     }
 
     fn outline(strokes: &[Stroke], kind: Kind, text: &str) -> Outline {
@@ -413,7 +435,8 @@ impl<'a, 'b> Lyk<'a, 'b> {
         let cell = row.cells[0].as_ref()?;
         let kind = match cell.how {
             How::Composed(_) => Kind::Composed,
-            How::Spelled => Kind::Spelled,
+            How::Spelled if self.spell => Kind::Spelled,
+            How::Spelled => return None,
             How::Entry | How::Reading | How::Solver => Kind::Word,
         };
         Some(Self::outline(&cell.strokes, kind, lower))
@@ -450,7 +473,7 @@ impl Theory for Lyk<'_, '_> {
     }
 
     fn number(&self, digits: &str) -> Option<Outline> {
-        self.lookup.dictionary().get(digits).map(|o| Self::outline(o, Kind::Word, digits)).or_else(|| self.reserved.spell(digits))
+        self.lookup.dictionary().get(digits).map(|o| Self::outline(o, Kind::Word, digits)).or_else(|| self.reserved.number(digits))
     }
 }
 
@@ -703,8 +726,44 @@ fn lower_first(word: &str) -> String {
     chars.next().map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
 }
 
+/// A word in capitals (`HE`, `NASA`): two letters or more, none lowercase.
+fn is_all_caps(word: &str) -> bool {
+    word.chars().filter(|c| c.is_alphabetic()).count() >= 2 && !word.chars().any(char::is_lowercase)
+}
+
+/// `word` with its first letter uppercase.
+fn upper_first(word: &str) -> String {
+    let mut chars = word.chars();
+    chars.next().map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
+}
+
 fn piece(words: &str, outline: Option<Outline>, covers: usize) -> Piece {
-    Piece { words: words.to_owned(), outline, covers }
+    Piece { words: words.to_owned(), outline, covers, caps_unwritten: false }
+}
+
+/// A lowercase word's outline: what the theory writes for it, else (spelled or nothing) its
+/// capitalized entry (`sarah`: `Sarah`).
+fn lower_word(theory: &impl Theory, lower: &str) -> Option<Outline> {
+    let found = theory.word(lower);
+    if found.as_ref().is_some_and(|o| o.kind != Kind::Spelled) {
+        return found;
+    }
+    theory.entry(&upper_first(lower)).or(found)
+}
+
+/// Words in capitals, written lowercase: behind the theory's uppercase stroke, else flagged as
+/// typed lowercase. Nothing is added in front of a word nothing types.
+fn with_upper(theory: &impl Theory, mut pieces: Vec<Piece>) -> Vec<Piece> {
+    if pieces.iter().any(|p| p.outline.is_none()) {
+        return pieces;
+    }
+    if let Some(upper) = theory.upper() {
+        return std::iter::once(piece("^^", Some(upper), 0)).chain(pieces).collect();
+    }
+    for p in &mut pieces {
+        p.caps_unwritten = true;
+    }
+    pieces
 }
 
 /// `pieces` behind the capitalize stroke, when one is needed and the theory has one.
@@ -722,14 +781,21 @@ fn single(theory: &impl Theory, word: &str, free: bool) -> Vec<Piece> {
         return vec![piece(word, theory.number(word), 1)];
     }
     let lower = word.to_lowercase();
+    let exact = theory.entry(word);
+    if is_all_caps(word) {
+        // `NASA` as an entry, else the lowercase word in capitals
+        return exact.map_or_else(
+            || with_upper(theory, vec![piece(word, lower_word(theory, &lower), 1)]),
+            |exact| vec![piece(word, Some(exact), 1)],
+        );
+    }
     if !is_capitalized(word) {
-        let found = if word == lower { theory.word(&lower) } else { theory.entry(word).or_else(|| theory.word(&lower)) };
+        let found = if word == lower { lower_word(theory, &lower) } else { exact.or_else(|| lower_word(theory, &lower)) };
         return vec![piece(word, found, 1)];
     }
-    let exact = theory.entry(word);
     if free {
         let own = theory.entry(&lower_first(word)).or_else(|| theory.entry(&lower));
-        let found = own.or(exact).or_else(|| theory.word(&lower));
+        let found = own.or(exact).or_else(|| lower_word(theory, &lower));
         return vec![piece(word, found, 1)];
     }
     // The exact-case entry, else the capitalize stroke and the word: whichever is cheaper when
@@ -739,7 +805,7 @@ fn single(theory: &impl Theory, word: &str, free: bool) -> Vec<Piece> {
         (Some(exact), Some(other)) if cost(&other) < cost(&[piece(word, Some(exact.clone()), 1)]) => other,
         (Some(exact), _) => vec![piece(word, Some(exact), 1)],
         (None, Some(other)) => other,
-        (None, None) => vec![piece(word, theory.word(&lower), 1)],
+        (None, None) => vec![piece(word, lower_word(theory, &lower), 1)],
     }
 }
 
@@ -754,6 +820,14 @@ fn candidates(theory: &impl Theory, words: &[&str], at: usize, free: bool) -> Ve
             continue;
         }
         let text = span.join(" ");
+        // A phrase in capitals (`AS WELL AS`): the lowercase entry in capitals
+        if span.iter().all(|w| !w.chars().any(char::is_lowercase)) && span.iter().any(|w| is_all_caps(w)) && theory.entry(&text).is_none() {
+            if let Some(outline) = theory.entry(&text.to_lowercase()) {
+                let outline = Outline { kind: Kind::Phrase, ..outline };
+                out.push((n, with_upper(theory, vec![piece(&text, Some(outline), n)])));
+            }
+            continue;
+        }
         let found = theory.entry(&text).map(|o| (o, false)).or_else(|| {
             let lowered = lower_first(&text);
             (lowered != text).then(|| theory.entry(&lowered)).flatten().map(|o| (o, true))
@@ -766,8 +840,12 @@ fn candidates(theory: &impl Theory, words: &[&str], at: usize, free: bool) -> Ve
     let upto = (at + MAX_GRAMMAR).min(words.len());
     if let Some((n, outline)) = theory.grammar(&words[at..upto]).filter(|(n, _)| *n >= 1 && at + n <= words.len()) {
         let text = words[at..at + n].join(" ");
-        let capital = needs_capital(&outline.text);
-        out.push((n, with_capital(theory, capital, vec![piece(&text, Some(outline), n)])));
+        let pieces = vec![piece(&text, Some(outline.clone()), n)];
+        if words[at..at + n].iter().any(|w| is_all_caps(w)) {
+            out.push((n, with_upper(theory, pieces)));
+        } else {
+            out.push((n, with_capital(theory, needs_capital(&outline.text), pieces)));
+        }
     }
     out
 }
@@ -793,6 +871,29 @@ pub fn segment(theory: &impl Theory, words: &[&str], free: bool) -> Vec<Piece> {
     best[n].take().map_or_else(Vec::new, |(_, pieces)| pieces)
 }
 
+/// `tokens` with a word and the period after it made one word (`Dr.`, `etc.`) where the
+/// dictionary has that text as an entry and none for the word alone: that period ends no
+/// sentence.
+fn abbreviations(theory: &impl Theory, tokens: Vec<Token>) -> Vec<Token> {
+    let mut out: Vec<Token> = Vec::with_capacity(tokens.len());
+    let mut tokens = tokens.into_iter().peekable();
+    while let Some(token) = tokens.next() {
+        if let Token::Word(word) = &token
+            && matches!(tokens.peek(), Some(Token::Punct(mark, _)) if mark == ".")
+        {
+            let dotted = format!("{word}.");
+            let alone = theory.entry(word).is_some() || theory.entry(&word.to_lowercase()).is_some();
+            if !alone && (theory.entry(&dotted).is_some() || theory.entry(&lower_first(&dotted)).is_some()) {
+                tokens.next();
+                out.push(Token::Word(dotted));
+                continue;
+            }
+        }
+        out.push(token);
+    }
+    out
+}
+
 /// A paragraph's pieces. `free` says whether the paragraph's first word is capitalized for nothing
 /// (the mark that ended the last paragraph capitalizes); the returned flag says the same for the
 /// next.
@@ -807,7 +908,7 @@ pub fn translate_paragraph(theory: &impl Theory, paragraph: &str, mut free: bool
             *free = false;
         }
     };
-    for token in tokens(paragraph) {
+    for token in abbreviations(theory, tokens(paragraph)) {
         match token {
             Token::Word(word) => run.push(word),
             Token::Punct(mark, opening) => {
@@ -868,7 +969,7 @@ impl Mode {
     }
 }
 
-const MISSING: &str = "??";
+const MISSING: &str = "?";
 
 /// The mark shown before a piece's words in the layout.
 const fn word_mark(outline: Option<&Outline>) -> &'static str {
@@ -920,19 +1021,20 @@ pub fn tsv_text(paragraphs: &[Vec<Piece>]) -> String {
 #[must_use]
 pub fn pretty_text(paragraphs: &[Vec<Piece>], width: usize) -> String {
     let mut out = String::new();
-    let mut used = [false; 6];
+    let mut used = [false; 8];
     for (n, pieces) in paragraphs.iter().enumerate() {
         if n > 0 {
             out.push('\n');
         }
         let (mut top, mut bottom) = (String::new(), String::new());
         for piece in pieces {
-            let mark = word_mark(piece.outline.as_ref());
-            for (at, m) in ["+", "~", "=", "&"].iter().enumerate() {
+            let mark = if piece.caps_unwritten { "!" } else { word_mark(piece.outline.as_ref()) };
+            for (at, m) in ["+", "~", "=", "&", "!"].iter().enumerate() {
                 used[at] |= mark == *m;
             }
-            used[4] |= piece.outline.is_none();
-            used[5] |= piece.outline.as_ref().is_some_and(|o| o.kind == Kind::Capital);
+            used[5] |= piece.outline.is_none();
+            used[6] |= piece.outline.as_ref().is_some_and(|o| o.kind == Kind::Capital);
+            used[7] |= piece.outline.as_ref().is_some_and(|o| o.kind == Kind::Upper);
             let upper = shown(piece);
             let lower = format!("{mark}{}", piece.words);
             let column = upper.chars().count().max(lower.chars().count());
@@ -958,8 +1060,10 @@ pub fn pretty_text(paragraphs: &[Vec<Piece>], width: usize) -> String {
         "~ fingerspelled",
         "= phrasing grammar",
         "& stroke borrowed from Plover",
-        "?? nothing types it",
+        "! in capitals, but the theory has no stroke for capitals: typed lowercase",
+        "? not found",
         "^ the stroke that capitalizes the next word",
+        "^^ the stroke that writes the next word in capitals",
     ]
     .into_iter()
     .zip(used)
@@ -985,6 +1089,8 @@ pub struct Summary {
     pub spelled: usize,
     pub capitals: usize,
     pub borrowed: usize,
+    /// Pieces in capitals typed lowercase (no uppercase stroke)
+    pub caps_unwritten: usize,
     /// The words and marks nothing types, each once, in order
     pub missing: Vec<String>,
 }
@@ -1004,12 +1110,13 @@ impl Summary {
             };
             s.strokes += o.strokes;
             s.borrowed += usize::from(o.borrowed);
+            s.caps_unwritten += usize::from(piece.caps_unwritten);
             match o.kind {
                 Kind::Phrase => s.phrases = (s.phrases.0 + 1, s.phrases.1 + piece.covers),
                 Kind::Grammar => s.grammar = (s.grammar.0 + 1, s.grammar.1 + piece.covers),
                 Kind::Composed => s.composed += 1,
                 Kind::Spelled => s.spelled += 1,
-                Kind::Capital => s.capitals += 1,
+                Kind::Capital | Kind::Upper => s.capitals += 1,
                 Kind::Word | Kind::Punct => {}
             }
         }
@@ -1031,11 +1138,20 @@ impl Summary {
         );
         let _ = writeln!(
             out,
-            "  phrases {} ({} words), grammar {} ({} words), composed {}, fingerspelled {}, capitalize strokes {}, borrowed from Plover {}, missing {}",
-            self.phrases.0, self.phrases.1, self.grammar.0, self.grammar.1, self.composed, self.spelled, self.capitals, self.borrowed, self.missing.len()
+            "  phrases {} ({} words), grammar {} ({} words), composed {}, fingerspelled {}, capital strokes {}, capitals unwritten {}, borrowed from Plover {}, not found (?) {}",
+            self.phrases.0,
+            self.phrases.1,
+            self.grammar.0,
+            self.grammar.1,
+            self.composed,
+            self.spelled,
+            self.capitals,
+            self.caps_unwritten,
+            self.borrowed,
+            self.missing.len()
         );
         if !self.missing.is_empty() {
-            let _ = writeln!(out, "  missing: {}", self.missing.join(", "));
+            let _ = writeln!(out, "  not found (?): {}", self.missing.join(", "));
         }
         out
     }
@@ -1076,6 +1192,14 @@ mod tests {
             ("TKPWO", "go"),
             ("WEPBT", "went"),
             ("H-PB", "{^-^}"),
+            ("SA/RA", "Sarah"),
+            ("TKR-FPLT", "Dr."),
+            ("SPH*EUT", "Smith"),
+            ("HE", "he"),
+            ("KAT", "cat"),
+            ("ETS", "etc."),
+            ("KPA*L", "{<}"),
+            ("TP-BG", "{!}"),
         ];
         let dict: BTreeMap<String, String> = entries.iter().map(|(o, t)| ((*o).to_owned(), (*t).to_owned())).collect();
         Plain::from_dictionary(&dict)
@@ -1122,12 +1246,75 @@ mod tests {
         assert_eq!((composed.shown.as_str(), composed.kind), ("RUPB/-G", Kind::Composed));
         assert_eq!(theory.word("stores").unwrap().shown, "STOR/-S");
         assert_eq!(theory.word("storing").unwrap().shown, "STOR/-G", "the e the suffix took off");
-        let spelled = theory.word("cab").unwrap();
-        assert_eq!((spelled.shown.as_str(), spelled.kind), ("KR*/A*/PW*", Kind::Spelled));
         assert_eq!(theory.word("go-went").unwrap().shown, "TKPWO/H-PB/WEPBT");
-        assert!(theory.word("xyz").is_none());
-        let pieces = segment(&theory, &["xyz"], false);
-        assert_eq!(outlines(&pieces), vec!["??"]);
+        // no fingerspelling by default: a word nothing writes is `?`, letters or not
+        assert!(theory.word("cab").is_none());
+        assert!(theory.number("1952").is_none());
+        let pieces = segment(&theory, &["cab"], false);
+        assert_eq!(outlines(&pieces), vec!["?"]);
+        assert_eq!(Summary::of(&[pieces]).missing, vec!["cab".to_owned()]);
+        // `--spell` asks for it
+        let spelling = plover().spelling(true);
+        let spelled = spelling.word("cab").unwrap();
+        assert_eq!((spelled.shown.as_str(), spelled.kind), ("KR*/A*/PW*", Kind::Spelled));
+        assert!(spelling.word("xyz").is_none(), "no letter strokes for x, y, z");
+    }
+
+    #[test]
+    fn a_theory_lacking_letters_borrows_none_unless_spelling() {
+        let dict: BTreeMap<String, String> = std::iter::once(("TH".to_owned(), "this".to_owned())).collect();
+        assert!(Plain::from_dictionary(&dict).with_fallback(plover()).word("cab").is_none());
+        let spelled = Plain::from_dictionary(&dict).with_fallback(plover()).spelling(true).word("cab").unwrap();
+        assert!(spelled.borrowed);
+    }
+
+    #[test]
+    fn a_lowercase_name_takes_its_capitalized_entry() {
+        let pieces = segment(&plover(), &["hello", "sarah"], false);
+        assert_eq!(outlines(&pieces), vec!["?", "SA/RA"]);
+    }
+
+    #[test]
+    fn an_abbreviation_keeps_its_period_and_ends_no_sentence() {
+        let (pieces, _) = translate_paragraph(&plover(), "this is Dr. Smith, the cat etc. the end.", true);
+        assert_eq!(outlines(&pieces), vec!["TH", "S", "TKR-FPLT", "SPH*EUT", "KW-BG", "-T", "KAT", "ETS", "-T", "?", "TP-PL"]);
+        // `test.` is no entry: the word and the period stay two
+        let (pieces, free) = translate_paragraph(&plover(), "a test.", true);
+        assert_eq!(outlines(&pieces), vec!["AEU", "TEFT", "TP-PL"]);
+        assert!(free);
+    }
+
+    #[test]
+    fn words_in_capitals_are_their_lowercase_entries_behind_the_uppercase_stroke() {
+        let (pieces, _) = translate_paragraph(&plover(), "HE is AS WELL AS this", true);
+        assert_eq!(outlines(&pieces), vec!["KPA*L", "HE", "S", "KPA*L", "SWELS", "TH"]);
+        // no `{<}` in the dictionary: still found, flagged as typed lowercase
+        let dict: BTreeMap<String, String> = [("HE", "he"), ("SWELS", "as well as")].iter().map(|(o, t)| ((*o).to_owned(), (*t).to_owned())).collect();
+        let bare = Plain::from_dictionary(&dict);
+        let (pieces, _) = translate_paragraph(&bare, "HE AS WELL AS", true);
+        assert_eq!(outlines(&pieces), vec!["HE", "SWELS"]);
+        assert!(pieces.iter().all(|p| p.caps_unwritten));
+        assert_eq!(Summary::of(std::slice::from_ref(&pieces)).caps_unwritten, 2);
+        assert!(pretty_text(&[pieces], 100).contains("!HE"));
+    }
+
+    #[test]
+    fn capitals_cost_nothing_only_after_a_sentence_end() {
+        // the first word of the text pays; after `.`, `?` or `!` it is free
+        let pages = translate(&plover(), "The test. The test! The cat");
+        assert_eq!(outlines(&pages[0]), vec!["KPA", "-T", "TEFT", "TP-PL", "-T", "TEFT", "TP-BG", "-T", "KAT"]);
+        // a paragraph after one that ended in `.` starts free; after one that did not, it pays
+        let pages = translate(&plover(), "a test.\n\nThe cat,\n\nThe cat");
+        assert_eq!(outlines(&pages[1]), vec!["-T", "KAT", "KW-BG"]);
+        assert_eq!(outlines(&pages[2]), vec!["KPA", "-T", "KAT"]);
+    }
+
+    #[test]
+    fn a_capital_after_punctuation_still_finds_the_word() {
+        // `"The cat,"` mid-sentence: the quote, the capitalize stroke and the lowercase entry
+        let (pieces, _) = translate_paragraph(&plover(), "this \u{201c}The cat,\u{201d} this", false);
+        assert_eq!(outlines(&pieces), vec!["TH", "KW-GS", "KPA", "-T", "KAT", "KW-BG", "KR-GS", "TH"]);
+        assert!(pieces.iter().all(|p| p.outline.is_some()));
     }
 
     #[test]
@@ -1179,20 +1366,24 @@ mod tests {
         assert_eq!(Mode::pick(false, false, true, false), Mode::Pretty);
         assert_eq!(Mode::pick(false, true, false, true), Mode::Strokes);
         assert_eq!(Mode::pick(true, false, false, true), Mode::Tsv);
-        let (pieces, _) = translate_paragraph(&plover(), "this xyz cab.", true);
+        let (pieces, _) = translate_paragraph(&plover().spelling(true), "this xyz cab.", true);
         let text = strokes_text(&[pieces]);
-        // no marks, no words: the outlines, `??` for what nothing types
-        assert_eq!(text, "TH ?? KR*/A*/PW* TP-PL\n");
+        // no marks, no words: the outlines, `?` for what nothing types
+        assert_eq!(text, "TH ? KR*/A*/PW* TP-PL\n");
     }
 
     #[test]
     fn the_layout_aligns_columns_and_wraps() {
-        let (pieces, _) = translate_paragraph(&plover(), "this is as well as cab", true);
+        let (pieces, _) = translate_paragraph(&plover().spelling(true), "this is as well as cab", true);
         let text = pretty_text(std::slice::from_ref(&pieces), 100);
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines[0], "TH   S  SWELS      KR*/A*/PW*");
         assert_eq!(lines[1], "this is as well as ~cab");
         assert!(text.contains("~ fingerspelled"));
+        let (missing, _) = translate_paragraph(&plover(), "this xyz", true);
+        let text = pretty_text(&[missing], 100);
+        assert_eq!(text.lines().take(2).collect::<Vec<_>>(), ["TH   ?", "this xyz"]);
+        assert!(text.contains("? not found"));
         let narrow = pretty_text(&[pieces], 12);
         let lines: Vec<&str> = narrow.lines().collect();
         assert_eq!(&lines[..4], ["TH   S", "this is", "SWELS", "as well as"]);
@@ -1204,6 +1395,7 @@ mod tests {
         let s = Summary::of(&[pieces]);
         assert_eq!((s.words, s.strokes, s.phrases, s.missing.clone()), (6, 4, (1, 3), vec!["xyz".to_owned()]));
         assert!(s.text("plover").contains("6 words in 4 strokes"));
+        assert!(s.text("plover").contains("not found (?): xyz"));
     }
 
     fn files(source: Source) -> BTreeMap<String, String> {

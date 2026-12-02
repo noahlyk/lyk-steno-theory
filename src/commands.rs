@@ -312,6 +312,7 @@ pub fn run_translate(
     theories: &[String],
     mode: crate::translate::Mode,
     common: usize,
+    spell: bool,
 ) -> Result<()> {
     use crate::translate::{self as tr, Mode};
     let mut notes = Vec::new();
@@ -338,7 +339,7 @@ pub fn run_translate(
             let loaded = crate::lookup_cache::load(sources.0, sources.1, common, &dir, &crate::paths::cache_dir())?;
             let lookup = Lookup::with_cheapest(&loaded.setup, &loaded.entries, loaded.backups.as_ref(), loaded.cheapest.as_deref())
                 .with_solver(built_solver);
-            let paragraphs = tr::translate(&tr::Lyk::new(&lookup), &input);
+            let paragraphs = tr::translate(&tr::Lyk::new(&lookup, spell), &input);
             // Freeing a few million strings takes longer than the translation did
             std::mem::forget(lookup);
             std::mem::forget(loaded);
@@ -349,13 +350,14 @@ pub fn run_translate(
             let plain = if is_plover {
                 own
             } else {
-                // Marks, the capitalize stroke and letters it lacks are Plover's (and marked so)
+                // Marks and the capitalize stroke it lacks are Plover's (and marked so), and with
+                // `--spell` the letters
                 let tr::Source::Files { dictionary: plover, .. } = tr::resolve(&["plover".to_owned()], sources.0, &mut Vec::new())? else {
                     unreachable!("plover is files")
                 };
                 own.with_fallback(tr::Plain::from_dictionary(&plover))
             };
-            (label, tr::translate(&plain, &input))
+            (label, tr::translate(&plain.spelling(spell), &input))
         }
     };
     match mode {
