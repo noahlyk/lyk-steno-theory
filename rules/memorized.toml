@@ -20,6 +20,8 @@ then = ["THEPB"]  # = ÞEN
 lie = ["HRAOEU"]  # = LĪ
 child = ["KHAOEULD"]  # = ČĪLD
 consider = ["KHR"]
+should = ["SHO"]  # = ŠO
+now = ["TPHOU"]  # = NOU
 
 # From the steno tape: struck 20+ times, at most 15% real misses, still in use
 the = ["-T"]  # 1029
