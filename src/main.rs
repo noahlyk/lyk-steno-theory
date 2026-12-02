@@ -49,18 +49,60 @@ use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};
 
+/// The commands `lyk -h` lists, by hand: clap cannot group subcommands. One command a line, two
+/// spaces, its name, then its one-line help; a section is a line ending in `:`. A command added to
+/// `Command` that is not hidden goes here too (`every_visible_command_is_in_the_grouped_help`
+/// checks it): a new everyday command goes in the Everyday section.
+macro_rules! commands_help {
+    () => {
+        "\
+Everyday:
+  lookup      Look up a word, phrase or stroke in lyk, Plover and Lapwing
+  explain     Show which rules wrote a word
+  build       Build the dictionary into out/lyk
+  deploy      Build, then install the dictionary into keymux and typeladder
+  fetch       Download the word and dictionary data
+  where       Show the folders lyk uses and why
+  mistakes    Report your misstrokes from the steno tape
+"
+    };
+}
+
+/// The top-level help: the grouped command list in place of clap's flat one.
+const HELP_TEMPLATE: &str = concat!(
+    "{about-with-newline}\n{usage-heading} {usage}\n\n",
+    commands_help!(),
+    "\n`lyk help <command>` or `lyk <command> --help` for one command's details.\n\nOptions:\n{options}{after-help}"
+);
+
+/// The bottom of `lyk --help` (not `-h`): the commands hidden from the list, which still work.
+const MAINTAINER_HELP: &str = "\
+Maintainer tools (hidden, still work): resolve (alias stroke), solve, score, mismatches, learn,
+report, quote, verify-lookup, paths, family, ergonomics. `lyk <tool> --help` for each.";
+
 #[derive(Parser)]
-#[command(name = "lyk", version = version::VERSION, about)]
+#[command(
+    name = "lyk",
+    version = version::VERSION,
+    about = "Build, deploy and look up the lyk steno theory",
+    help_template = HELP_TEMPLATE,
+    after_long_help = MAINTAINER_HELP,
+    arg_required_else_help = true
+)]
 struct Cli {
-    /// Where the downloaded data lives (default: `LYK_DATA`, else `data` in a checkout, else
-    /// `$XDG_DATA_HOME/lyk/data`; `where` shows it)
+    /// Folder with the downloaded data
+    ///
+    /// Default: `LYK_DATA`, else `data` in a checkout, else `$XDG_DATA_HOME/lyk/data`; `where`
+    /// shows it.
     #[arg(long, global = true)]
     data: Option<PathBuf>,
     /// Rules to use instead of the built-in ones
     #[arg(long, global = true)]
     rules: Option<PathBuf>,
-    /// Do not note when `out/lyk` was built by other rules or generator source than these (also
-    /// `LYK_NO_STALE_NOTE=1`)
+    /// Do not warn that `out/lyk` is out of date
+    ///
+    /// Out of date: built by other rules or generator source than these. Also
+    /// `LYK_NO_STALE_NOTE=1`.
     #[arg(long, global = true)]
     no_stale_check: bool,
     #[command(subcommand)]
@@ -73,13 +115,20 @@ enum Command {
     /// Print the version (the same as `--version`)
     #[command(hide = true)]
     Version,
-    /// Show the folders in use (data, out, dictionary, deploy target) and what decided each
+    /// Show the folders lyk uses and why
+    ///
+    /// The data, out, dictionary and deploy target folders, and what decided each.
     Where,
-    /// Download the pronunciation, frequency, Plover/Lapwing and other theories' data (American English)
+    /// Download the word and dictionary data
+    ///
+    /// The pronunciation, frequency, Plover/Lapwing and other theories' data (American English).
+    /// Safe to re-run.
     Fetch,
-    /// Say what was loaded, and how well the pronunciations cover Plover and Lapwing
+    /// Say what data was loaded and how well it covers Plover and Lapwing
+    #[command(hide = true)]
     Report,
-    /// How many words the rules write the way Plover or Lapwing do
+    /// Count the words the rules write the way Plover or Lapwing do
+    #[command(hide = true)]
     Score {
         /// Only the this many most common words
         #[arg(long, default_value_t = 20_000)]
@@ -87,16 +136,19 @@ enum Command {
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Check that README.md's score table matches this, instead of printing it; exits
-        /// non-zero and shows the up-to-date table when it doesn't
+        /// Check README.md's score table instead of printing it
+        ///
+        /// Exits non-zero and shows the up-to-date table when it doesn't match.
         #[arg(long)]
         check_readme: bool,
-        /// Like `--check-readme`, but rewrite any stale table in place (only between its own
-        /// markers) instead of failing
+        /// Like `--check-readme`, but rewrite a stale table in place
+        ///
+        /// Only between its own markers, instead of failing.
         #[arg(long)]
         write_readme: bool,
     },
-    /// The most common words the rules get wrong
+    /// List the commonest words the rules write unlike Plover or Lapwing
+    #[command(hide = true)]
     Mismatches {
         /// Only words with this many syllables
         #[arg(long, default_value_t = 1)]
@@ -110,7 +162,8 @@ enum Command {
         #[arg(long, default_value_t = 0)]
         after: usize,
     },
-    /// Which keys Plover and Lapwing use for each group of sounds, where they agree
+    /// Show which keys Plover and Lapwing agree on for each sound group
+    #[command(hide = true)]
     Learn {
         /// Hide groups with fewer words than this
         #[arg(long, default_value_t = 8)]
@@ -118,33 +171,44 @@ enum Command {
         #[arg(long, default_value_t = 60)]
         limit: usize,
     },
-    /// Show how the rules write a word, next to the real dictionary's own settled answer. With no
+    /// Show which rules wrote a word
+    ///
+    /// How the rules write a word, next to the real dictionary's own settled answer. With no
     /// word, opens the interactive lookup (all three theories, live as you type); Enter explains
-    /// the line
+    /// the line.
     Explain {
         word: Option<String>,
-        /// Words to cover when building the real dictionary to compare against, most common
-        /// first. Matches `build`'s own default so the comparison reflects what's actually
-        /// deployed.
+        /// Words to cover, most common first
+        ///
+        /// For the real dictionary to compare against. Matches `build`'s own default so the
+        /// comparison reflects what's actually deployed.
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Generate the dictionary from scratch (tens of seconds) instead of reading back the one
-        /// `build` wrote to `out/lyk`: only for a change to the rules or briefs not built yet
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
+        ///
+        /// Generates it from scratch (tens of seconds) instead of reading back the one `build`
+        /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
     },
-    /// Build the dictionary: briefs first, then the rules, and say what it costs to type
+    /// Build the dictionary into out/lyk
+    ///
+    /// Briefs first, then the rules, and say what it costs to type.
     Build {
-        /// The folder to write the Plover JSON dictionary files to, one per role (`02-lyk-words.json`,
-        /// `02-lyk-backups.json`, ...); a file that would come out the same is left untouched
+        /// Folder to write the dictionary files to
+        ///
+        /// Plover JSON files, one per role (`02-lyk-words.json`, `02-lyk-backups.json`, ...); a
+        /// file that would come out the same is left untouched.
         #[arg(long, default_value = paths::built_dir_text())]
         out: PathBuf,
-        /// Words to cover, most common first. 100,000 is already in Plover/Lapwing's own
-        /// ballpark and builds in a few seconds; raising it further has diminishing returns,
-        /// bounded by how many words the pronunciation data covers, not by build time
+        /// Words to cover, most common first
+        ///
+        /// 100,000 is already in Plover/Lapwing's own ballpark and builds in a few seconds;
+        /// raising it further has diminishing returns, bounded by how many words the
+        /// pronunciation data covers, not by build time.
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
@@ -153,25 +217,33 @@ enum Command {
         /// Another dictionary (JSON or RTF/CRE, such as Magnum's) to put in the cost tables
         #[arg(long)]
         against: Option<PathBuf>,
-        /// Also print the full diagnostics: entries per source, words the rules could not place,
-        /// collision and phrase counts, what a word costs next to Plover and Lapwing, keys by
-        /// frequency band, the commonest words on a star, and the words costing the most extra
-        /// keys over Plover. Off by default; the same conditions are asserted by `cargo test`
+        /// Also print the full diagnostics
+        ///
+        /// Entries per source, words the rules could not place, collision and phrase counts, what a
+        /// word costs next to Plover and Lapwing, keys by frequency band, the commonest words on a
+        /// star, and the words costing the most extra keys over Plover. Off by default; the same
+        /// conditions are asserted by `cargo test`
         #[arg(long)]
         report: bool,
-        /// Write every dictionary key in raw Plover notation (`TPHAOEUT`), for Plover or another
-        /// program that cannot read the short notation; by default a key whose split is known is
-        /// spelled short (`NĪT`)
+        /// Write keys in raw Plover notation (TPHAOEUT), for Plover
+        ///
+        /// For Plover or another program that cannot read the short notation; by default a key
+        /// whose split is known is spelled short (`NĪT`).
         #[arg(long)]
         raw: bool,
     },
-    /// Grab a random quote off the web and stroke it out, lyk next to Plover and Lapwing
+    /// Stroke out a random quote from the web in all three theories
+    ///
+    /// Grabs a random quote off the web and strokes it out, lyk next to Plover and Lapwing.
+    #[command(hide = true)]
     Quote {
-        /// Words to cover when building the dictionary, most common first. Matches `build`'s own
-        /// default so a quote shows the outlines the real, deployed dictionary actually has, not
-        /// a smaller build's weaker stand-ins for words ranked past wherever a lower count cuts
-        /// off (a mid-frequency word can only earn its full brevity treatment once the generator
-        /// has placed enough of the words ahead of it to know what's still free).
+        /// Words to cover, most common first
+        ///
+        /// Matches `build`'s own default so a quote shows the outlines the real, deployed
+        /// dictionary actually has, not a smaller build's weaker stand-ins for words ranked past
+        /// wherever a lower count cuts off (a mid-frequency word can only earn its full brevity
+        /// treatment once the generator has placed enough of the words ahead of it to know what's
+        /// still free).
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
@@ -180,17 +252,21 @@ enum Command {
         /// Try for a quote with at most this many words
         #[arg(long, default_value_t = 20)]
         words: usize,
-        /// Generate the dictionary from scratch (tens of seconds) instead of reading back the one
-        /// `build` wrote to `out/lyk`: only for a change to the rules or briefs not built yet
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
+        ///
+        /// Generates it from scratch (tens of seconds) instead of reading back the one `build`
+        /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
     },
-    /// Read a stroke outline back into sounds, as the engine's last resort when it misses the
-    /// dictionary: the word if it's one the dictionary writes, otherwise the rules' best
-    /// phonetic reading of the keys, or a true miss if no reading fits them at all. Keymux's
-    /// The solver: what a run of strokes that missed the dictionary reads as. With an outline,
-    /// every reading of it, cheapest first; with `--eval N`, how well it recovers every Nth
-    /// backup's word, and `--tape` the steno tape's misses
+    /// Show every way the solver reads a stroke outline
+    ///
+    /// The solver is keymux's last resort when a run of strokes misses the dictionary: the word
+    /// if it's one the dictionary writes, otherwise the rules' best phonetic reading of the keys,
+    /// or a true miss if no reading fits them at all. With an outline (stroke notation, not a
+    /// word: for a word use `lyk lookup`), every reading of it, cheapest first; with `--eval N`,
+    /// how well it recovers every Nth backup's word, and `--tape` the steno tape's misses.
+    #[command(hide = true)]
     Solve {
         /// A stroke outline, such as `KOPL/+PU/+TER`
         outline: Option<String>,
@@ -212,30 +288,39 @@ enum Command {
         /// Write the keymux plugin (source and blob) to this folder instead
         #[arg(long)]
         plugin: Option<PathBuf>,
-        /// Print each outline of this file (one a line, or an outline, a tab and the text typed
-        /// before it) with the plugin's answer for it
+        /// Print the plugin's answer for each outline of this file
+        ///
+        /// One a line, or an outline, a tab and the text typed before it.
         #[arg(long)]
         answers: Option<PathBuf>,
-        /// Test against the outlines the rules teach (`explain`'s "ours") for the N commonest
-        /// words: every one of two strokes or more that no dictionary entry already holds
+        /// Test against the outlines the rules teach for the N commonest words
+        ///
+        /// `explain`'s "ours": every one of two strokes or more that no dictionary entry already
+        /// holds.
         #[arg(long)]
         taught: Option<usize>,
         /// Test against up to N compounds past the lexicon (`lookup`), each struck as its two words
         #[arg(long)]
         compounds: Option<usize>,
-        /// Test against the giant words of this word list (Monkeytype's `english_450k`) past the
-        /// lexicon that split as prefixes, a word and suffixes, each piece struck as taught
+        /// Test against the giant words of this word list
+        ///
+        /// Monkeytype's `english_450k` words past the lexicon that split as prefixes, a word and
+        /// suffixes, each piece struck as taught.
         #[arg(long)]
         giant: Option<PathBuf>,
         /// How many of `--giant`'s words to test, at most
         #[arg(long, default_value_t = 2000)]
         giant_count: usize,
-        /// Test the context rule on running text (the books in `data/corpus`): every Nth word
-        /// with backups, one of its backup outlines solved without and with the text before it
+        /// Test the context rule on every Nth word of running text
+        ///
+        /// The books in `data/corpus`: every Nth word with backups, one of its backup outlines
+        /// solved without and with the text before it.
         #[arg(long)]
         context: Option<usize>,
-        /// Test the name lane: every Nth name with a pronunciation, struck by its sounds and by
-        /// its spelling (the run read after a lone `#` stroke), with the pronunciation kept and withheld
+        /// Test the name lane on every Nth name
+        ///
+        /// Every Nth name with a pronunciation, struck by its sounds and by its spelling (the run
+        /// read after a lone `#` stroke), with the pronunciation kept and withheld.
         #[arg(long)]
         names: Option<usize>,
         /// With an outline: the text typed before it, whose last word re-ranks its readings
@@ -245,34 +330,42 @@ enum Command {
         #[arg(long)]
         name: bool,
     },
-    /// `steno stroke`: the same lookup as `lookup`, every query read as stroke notation
-    /// (lowercase is read as capitals). With no outline, opens the interactive lookup.
-    #[command(visible_alias = "stroke")]
+    /// Same as lookup, but forces stroke notation
+    ///
+    /// `lookup` already reads an all-caps query as a stroke; `resolve` reads every query as
+    /// stroke notation (lowercase is read as capitals), as keymux's `steno stroke`. With no
+    /// outline, opens the interactive lookup.
+    #[command(hide = true, visible_alias = "stroke")]
     Resolve {
         /// A stroke outline, such as `KAT` or `TPAEU/+HR`
-        outline: Option<String>,
-        /// Words to cover when building the dictionary, most common first. Matches `build`'s own
-        /// default so a resolved reading matches what the real, deployed dictionary would do.
+        ///
+        /// Several, split on spaces, are struck one after another (`KAT TKOG` is `KAT/TKOG`).
+        outline: Vec<String>,
+        /// Words to cover, most common first
+        ///
+        /// Matches `build`'s own default so a resolved reading matches what the real, deployed
+        /// dictionary would do.
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Generate the dictionary from scratch instead of reading back `out/lyk`
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
         #[arg(long)]
         rebuild: bool,
     },
-    /// Look a word, phrase, or stroke up, whichever it is: `lookup cat` lists every outline that
-    /// types it in lyk, Plover and Lapwing side by side, best first, then longer words that start
-    /// with it; `lookup "tell me how"` does each word of a phrase; and `lookup KAT/-D` (all caps,
-    /// valid notation) finds what that stroke types instead. A word with no entry is composed
-    /// from entries or spelled out, and marked (quotes, or a note). With no query, opens the
-    /// interactive lookup: type, and the answer follows live. Keymux's `steno lookup` / `steno
-    /// keys`, which are the same command, for its one engine setup instead of three theories.
+    /// Look up a word, phrase or stroke in lyk, Plover and Lapwing
+    ///
+    /// `lookup cat` lists every outline that types it in lyk, Plover and Lapwing side by side, best
+    /// first, then longer words that start with it; `lookup "tell me how"` does each word of a
+    /// phrase; and `lookup KAT/-D` (all caps, valid notation) finds what that stroke types instead.
+    /// A word with no entry is composed from entries or spelled out, and marked (quotes, or a
+    /// note). With no query, opens the interactive lookup: type, and the answer follows live.
+    /// Keymux's `steno lookup` / `steno keys`, which are the same command, for its one engine setup
+    /// instead of three theories.
     #[command(visible_alias = "keys")]
     Lookup {
-        /// The word, phrase, or stroke to look up, split on spaces; leave it out for the
-        /// interactive lookup
+        /// The word, phrase or stroke; leave it out for the interactive lookup
         query: Vec<String>,
         /// Also show the physical keys that press each of lyk's strokes
         #[arg(long)]
@@ -280,26 +373,38 @@ enum Command {
         /// Show only the fastest outline for each word, not every outline
         #[arg(long)]
         fast: bool,
-        /// Words to cover when building the dictionary, most common first. Matches `build`'s own
-        /// default so a lookup matches the real, deployed dictionary.
+        /// Show every outline of each word
+        ///
+        /// By default a word lists its best outline and at most 6 others, then a line saying how
+        /// many more there are.
+        #[arg(long, conflicts_with = "fast")]
+        all: bool,
+        /// Words to cover, most common first
+        ///
+        /// Matches `build`'s own default so a lookup matches the real, deployed dictionary.
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Generate the dictionary from scratch (tens of seconds) instead of reading back the one
-        /// `build` wrote to `out/lyk`: only for a change to the rules or briefs not built yet
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
+        ///
+        /// Generates it from scratch (tens of seconds) instead of reading back the one `build`
+        /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
     },
-    /// Check that every outline `lookup` lists types its word in keymux: an entry of the deployed
-    /// dictionary (everything `deploy` ships; the backups are not shipped), else the solver plugin
-    /// reading it. A sample by default (the commonest words, a random pick of the rest, phrases,
-    /// names); `--full` is every word. Prints the mismatches by how the outline was listed and
-    /// why, and fails if there is one.
+    /// Check that every outline lookup lists types its word in keymux
+    ///
+    /// An outline passes when it is an entry of the deployed dictionary (everything `deploy` ships;
+    /// the backups are not shipped), else the solver plugin reading it. A sample by default (the
+    /// commonest words, a random pick of the rest, phrases, names); `--full` is every word. Prints
+    /// the mismatches by how the outline was listed and why, and fails if there is one.
+    #[command(hide = true)]
     VerifyLookup {
-        /// Every word, phrase and name of the dictionary (long: about as many solver readings as
-        /// the dictionary has backups)
+        /// Check every word, phrase and name (slow)
+        ///
+        /// About as many solver readings as the dictionary has backups.
         #[arg(long)]
         full: bool,
         /// How many of the commonest words to check, all of their outlines
@@ -318,63 +423,80 @@ enum Command {
         #[arg(long, default_value_t = 100_000)]
         common: usize,
     },
+    /// List every way a word can be stroked and what became of each
+    ///
     /// Every way a word can be written as joined strokes (the lattice over its sounds, cheapest
     /// first), and what became of each: kept as a backup, taken by another word, or rejected.
     /// With no word, opens the interactive lookup; Enter shows the paths of the line.
+    #[command(hide = true)]
     Paths {
         word: Option<String>,
         /// How many paths to list
         #[arg(long, default_value_t = 200)]
         limit: usize,
-        /// Words to cover when building the dictionary, most common first
+        /// Words to cover, most common first
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Generate the dictionary from scratch (tens of seconds) instead of reading back the one
-        /// `build` wrote to `out/lyk`: only for a change to the rules or briefs not built yet
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
+        ///
+        /// Generates it from scratch (tens of seconds) instead of reading back the one `build`
+        /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
     },
-    /// Show a word's whole family (`build`, `builds`, `building`, `buildings`, ...): each member's
+    /// Show a word's family (build, builds, building, ...) and their outlines
+    ///
+    /// A word's whole family (`build`, `builds`, `building`, `buildings`, ...): each member's
     /// stem and ending, its outline, its stem-plus-ending backup, and whether its outline starts
     /// from the stem's own keys. With no word, opens the interactive lookup; Enter shows the family
     /// of the line. `--report` prints the family report for the whole dictionary instead.
+    #[command(hide = true)]
     Family {
         word: Option<String>,
         /// Print the family report for the whole dictionary (what `family` with no word used to do)
         #[arg(long, conflicts_with = "word")]
         report: bool,
-        /// Words to cover when building the dictionary, most common first
+        /// Words to cover, most common first
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Generate the dictionary from scratch (tens of seconds) instead of reading back the one
-        /// `build` wrote to `out/lyk`: only for a change to the rules or briefs not built yet
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
+        ///
+        /// Generates it from scratch (tens of seconds) instead of reading back the one `build`
+        /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
     },
-    /// Score a stroke outline or word's physical comfort, term by term: which finger reaches
+    /// Score how comfortable a stroke or word is to press, finger by finger
+    ///
+    /// A stroke outline or word's physical comfort, term by term: which finger reaches
     /// where, which pairs cost a transition, which finger is a gap, and the pinky tax - not just
     /// the one number `score`/`build` otherwise sum into `candidate_cost`. See `src/ergonomics.rs`.
     /// With no query, opens the interactive lookup; Enter scores the line.
+    #[command(hide = true)]
     Ergonomics {
-        /// A stroke outline (`KAT`, `TPAEU/+HR`) or a word (`cat`); a word is looked up against
-        /// the built dictionary's own chosen outline
+        /// A stroke outline (`KAT`, `TPAEU/+HR`) or a word (`cat`)
+        ///
+        /// A word is looked up against the built dictionary's own chosen outline.
         query: Option<String>,
-        /// Words to cover when building the dictionary, most common first (only matters for a
-        /// word query). Matches `build`'s own default so the outline explained is the real,
-        /// deployed one.
+        /// Words to cover, most common first
+        ///
+        /// Only matters for a word query. Matches `build`'s own default so the outline explained
+        /// is the real, deployed one.
         #[arg(long, default_value_t = 100_000)]
         common: usize,
         /// Briefs to use instead of the built-in ones
         #[arg(long)]
         briefs: Option<PathBuf>,
-        /// Generate the dictionary from scratch (tens of seconds) instead of reading back the one
-        /// `build` wrote to `out/lyk`: only for a change to the rules or briefs not built yet
+        /// Rebuild the dictionary instead of reading out/lyk (slow)
+        ///
+        /// Generates it from scratch (tens of seconds) instead of reading back the one `build`
+        /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
     },
@@ -390,8 +512,10 @@ enum Command {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         rest: Vec<String>,
     },
-    /// Misstrokes on the steno tape: undone near-misses, key-level errors, trend; `--drill` makes a
-    /// personal drill set. Runs once, reads the tape read-only, writes only to out/mistakes/
+    /// Report your misstrokes from the steno tape
+    ///
+    /// Undone near-misses, key-level errors, trend; `--drill` makes a personal drill set. Runs
+    /// once, reads the tape read-only, writes only to out/mistakes/.
     Mistakes {
         /// The steno tape
         #[arg(long, default_value = "~/.local/state/keymux/steno-tape.txt")]
@@ -402,7 +526,9 @@ enum Command {
         /// Only the last N days of typing on the tape
         #[arg(long)]
         last: Option<usize>,
-        /// Only days from this date on (YYYY-MM-DD; the tape has no dates, so approximate: prefer --last)
+        /// Only days from this date on (YYYY-MM-DD)
+        ///
+        /// The tape has no dates, so this is approximate: prefer --last.
         #[arg(long)]
         since: Option<String>,
         /// Fewest mistakes for a row to be listed
@@ -420,14 +546,18 @@ enum Command {
         /// Write the drills (site Practice page) and monkeytype-drill.txt instead of a report
         #[arg(long)]
         drill: bool,
-        /// Where `--drill` writes the drill JSON (default out/mistakes/drills.json; site/local/my-drills.json loads itself)
+        /// Where `--drill` writes the drill JSON
+        ///
+        /// Default `out/mistakes/drills.json`; `site/local/my-drills.json` loads itself.
         #[arg(long)]
         out: Option<PathBuf>,
         /// Words in the Monkeytype export
         #[arg(long, default_value_t = 150)]
         words: usize,
     },
-    /// Build the dictionary, then hand it to every installed target: copy it into the live keymux
+    /// Build, then install the dictionary into keymux and typeladder
+    ///
+    /// Builds the dictionary, then hands it to every installed target: copy it into the live keymux
     /// config with the reserved stroke tables (only when keymux is installed), and write
     /// typeladder's `dictionaries/lyk.codes.json` (only when typeladder is installed)
     Deploy {
@@ -446,8 +576,10 @@ enum Command {
         /// Stop on validator warnings too (default: only errors stop the deploy)
         #[arg(long, conflicts_with = "rollback")]
         strict_validate: bool,
-        /// Restore the files the last deploy replaced (kept in `.lyk-previous` beside the folder)
-        /// and do nothing else
+        /// Undo the last deploy and do nothing else
+        ///
+        /// Restores the files the last deploy replaced (kept in `.lyk-previous` beside the
+        /// folder).
         #[arg(long, conflicts_with = "briefs")]
         rollback: bool,
         /// Deploy to this target alone, installed or not (default: every installed target)
@@ -563,17 +695,22 @@ fn main() -> Result<()> {
             let entries = commands::dictionary_entries(&setup, briefs.as_deref(), *common, *rebuild)?;
             quote::run(&setup, &entries, *words)
         }
-        Command::Solve { outline, eval, tape, misses, dir, common, plugin, answers, taught, compounds, giant, giant_count, context, names, after, name } => solve::run(&setup(Some(*common))?, &solve::Options {
-            outline: outline.as_deref(), eval: *eval, tape: tape.as_deref(), misses: misses.as_deref(), dir, common: *common, plugin: plugin.as_deref(), answers: answers.as_deref(), taught: *taught, compounds: *compounds,
-            giant: giant.as_deref(), giant_count: *giant_count, context: *context, names: *names, corpus: &data_dir.join("corpus"), after, name: *name,
-        }),
+        Command::Solve { outline, eval, tape, misses, dir, common, plugin, answers, taught, compounds, giant, giant_count, context, names, after, name } => {
+            let has_mode = eval.is_some() || tape.is_some() || plugin.is_some() || answers.is_some() || taught.is_some() || compounds.is_some() || giant.is_some() || context.is_some() || names.is_some();
+            solve::check_args(outline.as_deref(), has_mode)?;
+            solve::run(&setup(Some(*common))?, &solve::Options {
+                outline: outline.as_deref(), eval: *eval, tape: tape.as_deref(), misses: misses.as_deref(), dir, common: *common, plugin: plugin.as_deref(), answers: answers.as_deref(), taught: *taught, compounds: *compounds,
+                giant: giant.as_deref(), giant_count: *giant_count, context: *context, names: *names, corpus: &data_dir.join("corpus"), after, name: *name,
+            })
+        }
         Command::Resolve { outline, common, briefs, rebuild } => {
+            let outline = (!outline.is_empty()).then(|| outline.join(" "));
             let options = commands::LookupOptions { stroke_mode: true, ..Default::default() };
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), outline.as_deref(), options, *common, briefs.as_deref(), *rebuild)
         }
-        Command::Lookup { query, show_keys, fast, common, briefs, rebuild } => {
+        Command::Lookup { query, show_keys, fast, all, common, briefs, rebuild } => {
             let query = (!query.is_empty()).then(|| query.join(" "));
-            let options = commands::LookupOptions { show_keys: *show_keys, fast: *fast, stroke_mode: false };
+            let options = commands::LookupOptions { show_keys: *show_keys, fast: *fast, all: *all, stroke_mode: false };
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), query.as_deref(), options, *common, briefs.as_deref(), *rebuild)
         }
         Command::VerifyLookup { full, common_words, random, seed, dir, common } => {
@@ -643,6 +780,73 @@ mod tests {
             assert!(!help.lines().any(|l| l.trim_start().starts_with("version")), "{help}");
         }
         assert!(command.get_subcommands().any(|c| c.get_name() == "version" && c.is_hide_set()));
+    }
+
+    /// The command names `commands_help!` lists: each indented line's first word.
+    fn listed_commands() -> Vec<&'static str> {
+        commands_help!()
+            .lines()
+            .filter(|l| l.starts_with("  "))
+            .filter_map(|l| l.split_whitespace().next())
+            .collect()
+    }
+
+    #[test]
+    fn every_visible_command_is_in_the_grouped_help() {
+        let command = Cli::command();
+        let real: Vec<&str> = command.get_subcommands().map(clap::Command::get_name).collect();
+        let listed = listed_commands();
+        for name in &listed {
+            assert!(real.contains(name), "the grouped help lists `{name}`, which is not a command");
+        }
+        for sub in command.get_subcommands().filter(|c| !c.is_hide_set()) {
+            // `translate` is being added on another branch: it goes in the Everyday section
+            if sub.get_name() == "translate" {
+                continue;
+            }
+            assert!(listed.contains(&sub.get_name()), "`{}` is not hidden but missing from the grouped help", sub.get_name());
+        }
+        let help = command.clone().render_help().to_string();
+        for name in &listed {
+            assert!(help.contains(&format!("  {name} ")), "{help}");
+        }
+    }
+
+    #[test]
+    fn the_short_help_fits_a_screen_and_the_long_help_names_the_maintainer_tools() {
+        let mut command = Cli::command();
+        let short = command.render_help().to_string();
+        assert!(short.lines().count() <= 30, "{short}");
+        assert!(short.lines().all(|l| l.chars().count() <= 120), "{short}");
+        assert!(!short.contains("Maintainer tools"), "{short}");
+        assert!(!short.contains("  score "), "a maintainer tool is not in the short list: {short}");
+        let long = command.render_long_help().to_string();
+        assert!(long.contains("Maintainer tools (hidden, still work)"), "{long}");
+        let tools = MAINTAINER_HELP.split_once(':').unwrap().1;
+        let named: Vec<&str> = tools
+            .split([',', '.', ' ', '\n'])
+            .filter(|w| !w.is_empty() && w.chars().all(|c| c.is_ascii_lowercase() || c == '-'))
+            .filter(|w| !matches!(*w, "alias" | "lyk" | "for" | "each"))
+            .collect();
+        for sub in command.get_subcommands().filter(|c| c.is_hide_set()) {
+            if matches!(sub.get_name(), "version" | "practice" | "vocab") {
+                continue;
+            }
+            assert!(named.contains(&sub.get_name()), "hidden `{}` is not named in the long help", sub.get_name());
+        }
+        for name in named {
+            assert!(command.find_subcommand(name).is_some(), "`{name}` is not a command");
+        }
+    }
+
+    #[test]
+    fn the_hidden_tools_still_parse_and_bare_lyk_shows_the_help() {
+        for args in [&["lyk", "score", "--check-readme"][..], &["lyk", "solve", "KAT"], &["lyk", "stroke", "KAT"], &["lyk", "quote"], &["lyk", "paths", "cat"]] {
+            assert!(Cli::try_parse_from(args).is_ok(), "{args:?}");
+        }
+        let err = Cli::try_parse_from(["lyk"]).err().unwrap();
+        assert_eq!(err.kind(), clap::error::ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand);
+        assert_eq!(err.exit_code(), 2);
     }
 
     #[test]

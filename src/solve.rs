@@ -53,6 +53,22 @@ pub fn model(setup: &Setup, dir: &Path, common: usize) -> Result<(Model, usize)>
     Ok((Model::load(&blob).context("the packed blob does not load")?, size))
 }
 
+/// What is wrong with `solve`'s arguments, found before anything slow is loaded: an outline that
+/// is not stroke notation (most likely a word), or nothing to do at all (`has_mode`: any of the
+/// test modes, `--plugin` or `--answers` was given).
+pub fn check_args(outline: Option<&str>, has_mode: bool) -> Result<()> {
+    match outline {
+        Some(text) if crate::notation::parse_outline(text.trim()).is_none() => anyhow::bail!(
+            "solve reads a stroke outline such as KOPL/+PU/+TER, not a word. For a word use: lyk lookup {}",
+            text.trim()
+        ),
+        None if !has_mode => anyhow::bail!(
+            "solve needs a stroke outline (lyk solve KOPL/+PU/+TER) or a test mode (--eval N, --tape FILE, --taught N, ...: lyk solve --help). For a word use: lyk lookup WORD"
+        ),
+        _ => Ok(()),
+    }
+}
+
 pub fn run(setup: &Setup, options: &Options) -> Result<()> {
     if let Some(to) = options.plugin {
         let entries = crate::built::load(options.dir)?;
@@ -766,4 +782,18 @@ fn eval_tape(model: &Model, tape: &Path) -> Result<()> {
         right - slips_right
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_args;
+
+    #[test]
+    fn a_word_or_nothing_to_do_is_turned_away_before_the_model_is_built() {
+        let word = check_args(Some("test"), false).unwrap_err().to_string();
+        assert_eq!(word, "solve reads a stroke outline such as KOPL/+PU/+TER, not a word. For a word use: lyk lookup test");
+        assert!(check_args(None, false).unwrap_err().to_string().contains("lyk solve --help"));
+        assert!(check_args(Some("KOPL/+PU/+TER"), false).is_ok());
+        assert!(check_args(None, true).is_ok());
+    }
 }

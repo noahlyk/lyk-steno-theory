@@ -23,6 +23,12 @@ fn paint(text: &str, codes: &str, color: bool) -> String {
     if color { format!("\x1b[{codes}m{text}{RESET}") } else { text.to_owned() }
 }
 
+/// `text` dimmed when `color`, else as it is.
+#[must_use]
+pub fn dim(text: &str, color: bool) -> String {
+    paint(text, "2", color)
+}
+
 /// Whether stdout can show colour: a terminal, `NO_COLOR` unset, `TERM` not `dumb`.
 #[must_use]
 pub fn terminal_colour() -> bool {

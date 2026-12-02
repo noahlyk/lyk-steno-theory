@@ -124,6 +124,24 @@ impl Answer {
         }
         totals
     }
+
+    /// The same answer with at most `per_word` of each word's other outlines (the rows after its
+    /// first, word column blank), and how many rows were left out.
+    #[must_use]
+    pub fn capped(mut self, per_word: usize) -> (Self, usize) {
+        let (mut hidden, mut run) = (0, 0);
+        self.rows.retain(|row| {
+            if row.mark != Mark::Entry || !row.word.is_empty() {
+                run = 0;
+                return true;
+            }
+            run += 1;
+            let keep = run <= per_word;
+            hidden += usize::from(!keep);
+            keep
+        });
+        (self, hidden)
+    }
 }
 
 /// How to answer.
@@ -287,12 +305,21 @@ impl<'a> Lookup<'a> {
             return Answer::default();
         }
         let parsed = if ask.stroke_mode {
-            match crate::notation::parse_outline(&query.to_uppercase()) {
-                Some(strokes) => Query::Stroke(strokes),
-                None => {
-                    return Answer { rows: Vec::new(), problem: Some(format!("\"{query}\" is not stroke notation")) };
-                }
+            // Words split on spaces are struck one after another; the first that is not stroke
+            // notation is named
+            let mut strokes = Vec::new();
+            for word in query.split_whitespace() {
+                let Some(more) = crate::notation::parse_outline(&word.to_uppercase()) else {
+                    let problem = if word == query {
+                        format!("\"{query}\" is not stroke notation")
+                    } else {
+                        format!("\"{word}\" (in \"{query}\") is not stroke notation")
+                    };
+                    return Answer { rows: Vec::new(), problem: Some(problem) };
+                };
+                strokes.extend(more);
             }
+            Query::Stroke(strokes)
         } else {
             reverse::classify(query)
         };
@@ -601,6 +628,15 @@ impl<'a> Lookup<'a> {
         Some((covered, row))
     }
 
+    /// `word` without the punctuation around it (`it,` is `it`, `(quick)` is `quick`), but as it is
+    /// when the dictionary has it so (`Mr.`) or nothing but punctuation would be left (`--`).
+    fn without_punctuation<'w>(&self, word: &'w str) -> &'w str {
+        // As the grammar's path trims: an apostrophe stays (`dogs'`, `'tis`)
+        let trimmed = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'');
+        let known = |w: &str| self.dictionary.contains_key(w) || self.dictionary.contains_key(w.to_lowercase().as_str());
+        if trimmed.is_empty() || trimmed == word || known(word) { word } else { trimmed }
+    }
+
     fn reverse_rows(&self, text: &str, ask: Ask) -> Answer {
         let words: Vec<&str> = text.split_whitespace().collect();
         let mut rows = Vec::new();
@@ -611,6 +647,11 @@ impl<'a> Lookup<'a> {
         let cleaned: String;
         let text = if grammar.is_some() {
             cleaned = words.iter().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'')).collect::<Vec<_>>().join(" ");
+            cleaned.as_str()
+        } else if words.len() >= 2 {
+            // Each word of a phrase without the punctuation around it (`it,` is `it`), unless the
+            // dictionary has it as typed (`Mr.`) or nothing but punctuation is left
+            cleaned = words.iter().map(|w| self.without_punctuation(w)).collect::<Vec<_>>().join(" ");
             cleaned.as_str()
         } else {
             text
@@ -919,6 +960,53 @@ mod tests {
         let bad = lookup().answer("cat!", stroke_mode);
         assert_eq!(bad.problem.as_deref(), Some("\"cat!\" is not stroke notation"));
         assert!(bad.rows.is_empty(), "{:?}", bad.rows.len());
+    }
+
+    #[test]
+    fn stroke_mode_strikes_words_one_after_another_and_names_the_one_that_is_not_a_stroke() {
+        let stroke_mode = Ask { stroke_mode: true, ..ALL };
+        let spaced = lookup().answer("kat -d", stroke_mode);
+        assert_eq!(spaced.rows[0], lookup().answer("KAT/-D", stroke_mode).rows[0]);
+        let bad = lookup().answer("several words here", stroke_mode);
+        assert_eq!(bad.problem.as_deref(), Some("\"several\" (in \"several words here\") is not stroke notation"));
+        assert_eq!(bad.rows, []);
+    }
+
+    #[test]
+    fn a_phrase_word_is_looked_up_without_the_punctuation_around_it() {
+        let words = |query: &str| -> Vec<(String, String)> {
+            lookup()
+                .answer(query, ALL)
+                .rows
+                .iter()
+                .filter(|r| matches!(r.mark, Mark::Entry | Mark::Missing) && !r.word.is_empty() && !r.word.contains(' '))
+                .map(|r| (r.word.clone(), text(r.cells[0].as_ref())))
+                .collect()
+        };
+        let clean = words("cat sat");
+        assert!(clean.iter().all(|(_, o)| o != "-"), "{clean:?}");
+        assert_eq!(words("cat, (sat)."), clean);
+        // A clean phrase is answered as before
+        assert_eq!(words("cat sat"), clean);
+    }
+
+    #[test]
+    fn capping_keeps_each_words_first_rows_and_counts_the_rest() {
+        let row = |word: &str, mark: Mark| Row { word: word.to_owned(), cells: [None, None, None], mark, detail: Vec::new() };
+        let mut rows = vec![row("cat", Mark::Entry)];
+        rows.extend((0..9).map(|_| row("", Mark::Entry)));
+        rows.push(row("sat", Mark::Entry));
+        rows.extend((0..2).map(|_| row("", Mark::Entry)));
+        rows.push(row("catalog", Mark::Completion));
+        let answer = Answer { rows, problem: None };
+        let (capped, hidden) = answer.clone().capped(6);
+        assert_eq!(hidden, 3);
+        assert_eq!(capped.rows.len(), answer.rows.len() - 3);
+        let words: Vec<&str> = capped.rows.iter().map(|r| r.word.as_str()).filter(|w| !w.is_empty()).collect();
+        assert_eq!(words, ["cat", "sat", "catalog"]);
+        assert_eq!(capped.rows.iter().take_while(|r| r.word != "sat").count(), 7);
+        let (all, none) = answer.clone().capped(usize::MAX);
+        assert_eq!((all, none), (answer, 0));
     }
 
     #[test]

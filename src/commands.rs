@@ -200,9 +200,14 @@ pub struct LookupOptions {
     pub show_keys: bool,
     /// Only the best outline of each word
     pub fast: bool,
+    /// Every outline of each word, not the first [`OTHER_OUTLINES`] others
+    pub all: bool,
     /// The query is stroke notation whatever its case (`resolve`, `stroke`)
     pub stroke_mode: bool,
 }
+
+/// How many of a word's other outlines `lookup` prints without `--all`.
+pub const OTHER_OUTLINES: usize = 6;
 
 /// The one lookup, forward or backward, for `lookup`, `keys`, `resolve` and `stroke`: keymux's
 /// `steno lookup`, with all three theories.
@@ -250,8 +255,13 @@ pub fn run_lookup(
         Some(query) => {
             let ask = Ask { fast: options.fast, stroke_mode: options.stroke_mode, extra: 8 };
             let answer = lookup.answer(query, ask);
-            for line in (View { show_keys: options.show_keys, color: terminal_colour() }).lines(&answer) {
+            let (answer, hidden) = if options.all { (answer, 0) } else { answer.capped(OTHER_OUTLINES) };
+            let color = terminal_colour();
+            for line in (View { show_keys: options.show_keys, color }).lines(&answer) {
                 println!("{line}");
+            }
+            if hidden > 0 {
+                println!("{}", crate::view::dim(&format!("+{hidden} more: lyk lookup --all"), color));
             }
             if answer.rows.is_empty() && answer.problem.is_none() {
                 println!("No stroke for \"{}\"", query.trim());

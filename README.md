@@ -75,17 +75,19 @@ lyk deploy --only keymux           # one target (also --only typeladder, --no-ke
 lyk deploy --rollback              # put back the files the last deploy replaced
 lyk where                          # the version and the folders in use
 lyk score --check-readme           # do this README's tables still match? (--write-readme rewrites a stale one)
-lyk lookup "everybody's"           # a word, phrase or stroke, from the built dictionary, next to Plover and Lapwing
+lyk lookup "everybody's"           # a word, phrase or stroke, from the built dictionary, next to Plover and Lapwing (--all: every outline, not the best and six others)
 lyk verify-lookup                  # simulate keymux (entry, else solver) on every outline lookup lists (--full: all)
-lyk resolve STKPW                  # a stroke not in the dictionary: what the solver types
-lyk solve KOPL/+PU/+TER            # every reading of a run, cheapest first
+lyk resolve STKPW                  # lookup, but forces stroke notation: a stroke not in the dictionary reads as what the solver types
+lyk solve KOPL/+PU/+TER            # every reading of a run (stroke notation, not a word), cheapest first
 lyk explain moon                   # which rules wrote a word
 lyk mistakes --drill               # misstrokes on the steno tape, and a personal drill set for the site
 lyk quote                          # a random quote stroked in all three theories
 ```
 
-With no word, `lookup`, `resolve`, `explain`, `ergonomics`, `paths` and `family` open an interactive
-session. `--rules FILE` and `--briefs FILE` use your own rules and briefs. [`tools/`](tools/README.md)
+`lyk -h` lists only the everyday commands (`lookup`, `explain`, `build`, `deploy`, `fetch`, `where`,
+`mistakes`); the others here are maintainer tools, hidden from that list but named at the bottom of
+`lyk --help`, and they work as before. With no word, `lookup`, `resolve`, `explain`, `ergonomics`, `paths`
+and `family` open an interactive session. `--rules FILE` and `--briefs FILE` use your own rules and briefs. [`tools/`](tools/README.md)
 has scripts for measuring what a change did to the built dictionary.
 
 ## Practice
