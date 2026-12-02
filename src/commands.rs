@@ -278,6 +278,98 @@ pub fn run_lookup(
     Ok(())
 }
 
+/// The text `translate` was given: the arguments, else the files (`-` is stdin), else stdin when
+/// it is not a terminal.
+fn translate_input(text: &[String], files: &[PathBuf]) -> Result<String> {
+    use std::io::{IsTerminal, Read};
+    if !text.is_empty() {
+        return Ok(text.join(" "));
+    }
+    let read_stdin = || -> Result<String> {
+        let mut all = String::new();
+        std::io::stdin().read_to_string(&mut all).context("reading stdin")?;
+        Ok(all)
+    };
+    if files.is_empty() {
+        if std::io::stdin().is_terminal() {
+            anyhow::bail!("nothing to translate: give the text, `-f FILE`, or pipe it in");
+        }
+        return read_stdin();
+    }
+    let mut all = Vec::new();
+    for file in files {
+        all.push(if file.as_os_str() == "-" { read_stdin()? } else { std::fs::read_to_string(file).with_context(|| file.display().to_string())? });
+    }
+    // Each file is its own paragraph at least
+    Ok(all.join("\n\n"))
+}
+
+/// `translate`: English text to strokes in a theory (see [`crate::translate`]).
+pub fn run_translate(
+    sources: (&Path, Option<&Path>),
+    text: &[String],
+    files: &[PathBuf],
+    theories: &[String],
+    mode: crate::translate::Mode,
+    common: usize,
+) -> Result<()> {
+    use crate::translate::{self as tr, Mode};
+    let mut notes = Vec::new();
+    if theories.iter().any(|t| t == "?" || t == "list") {
+        let names: Vec<String> = tr::named_theories(sources.0).into_iter().map(|(n, _)| n).collect();
+        println!("{}", names.join(", "));
+        return Ok(());
+    }
+    let source = tr::resolve(theories, sources.0, &mut notes)?;
+    for note in &notes {
+        eprintln!("{note}");
+    }
+    let input = translate_input(text, files)?;
+    let (name, paragraphs) = match source {
+        tr::Source::Lyk => {
+            let dir = built_dir();
+            if !built::exists(&dir) {
+                anyhow::bail!("no lyk dictionary at {}: run `lyk build` first", dir.display());
+            }
+            read_solver_early();
+            if let Some(note) = crate::version::stale_note(&dir) {
+                eprintln!("{note}");
+            }
+            let loaded = crate::lookup_cache::load(sources.0, sources.1, common, &dir, &crate::paths::cache_dir())?;
+            let lookup = Lookup::with_cheapest(&loaded.setup, &loaded.entries, loaded.backups.as_ref(), loaded.cheapest.as_deref())
+                .with_solver(built_solver);
+            let paragraphs = tr::translate(&tr::Lyk::new(&lookup), &input);
+            // Freeing a few million strings takes longer than the translation did
+            std::mem::forget(lookup);
+            std::mem::forget(loaded);
+            ("lyk".to_owned(), paragraphs)
+        }
+        tr::Source::Files { label, dictionary, is_plover } => {
+            let own = tr::Plain::from_dictionary(&dictionary);
+            let plain = if is_plover {
+                own
+            } else {
+                // Marks, the capitalize stroke and letters it lacks are Plover's (and marked so)
+                let tr::Source::Files { dictionary: plover, .. } = tr::resolve(&["plover".to_owned()], sources.0, &mut Vec::new())? else {
+                    unreachable!("plover is files")
+                };
+                own.with_fallback(tr::Plain::from_dictionary(&plover))
+            };
+            (label, tr::translate(&plain, &input))
+        }
+    };
+    match mode {
+        Mode::Strokes => print!("{}", tr::strokes_text(&paragraphs)),
+        Mode::Tsv => print!("{}", tr::tsv_text(&paragraphs)),
+        Mode::Pretty => {
+            let width = std::env::var("COLUMNS").ok().and_then(|c| c.parse().ok()).filter(|w| *w >= 20).unwrap_or(100);
+            print!("{}", tr::pretty_text(&paragraphs, width));
+            eprint!("{}", tr::Summary::of(&paragraphs).text(&name));
+        }
+    }
+    Ok(())
+}
+
 /// The interactive form of the commands that explain more than a lookup (`explain`,
 /// `ergonomics`, `paths`, `family`): the same session and answer as `lookup`, and Enter leaves
 /// the answer on screen and runs `report` for the line. Piped, `report` runs for each line read.

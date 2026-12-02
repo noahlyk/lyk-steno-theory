@@ -41,6 +41,7 @@ mod solve;
 mod stroke;
 #[cfg(test)]
 mod test_dir;
+mod translate;
 mod verify_lookup;
 mod version;
 mod view;
@@ -58,6 +59,7 @@ macro_rules! commands_help {
         "\
 Everyday:
   lookup      Look up a word, phrase or stroke in lyk, Plover and Lapwing
+  translate   Turn English text or a file into strokes (any theory, any dictionary)
   explain     Show which rules wrote a word
   build       Build the dictionary into out/lyk
   deploy      Build, then install the dictionary into keymux and typeladder
@@ -394,6 +396,37 @@ enum Command {
         #[arg(long)]
         rebuild: bool,
     },
+    /// Translate English text to strokes
+    ///
+    /// As few strokes as the theory's dictionary allows: phrase entries (`as well as`), lyk's
+    /// phrasing grammar, each word's best outline, its punctuation and capitals. Text from the
+    /// arguments, `-f FILE` or stdin. On a terminal: strokes over the words in columns and a
+    /// summary on stderr. Piped: the plain strokes, a line per paragraph.
+    Translate {
+        /// The text; leave it out to read `--file` or stdin
+        text: Vec<String>,
+        /// Read the text from this file (`-` is stdin); repeatable
+        #[arg(short, long = "file")]
+        files: Vec<PathBuf>,
+        /// lyk, plover, lapwing, another theory in the data's dictionaries (stened, sastened,
+        /// startran, ...; `list` lists them), or a dictionary file (.json, .rtf) or folder of
+        /// them. Repeatable or comma-separated: merged left to right, a later one overriding an
+        /// earlier one on the same outline (a folder's files in file-name order)
+        #[arg(short, long, default_value = "lyk", value_delimiter = ',')]
+        theory: Vec<String>,
+        /// Only the outlines, a line per paragraph (the default when piped)
+        #[arg(long, conflicts_with_all = ["pretty", "tsv"])]
+        strokes: bool,
+        /// Strokes over words in columns, with the summary, even when piped
+        #[arg(long, conflicts_with = "tsv")]
+        pretty: bool,
+        /// One `words<TAB>outline` row per piece
+        #[arg(long)]
+        tsv: bool,
+        /// Words the lyk dictionary was built with (as `lookup`)
+        #[arg(long, default_value_t = 100_000)]
+        common: usize,
+    },
     /// Check that every outline lookup lists types its word in keymux
     ///
     /// An outline passes when it is an entry of the deployed dictionary (everything `deploy` ships;
@@ -713,6 +746,10 @@ fn main() -> Result<()> {
             let options = commands::LookupOptions { show_keys: *show_keys, fast: *fast, all: *all, stroke_mode: false };
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), query.as_deref(), options, *common, briefs.as_deref(), *rebuild)
         }
+        Command::Translate { text, files, theory, strokes, pretty, tsv, common } => {
+            let mode = translate::Mode::pick(*tsv, *strokes, *pretty, std::io::IsTerminal::is_terminal(&std::io::stdout()));
+            commands::run_translate((&data_dir, cli.rules.as_deref()), text, files, theory, mode, *common)
+        }
         Command::VerifyLookup { full, common_words, random, seed, dir, common } => {
             let sampling = if *full {
                 verify_lookup::Sampling { seed: *seed, ..verify_lookup::Sampling::FULL }
@@ -800,10 +837,6 @@ mod tests {
             assert!(real.contains(name), "the grouped help lists `{name}`, which is not a command");
         }
         for sub in command.get_subcommands().filter(|c| !c.is_hide_set()) {
-            // `translate` is being added on another branch: it goes in the Everyday section
-            if sub.get_name() == "translate" {
-                continue;
-            }
             assert!(listed.contains(&sub.get_name()), "`{}` is not hidden but missing from the grouped help", sub.get_name());
         }
         let help = command.clone().render_help().to_string();

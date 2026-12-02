@@ -637,6 +637,19 @@ impl<'a> Lookup<'a> {
         if trimmed.is_empty() || trimmed == word || known(word) { word } else { trimmed }
     }
 
+    /// The longest start of `words` (no punctuation) that one stroke of the phrasing grammar
+    /// writes whole: how many of `words` it covers, the stroke and the phrase's text. A single
+    /// word only when it is two to the grammar (`I'm`). For `translate`.
+    #[must_use]
+    pub fn grammar_phrase(&self, words: &[&str]) -> Option<(usize, Stroke, String)> {
+        (1..=words.len()).rev().find_map(|n| {
+            let (covered, row) = self.grammar_row(&words[..n])?;
+            let tokens = grammar_tokens(&words[..n]).len();
+            let stroke = row.cells[0].as_ref()?.strokes.first().copied()?;
+            (covered == tokens && tokens >= 2).then_some((n, stroke, row.word))
+        })
+    }
+
     fn reverse_rows(&self, text: &str, ask: Ask) -> Answer {
         let words: Vec<&str> = text.split_whitespace().collect();
         let mut rows = Vec::new();

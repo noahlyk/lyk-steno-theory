@@ -76,6 +76,7 @@ lyk deploy --rollback              # put back the files the last deploy replaced
 lyk where                          # the version and the folders in use
 lyk score --check-readme           # do this README's tables still match? (--write-readme rewrites a stale one)
 lyk lookup "everybody's"           # a word, phrase or stroke, from the built dictionary, next to Plover and Lapwing (--all: every outline, not the best and six others)
+lyk translate -t stened -f essay.txt  # English to strokes, fewest strokes (phrases, grammar); columns on a terminal, plain strokes when piped (-t: a theory, a .json/.rtf file or a folder, repeatable, later overrides; -t list, --pretty, --strokes, --tsv)
 lyk verify-lookup                  # simulate keymux (entry, else solver) on every outline lookup lists (--full: all)
 lyk resolve STKPW                  # lookup, but forces stroke notation: a stroke not in the dictionary reads as what the solver types
 lyk solve KOPL/+PU/+TER            # every reading of a run (stroke notation, not a word), cheapest first
