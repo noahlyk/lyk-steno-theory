@@ -82,6 +82,7 @@
 "PHRO*EPBTS": "{:firstup:except=PHRO*}{:transparent}{:outline:explain:keys}",
 "PHRO*R": "{:firstup:except=PHRO*}{:transparent}{:outline:raw}",
 "PHRO*RS": "{:firstup:except=PHRO*}{:transparent}{:outline:raw:keys}",
+"PHRO*": "{:transparent}{:normal}",
 "PHRO*PS": "{:run:screenshot}",
 "R*EUD": "{:redo}",
 "*": "{:undo_or:Control_L(BackSpace)}",
