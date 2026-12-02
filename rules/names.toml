@@ -1,0 +1,8 @@
+# Names added by hand to the name lane: `#` alone, then the outline given here, types the name as
+# written. Claimed before every generated source, so nothing generated takes the stroke; a clash
+# with a reserved stroke or another hand name is a build error. The outline is written raw, without
+# the `#/`; a second stroke after the first is joined as every name's is.
+
+[name]
+# The author's surname: `#` then lyk's own stroke (`KWHR*G`).
+Lykins = "KWHR*G"

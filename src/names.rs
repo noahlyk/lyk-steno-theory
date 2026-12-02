@@ -33,6 +33,15 @@ pub const FILE: &str = "03-lyk-names.json";
 /// The file of the entries borrowed from Lapwing, for the names the rules cannot strike.
 pub const BORROWED_FILE: &str = "03-lyk-names-borrowed.json";
 
+/// `rules/names.toml`: names added to the lane by hand, each with its outline after `#/`.
+const BUILT_IN_HAND: &str = include_str!("../rules/names.toml");
+
+#[derive(serde::Deserialize, Default)]
+struct Hand {
+    #[serde(default)]
+    name: BTreeMap<String, String>,
+}
+
 /// Lattice paths a name is given per pronunciation, for two strokes, three, four, five and six.
 pub const LATTICE_QUOTAS: [usize; 5] = [3, 2, 1, 0, 0];
 /// Spelled paths a name with no pronunciation is given, by stroke count.
@@ -155,6 +164,31 @@ fn lane_outline(outline: &[Stroke]) -> String {
     format!("#/{}", render_outline(outline))
 }
 
+/// Every name in `rules/names.toml` into `lane`, ahead of every generated source: a clash with a
+/// reserved stroke or another hand name is an error in that file, not a contest.
+fn claim_hand(
+    finish: &dyn Fn(Vec<Stroke>) -> Option<Vec<Stroke>>,
+    reserved: &HashMap<String, String>,
+    held: &mut HashMap<String, usize>,
+    lane: &mut Lane,
+) -> Result<()> {
+    let hand: Hand = toml::from_str(BUILT_IN_HAND).context("rules/names.toml")?;
+    for (text, outline_text) in &hand.name {
+        let outline = parse_outline(outline_text)
+            .with_context(|| format!("{text:?}'s outline {outline_text:?} in rules/names.toml does not parse"))?;
+        let outline = finish(outline)
+            .with_context(|| format!("{text:?}'s outline {outline_text:?} in rules/names.toml cannot be typed"))?;
+        let key = lane_outline(&outline);
+        if held.contains_key(&key) || reserved.contains_key(&key) {
+            anyhow::bail!("{text:?} (rules/names.toml) wants {key:?}, which is already taken");
+        }
+        held.insert(key.clone(), usize::MAX);
+        lane.own.insert(key, text.clone());
+        *lane.by_source.entry(Source::Own).or_default() += 1;
+    }
+    Ok(())
+}
+
 /// The lane for `names`: first every name's own outlines, then the rules' readings, and so on down
 /// the sources, commonest name first within each, so a clash goes to the earlier source and then
 /// the commoner name. `entries` is the dictionary lyk generated.
@@ -174,6 +208,8 @@ pub fn generate(setup: &Setup, entries: &[Entry], names: &[Name]) -> Result<Lane
         rules.joined(&mut outline);
         pressable(outline)
     };
+    // Names added by hand (`rules/names.toml`) come before every generated source
+    claim_hand(&finish, &reserved, &mut held, &mut lane)?;
     let mut claim = |lane: &mut Lane, at: usize, source: Source, outline: Vec<Stroke>| {
         if crate::generate::uses_suffix_chord(&outline) { return } // a literal attach, never a name's stroke
         let key = lane_outline(&outline);

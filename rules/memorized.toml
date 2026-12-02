@@ -22,6 +22,7 @@ child = ["KHAOEULD"]  # = ČĪLD
 consider = ["KHR"]
 should = ["SHO"]  # = ŠO
 now = ["TPHOU"]  # = NOU
+search = ["SR-FP"]  # = SR-Č
 
 # From the steno tape: struck 20+ times, at most 15% real misses, still in use
 the = ["-T"]  # 1029
