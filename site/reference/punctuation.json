@@ -9,7 +9,7 @@
   },
   {
    "t": "p",
-   "x": "`rules/reserved/punctuation.json`: **130 strokes**: 78 marks and symbols (12 of them the [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)) plus 52 glued fingerspelling letters (listed on [the fingerspelling page](#/ref/fingerspelling/fingerspelling-in-running-text)). `rules/reserved/commands.json`: **87 strokes** ([below](#/ref/punctuation/commands)). All are [reserved](#/ref/reserved-strokes): no word takes them."
+   "x": "`rules/reserved/punctuation.json`: **131 strokes**: 79 marks and symbols (13 of them the [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)) plus 52 glued fingerspelling letters (listed on [the fingerspelling page](#/ref/fingerspelling/fingerspelling-in-running-text)). `rules/reserved/commands.json`: **94 strokes** ([below](#/ref/punctuation/commands)). All are [reserved](#/ref/reserved-strokes): no word takes them."
   },
   {
    "t": "p",
@@ -326,6 +326,10 @@
   },
   {
    "t": "p",
+   "x": "**Wrap mode, backticks: [[#TR-RLZ]].** `#TR-RL` plus `-Z` turns on a mode that wraps **every** word in backticks until you go back to normal ([[PHRO*]] or Escape) or strike `#TR-RLZ` again: `` `cat` `dog` ``. In [raw outline mode](#/ref/punctuation/commands) it wraps each outline instead (`` `NĪT` ``), and around `PHRO*PBT` or `PHRO*EPBT` the whole outline (`` `TPHAOEUT -> night` ``). For a single explanation, the one-off `#TR-RL` before `PHRO*EPBT` already wraps it whole. Only backticks have a mode stroke so far."
+  },
+  {
+   "t": "p",
    "x": "**Dictionary text.** `#` + open sends `{:surround:next:OPEN:CLOSE}`, `#` + close sends `{:surround:last:OPEN:CLOSE}`, with the marks of the last column (one mark: the same on both sides)."
   },
   {
@@ -593,7 +597,7 @@
   },
   {
    "t": "p",
-   "x": "93 strokes in `rules/reserved/commands.json`. The `STPH` movement family and the F-keys are Lapwing's strokes minus its number-key variants (lyk has no number key). Omitted: Lapwing's repeated-arrow chords (such as `STPH-RS`, Left twice), its commands that open Plover's own windows (keymux has no counterpart) and `{MODE:CAPS}`. No caps-lock: for a run of words in capitals, strike [[KPA*L]] before each word. 31 strokes (the cursor and selection family, Backspace, the toggle, show and hide controls of the overlay, tape, keyboard and lookup, and the three outline-notation strokes) send on the first key up: see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)."
+   "x": "94 strokes in `rules/reserved/commands.json`. The `STPH` movement family and the F-keys are Lapwing's strokes minus its number-key variants (lyk has no number key). Omitted: Lapwing's repeated-arrow chords (such as `STPH-RS`, Left twice), its commands that open Plover's own windows (keymux has no counterpart) and `{MODE:CAPS}`. No caps-lock: for a run of words in capitals, strike [[KPA*L]] before each word. 31 strokes (the cursor and selection family, Backspace, the toggle, show and hide controls of the overlay, tape, keyboard and lookup, and the three outline-notation strokes) send on the first key up: see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)."
   },
   {
    "t": "h3",
@@ -765,7 +769,7 @@
     [
      "Outline notation",
      "[[PHRO*RPB]] [[PHRO*PBT]] [[PHRO*EPBT]] [[PHRO*R]] [[PHRO*]]",
-     "hold `PHRO*`, tap `-RPB` to type the last outline, `-PBT` to make the next stroke type its own notation, `E-PBT` to make it type its notation and entry, `-R` to switch raw outline mode on and off, and `PHRO*` alone to go back to normal. Add `-S` to any of them (`PHRO*RPBS`, `PHRO*PBTS`, `PHRO*EPBTS`, `PHRO*RS`) to write the outline in plain keys, with no aliases"
+     "hold `PHRO*`, tap `-RPB` to type the last outline, `-PBT` to make the next stroke type its own notation, `E-PBT` to make it type its notation and entry, `-R` to switch raw outline mode on and off, `PHRO*` alone to go back to normal, `PHRO*Z` to let one stroke out of the mode. Add `-S` to any of them (`PHRO*RPBS`, `PHRO*PBTS`, `PHRO*EPBTS`, `PHRO*RS`) to write the outline in plain keys, with no aliases"
     ],
     [
      "Lookup",
@@ -1209,6 +1213,12 @@
      "`{:transparent}{:normal}`",
      "Back to normal: lets go of every mode and everything armed (raw outline mode in either style, an armed `PHRO*PBT` or `PHRO*EPBT`, a wrap such as `#TR-RL`, a pending capital, no-space or prefix join). It types nothing and takes nothing back. Escape does the same on the steno layer, with a stroke in progress let go too. The shortest of the family on purpose: the base alone",
      "no: a reset should wait for a fully struck stroke"
+    ],
+    [
+     "[[PHRO*Z]]",
+     "`{:transparent}{:normal:next}`",
+     "One stroke out of the mode: the next stroke acts normally (translates, runs its command) and the mode carries on after it. In raw outline mode, the way to run a command such as `PHRO*PBT` or an overlay toggle without leaving the mode",
+     "no: it waits for a fully struck stroke"
     ]
    ]
   },
@@ -1218,7 +1228,7 @@
   },
   {
    "t": "p",
-   "x": "**Keys, not aliases (`-S`).** lyk's notation writes `night` as `NĪT`; the layout's own keys for the same stroke are `TPHAOEUT`. The three outline strokes type the alias form, and each has a `-S` twin that types the keys form: `PHRO*RPBS`, `PHRO*PBTS`, `PHRO*EPBTS`. Use the keys form to paste an outline into Plover or another steno tool, or to see exactly which keys a stroke holds. The `-S` twins follow, grow and undo exactly as their alias forms do. **Raw outline mode (`-R`).** `PHRO*R` switches a mode on: every stroke after it types its own outline (as `NĪT`) as a word, instead of translating, so you can write a passage in steno and read it back as steno. `PHRO*RS` is the same mode in keys (`TPHAOEUT`). `*` takes the last stroke back, overlay, tape and lookup controls still run, and striking the same toggle again ends the mode (striking the other one switches style). Raw mode stays on if you leave the steno layer and come back, so **`PHRO*` or Escape** is the way out of everything at once (an armed `PHRO*PBT` or wrap does not survive leaving the layer). The mode is keymux's generic `{:outline:raw}`; nothing in it is lyk's, only the strokes and the notation it writes."
+   "x": "**Keys, not aliases (`-S`).** lyk's notation writes `night` as `NĪT`; the layout's own keys for the same stroke are `TPHAOEUT`. The three outline strokes type the alias form, and each has a `-S` twin that types the keys form: `PHRO*RPBS`, `PHRO*PBTS`, `PHRO*EPBTS`. Use the keys form to paste an outline into Plover or another steno tool, or to see exactly which keys a stroke holds. The `-S` twins follow, grow and undo exactly as their alias forms do. **Raw outline mode (`-R`).** `PHRO*R` switches a mode on: every stroke after it types its own outline (as `NĪT`) as a word, instead of translating, so you can write a passage in steno and read it back as steno. `PHRO*RS` is the same mode in keys (`TPHAOEUT`). `*` takes the last stroke back, overlay, tape and lookup controls still run, and striking the same toggle again ends the mode (striking the other one switches style). In raw mode every other stroke is typed as its outline, `PHRO*PBT`, `PHRO*EPBT` and overlay toggles included; only the raw toggles, `PHRO*`, `PHRO*Z`, the wrap mode and undo run. Strike `PHRO*Z` first to run one stroke normally. Raw mode stays on if you leave the steno layer and come back, so **`PHRO*` or Escape** is the way out of everything at once (an armed `PHRO*PBT` or wrap does not survive leaving the layer). The mode is keymux's generic `{:outline:raw}`; nothing in it is lyk's, only the strokes and the notation it writes."
   },
   {
    "t": "h3",
@@ -1318,7 +1328,7 @@
   {
    "t": "note",
    "kind": "warn",
-   "x": "**A dictionary reader that does not know keymux's metas** (plain Plover is one) reads `{:name}` as a call to a registered meta plugin and raises `KeyError` (as for `{:firstup}`) for `transparent`, `overlay`, `tape`, `keyboard`, `lookup`, `outline`, `engine`, `back`, `undo_or`, `redo`, `undo_word`, `again`, `swap` and `surround`. In plain Plover those 20 command strokes and the 12 [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks) error instead of acting; every other stroke is unaffected. **`*` is the one that matters**, the most-used key: its `{:undo_or:...}` meta raises `KeyError`, so the lone `*` does not undo. Workarounds: a copy of `commands.json` with `\"*\": \"=undo\"` (Plover's own undo) and the other 19 entries removed, plus a copy of `punctuation.json` without the 12 `#` wrap strokes; or no-op meta plugins with those names (fine for the overlay, which does not exist there; a no-op `undo_or` leaves `*` dead). The theory is unchanged; Keymux is the target engine."
+   "x": "**A dictionary reader that does not know keymux's metas** (plain Plover is one) reads `{:name}` as a call to a registered meta plugin and raises `KeyError` (as for `{:firstup}`) for `transparent`, `overlay`, `tape`, `keyboard`, `lookup`, `outline`, `engine`, `back`, `undo_or`, `redo`, `undo_word`, `again`, `swap` and `surround`. In plain Plover those command strokes and the 13 [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks) error instead of acting; every other stroke is unaffected. **`*` is the one that matters**, the most-used key: its `{:undo_or:...}` meta raises `KeyError`, so the lone `*` does not undo. Workarounds: a copy of `commands.json` with `\"*\": \"=undo\"` (Plover's own undo) and the other 19 entries removed, plus a copy of `punctuation.json` without the 13 `#` wrap strokes; or no-op meta plugins with those names (fine for the overlay, which does not exist there; a no-op `undo_or` leaves `*` dead). The theory is unchanged; Keymux is the target engine."
   }
  ]
 }

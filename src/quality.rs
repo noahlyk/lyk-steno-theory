@@ -350,6 +350,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         ("PHRO*R", "{:firstup:except=PHRO*}{:transparent}{:outline:raw}"),
         ("PHRO*RS", "{:firstup:except=PHRO*}{:transparent}{:outline:raw:keys}"),
         ("PHRO*", "{:transparent}{:normal}"),
+        ("PHRO*Z", "{:transparent}{:normal:next}"),
         ("PHRO*PLZ", "{:transparent}{:engine:unload}"),
     ];
     for (outline, value) in expected {
@@ -372,11 +373,11 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
                 | "lookup:open" | "lookup:close" | "lookup:toggle"
                 | "outline:last" | "outline:next" | "outline:explain" | "outline:raw"
                 | "outline:last:keys" | "outline:next:keys" | "outline:explain:keys" | "outline:raw:keys"
-                | "engine:unload" | "normal"
+                | "engine:unload" | "normal" | "normal:next"
         );
         assert!(valid && rest.matches('{').count() == 1, "{outline}: {value:?} is not a Keymux control");
     }
-    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented nineteen");
+    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented twenty");
     for (outline, value) in [
         ("R*EUD", "{:redo}"),
         ("TK*UP", "{:undo_word}"),
@@ -398,7 +399,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
     for freed in ["PHRO*PB", "TKUPT"] {
         assert!(!reserved.contains_key(freed), "{freed} should be free");
     }
-    assert_eq!(commands.len(), 93, "commands.json entry count changed: update the Reference (93 strokes)");
+    assert_eq!(commands.len(), 94, "commands.json entry count changed: update the Reference (94 strokes)");
 }
 
 /// `Setup::load` fills in a translated MFA/WikiPron pronunciation (see `crate::ipa` and
