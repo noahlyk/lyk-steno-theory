@@ -27,13 +27,13 @@
    "the spelling-told-apart variant for its sound-alike group (see [spelling](#/ref/spelling));",
    "every brevity-shortened form (see [how short](#/ref/brevity));",
    "the full star ladder, below;",
-   "for a word spelled with a literal trailing `s`, the same candidate again with a voiced `-Z` coda respelled `-S`."
+   "for a word spelled with a literal trailing `s` that is not its *-s* ending, the same candidate again with a voiced `-Z` coda respelled `-S`."
   ],
   "ordered": false
  },
  {
   "t": "p",
-  "x": "The letter is decided by cost per word, not a blanket rule: *girls* is [[girls|TKPWEURLS]] with its [[-Z]] reading [[girls|TKPWEURLZ]] kept as an extra; *abhors* is [[abhors|PWHORS]]."
+  "x": "Where the respelling is offered, the letter is decided by cost per word: *always* is [[always|AULS]]. An *-s* ending takes the key of its sound, never the respelling, so the family shape stands: *girls* is [[girls|TKPWEURLZ]], *girl* + `-Z` (see [families](#/ref/how-solver))."
  },
  {
   "t": "p",
@@ -94,7 +94,7 @@
   "t": "list",
   "items": [
    "**It saves a whole stroke.** It takes fewer strokes than every other candidate the word has. Cost ranks strokes first, then keys, so a drop that saves only keys within one stroke never pays: `TPWRAF` and the faithful `TKPWRAF` are both one stroke, so the faithful one wins. A long word whose faithful reading takes two or more strokes may drop a sound for one: [[request|KW]], [[describe|SKREU]].",
-   "**The word is among the commonest.** Its rank is below `faithful_exempt_rank` in `rules/plover.toml` (550). The commonest words keep their short briefs (*the*, *of*, *you*, also *make* `AEUBG`, *day* `AEU`, *give* `EUF`). A family member past that rank follows its root only if the root's shape keys the onset too. Several common words that drop a whole onset therefore stay: *great* `RAET`, *guy* `TKPAOEU`, *gone* `OPB`, *give* `EUF`, *gave* `AEUF`. Pinning *great* to `TKPWRAET` was measured and fails the Gutenberg guard (7.3% of words cost more than Plover) at ranks 550 and 650.",
+   "**The word is among the commonest.** Its rank is below `faithful_exempt_rank` in `rules/plover.toml` (550). The commonest words keep their short briefs (*the*, *of*, *you*, also *make* `AEUBG`, *day* `AEU`, *give* `EUF`). An irregular form or a prefixed word past that rank follows its root only if the root's shape keys the onset too; a regular member (root plus regular endings) takes its root's shape whatever it keys: [[thinks|-PBGS]], [[gives|EUFZ]]. Several common words that drop a whole onset therefore stay: *great* `RAET`, *guy* `TKPAOEU`, *gone* `OPB`, *give* `EUF`, *gave* `EUFD`. Pinning *great* to `TKPWRAET` was measured and fails the Gutenberg guard (7.3% of words cost more than Plover) at ranks 550 and 650.",
    "**A human pinned it.** A literal `[word]` outline in `rules/briefs.toml` (see [briefs](#/ref/briefs)), or a source named there, is always allowed. [[got|TKPWOT]] and [[find|TPAOEUD]] are pinned."
   ],
   "ordered": true
@@ -152,7 +152,7 @@
   },
  {
   "t": "p",
-  "x": "Cost is on the reading side. More words sit on irregular one-stroke briefs (*penguin* `PEPBG`, *incomplete* `*EUBG`), so the solver's weighted top-1 on backups falls a point (92.7% to 91.7%), each stroke carries more keys, and comfort per word is 0.4 worse. Taught outlines do not move. Plover's `PWHR-G` and similar family shapes can change hands: [[assembling|PWHR-G]] is one stroke now, so *building* is [[building|PW-LG]]. The Gutenberg-prose and keys-per-word guards hold unchanged."
+  "x": "Cost is on the reading side. More words sit on irregular one-stroke briefs (*penguin* `PEPBG`, *incomplete* `*EUBG`), so the solver's weighted top-1 on backups falls a point (92.7% to 91.7%), each stroke carries more keys, and comfort per word is 0.4 worse. Taught outlines do not move. Family shapes hold: [[building|PWHR-G]] keeps *build* + `-G`, and *assembling* takes its own [[assembling|PWHREG]]. The Gutenberg-prose and keys-per-word guards hold unchanged."
  },
  {
   "t": "p",

@@ -35,6 +35,35 @@ pub fn not_family() -> HashSet<String> {
     families().not_family.into_iter().collect()
 }
 
+/// Whether `word` is an irregular form listed in `rules/families.toml` (`built`, `men`): linked to
+/// its stem by rule, not by spelling and sound.
+pub fn is_irregular(word: &str) -> bool {
+    static IRREGULAR: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
+    IRREGULAR
+        .get_or_init(|| {
+            let f = families();
+            f.past.into_keys().chain(f.plural.into_keys()).collect()
+        })
+        .contains(word)
+}
+
+/// Whether every link from `word` back to its family's root is a regular ending (`feelings` is
+/// `feeling` + "-s", `feeling` is `feel` + "-ing"), none an irregular form (`thoughts` goes
+/// through `thought`).
+pub fn regular_chain(links: &HashMap<String, Link>, word: &str) -> bool {
+    let mut current = word;
+    for _ in 0..8 {
+        if is_irregular(current) {
+            return false;
+        }
+        match links.get(current) {
+            Some(link) => current = &link.stem,
+            None => break,
+        }
+    }
+    true
+}
+
 /// The endings a family link may use, as written in `rules/suffixes.toml`. Inflections plus the
 /// common derivational endings whose spelling attaches to a whole word; endings that replace part
 /// of the stem (`-tion`, `-ic`, `-ity`) are left to the sound-based backup directions.

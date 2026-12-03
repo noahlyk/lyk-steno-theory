@@ -147,16 +147,14 @@ pub fn settle(setup: &Setup, pools: &Pools, families: &Families, book: &mut Book
                 .filter_map(|w| crate::family::chain(families.links, w))
                 .filter_map(|(root, _)| settled.get(root).map(|o| (root.to_owned(), hold(o))))
                 .collect();
-            let mut next = family_offers(families, &book.entries);
-            // A member past the exempt ranks does not inherit a root's dropped onset sound
-            // (`give` `EUF` is exempt, `gave` is not): the faithful rule applies to its shape too.
-            next.retain(|word, shapes| {
-                if rank_of.get(word.as_str()).is_none_or(|&r| r < setup.rules.faithful_exempt_rank()) {
-                    return true;
-                }
-                let Some(prons) = setup.pron.get(word.as_str()) else { return true };
-                shapes.retain(|shape| setup.rules.faithful_any(shape, word, prons));
-                !shapes.is_empty()
+            // A member past the exempt ranks does not inherit a root's dropped onset sound through
+            // an irregular form or a prefix (`give` `EUF` is exempt, `gave` is not): the faithful
+            // rule applies to those shapes. A regular ending's shape is the root's outline plus
+            // the ending's keys, whatever the root's outline is (`think` `-Ŋ`, `thinks` `-ŊS`).
+            let next = family_offers(families, &book.entries, |word, shape, regular| {
+                regular
+                    || rank_of.get(word).is_none_or(|&r| r < setup.rules.faithful_exempt_rank())
+                    || setup.pron.get(word).is_none_or(|prons| setup.rules.faithful_any(shape, word, prons))
             });
             if holds.last {
                 break;
@@ -178,15 +176,20 @@ pub fn settle(setup: &Setup, pools: &Pools, families: &Families, book: &mut Book
         contested = place(pools, open, book, &core);
     }
     let released = release(pools, base.entries, book);
-    unstrand(pools, base.entries, book, &released);
+    unstrand(pools, base.entries, book, &released, families.links);
     Settled { offers, contested, released }
 }
 
 /// For every linked family member, every [`crate::family::shapes`] of its root's settled outline
 /// with its endings' keys (`build` `PWHR`: `builds` `PWHR-Z`, `building` `PWHR-G`), and for every
-/// prefixed word its prefix's stroke then its stem's outline (`rebuild` `RE/+PWHR`). `entries`
-/// must hold every settled primary.
-fn family_offers(families: &Families, entries: &[Entry]) -> HashMap<String, Vec<Vec<Stroke>>> {
+/// prefixed word its prefix's stroke then its stem's outline (`rebuild` `RE/+PWHR`), each kept
+/// only if `keep(word, shape, regular)` says so (`regular`: a shape of regular endings only, see
+/// [`crate::family::regular_chain`]). `entries` must hold every settled primary.
+fn family_offers(
+    families: &Families,
+    entries: &[Entry],
+    keep: impl Fn(&str, &[Stroke], bool) -> bool,
+) -> HashMap<String, Vec<Vec<Stroke>>> {
     let mut primary: HashMap<&str, &[Stroke]> =
         entries.iter().filter(|e| e.origin != Origin::Suffix).map(|e| (e.word.as_str(), e.outline.as_slice())).collect();
     // A memorized word's own outline is its outline, whatever else it settled on.
@@ -197,15 +200,18 @@ fn family_offers(families: &Families, entries: &[Entry]) -> HashMap<String, Vec<
     for word in families.links.keys() {
         let Some((root, keys)) = crate::family::chain(families.links, word) else { continue };
         let Some(root_outline) = primary.get(root) else { continue };
+        let regular = crate::family::regular_chain(families.links, word);
         let mut shapes = crate::family::shapes(root_outline, keys);
-        shapes.retain(|shape| typable(shape) && !uses_suffix_chord(shape));
+        shapes.retain(|shape| typable(shape) && !uses_suffix_chord(shape) && keep(word, shape, regular));
         if !shapes.is_empty() {
             out.insert(word.clone(), shapes);
         }
     }
     for (word, link) in families.prefixes {
         let Some(stem) = primary.get(link.stem.as_str()) else { continue };
-        if let Some(outline) = crate::family::prefixed(link, stem, &primary).filter(|o| typable(o) && !uses_suffix_chord(o)) {
+        if let Some(outline) =
+            crate::family::prefixed(link, stem, &primary).filter(|o| typable(o) && !uses_suffix_chord(o) && keep(word, o, false))
+        {
             out.entry(word.clone()).or_default().push(outline);
         }
     }
@@ -484,7 +490,11 @@ fn release(pools: &Pools, base: usize, book: &mut Book) -> HashSet<String> {
         pools.iter().enumerate().filter_map(|(p, (word, _))| index.get(word).map(|&i| (p, i))).collect();
     for (p, i) in moves {
         let text = render_outline(&book.entries[i].outline);
-        if !pools.barred(p, &text) {
+        // A memorized word bids at a fraction of its weight, so it looks rare here; its family
+        // shape is still its own, never a commoner word's extra (`feels`, memorized `FĒLS`, keeps
+        // its family's `FĒLZ`, which `feelings` would otherwise keep as an extra).
+        let own_shape = book.entries[i].origin == Origin::Family && pools.memorized[p];
+        if !pools.barred(p, &text) || own_shape {
             continue;
         }
         book.taken.remove(&text);
@@ -520,13 +530,19 @@ fn release(pools: &Pools, base: usize, book: &mut Book) -> HashSet<String> {
 /// unreachable (*spectre* on `SPEBGT/+*R` with `SPEBGT/+-R` free). Moving to an unclaimed text
 /// costs nobody anything; in frequency order, so a text one move frees is there for the next. A
 /// stroke a rare word just gave up (`released`) is the common word's, not free.
-fn unstrand(pools: &Pools, base: usize, book: &mut Book, released: &HashSet<String>) {
+fn unstrand(pools: &Pools, base: usize, book: &mut Book, released: &HashSet<String>, links: &HashMap<String, Link>) {
     let index: HashMap<&str, usize> =
         book.entries.iter().enumerate().skip(base).map(|(i, entry)| (entry.word.as_str(), i)).collect();
     let moves: Vec<(usize, usize)> =
         pools.iter().enumerate().filter_map(|(p, (word, _))| index.get(word).map(|&i| (p, i))).collect();
     for (p, i) in moves {
-        let current = candidate_cost(&book.entries[i].outline);
+        // A regular family member's shape counts at the discount it settled with, so a raw-cheaper
+        // candidate of its own (Plover's `TKRUGS` for `drugs`, a lighter pinky than its family's
+        // `TKRUG` + `-Z`) doesn't undo it. An irregular form (`held`) still moves to its own cheaper reading.
+        let entry = &book.entries[i];
+        let regular = entry.origin == Origin::Family && links.contains_key(&entry.word) && crate::family::regular_chain(links, &entry.word);
+        let discount = if regular { FAMILY_DISCOUNT } else { 0 };
+        let current = candidate_cost(&book.entries[i].outline).saturating_sub(discount);
         let better = pools.candidates[p]
             .iter()
             .zip(&pools.texts[p])

@@ -163,8 +163,9 @@ pub enum Origin {
     /// Another pronunciation of a word
     Alternate,
     /// The same candidate with its last stroke's `-Z` respelled `-S`, offered wherever the word's
-    /// own spelling ends in a literal `s` - competes on equal footing with the `-Z` form it was
-    /// copied from, unlike [`Origin::Alternate`] (see [`enumerate_candidates`])
+    /// own spelling ends in a literal `s` that is not its "-s" ending (`generate` drops it for a
+    /// family member through "-s") - competes on equal footing with the `-Z` form it was copied
+    /// from, unlike [`Origin::Alternate`] (see [`enumerate_candidates`])
     Voicing,
     /// The ladder step that settled a clash: 1 is the star on the first stroke
     Ladder(u8),
@@ -509,7 +510,10 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     let competing: Vec<(&str, usize)> =
         words.iter().map(|(w, r)| (w.as_str(), *r)).filter(|(w, _)| !is_literal_override(w)).collect();
     let names: Vec<&str> = competing.iter().map(|(w, _)| *w).collect();
-    let candidates = enumerate_in_parallel(&names, |word| enumerate_candidates(setup, briefs, word, &texts));
+    let vocabulary = || words.iter().map(|(w, _)| w.as_str());
+    let links = crate::family::links(&setup.pron, &setup.count, vocabulary());
+    let candidates =
+        enumerate_in_parallel(&names, |word| suffix_voicing_dropped(&links, word, enumerate_candidates(setup, briefs, word, &texts)));
     // A word with no use in prose competes only with its star outlines (see `crate::prose`).
     let no_prose: Vec<bool> = names.iter().map(|w| crate::prose::no_prose_use(setup, w)).collect();
     let candidates: Vec<Vec<Candidate>> = candidates
@@ -534,8 +538,6 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     pools.memorized = pools.iter().map(|(w, _)| briefs.memorized.contains(w)).collect();
     pools.reserved = fill::reserved_extras(setup, &pools);
 
-    let vocabulary = || words.iter().map(|(w, _)| w.as_str());
-    let links = crate::family::links(&setup.pron, &setup.count, vocabulary());
     let prefix_links = crate::family::prefix_links(&setup.pron, &setup.count, vocabulary());
     // The wider tables the backup joins use, never the primaries (see `BACKUP_ENDINGS`).
     let join_endings = crate::family::all_links(&setup.pron, &setup.count, vocabulary(), crate::family::BACKUP_ENDINGS);
@@ -608,6 +610,17 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
         prefix_links,
         splits,
     })
+}
+
+/// `candidates` without their `-S` respellings ([`Origin::Voicing`]) when `word`'s final s is its
+/// "-s" ending: that ending is written by its sound, `-Z` after a voiced one (see `crate::family`),
+/// so *feels* is *feel* + `-Z`, never `FĒLS`. A word whose own s is no ending keeps them (*always*,
+/// *his*).
+fn suffix_voicing_dropped(links: &HashMap<String, crate::family::Link>, word: &str, mut candidates: Vec<Candidate>) -> Vec<Candidate> {
+    if links.get(word).is_some_and(|l| l.suffix == "s") {
+        candidates.retain(|c| c.origin != Origin::Voicing);
+    }
+    candidates
 }
 
 /// Each word's single best entry among a list, respecting `Origin`: an `Origin::Alternate` or

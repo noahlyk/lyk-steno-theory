@@ -43,7 +43,7 @@
     ] },
     { "t": "h", "x": "Backup entries: the idea" },
     { "t": "p", "x": "One single-stroke outline per word, any number of multi-stroke ones, judged on predictability, not brevity. Backup entries are the multi-stroke ones. A word's primary (shown by `!explain`) does not change; backups only add routes, so the word is always reachable from known parts." },
-    { "t": "p", "x": "Folding alone is inconsistent. [[breaking|PWRAEUBG/+-G]] is a stem plus `-G`, not [[break|RAEBG]] plus an ending, only because a second `k` has nowhere to go; *building* has no such excuse and its cheapest outline is the fused [[building|PW-LG]], unrelated to [[build|PWHR]]. A later pass in `generate()` adds *build*'s own outline plus a continuation stroke as a second entry: [[build|PWHR]] plus [[+-G]] also reaches [[building|PWHR/+-G]]." },
+    { "t": "p", "x": "Folding alone is inconsistent. [[breaking|PWRAEUBG/+-G]] is a stem plus `-G`, not [[break|RAEBG]] plus an ending, only because a second `k` has nowhere to go; *building* has no such excuse and its cheapest outline on cost alone is Plover's fused `PW-LG`, unrelated to [[build|PWHR]]. A later pass in `generate()` adds *build*'s own outline plus a continuation stroke as a second entry: [[build|PWHR]] plus [[+-G]] also reaches [[building|PWHR/+-G]]." },
     { "t": "p", "x": "A collision with an outline something else already has is skipped and counted (in `!build`'s report line), never a hard failure." },
     { "t": "h", "x": "Exhaustive and repeated to a fixed point" },
     { "t": "list", "items": [
@@ -237,11 +237,14 @@
     ] },
     { "t": "h3", "x": "The three family rules" },
     { "t": "list", "ordered": true, "items": [
-      "**Add the ending's key.** [[build|PWHR]] gives [[builds|PWHR-Z]], [[buildings|PWHR-GZ]], [[builder|PWHR-R]], [[builders|PWHR-RZ]] (*building* is [[building|PW-LG]], because [[assembling|PWHR-G]] holds the ending-key shape); [[play|PHRAEU]] gives [[plays|PHRAEUZ]], [[played|PHRAEUD]]; [[start|ST-RT]] gives [[started|ST-RTD]], [[starting|ST-RGT]].",
+      "**Add the ending's key.** [[build|PWHR]] gives [[builds|PWHR-Z]], [[buildings|PWHR-GZ]], [[builder|PWHR-R]], [[builders|PWHR-RZ]], [[building|PWHR-G]]; [[play|PHRAEU]] gives [[plays|PHRAEUZ]], [[played|PHRAEUD]]; [[start|ST-RT]] gives [[started|ST-RTD]], [[starting|ST-RGT]].",
       "**If the root already holds that key, add the star too.** [[need|TPHAED]] gives [[needed|TPHA*ED]]; [[do|-D]] gives [[did|*D]].",
+      "**\"-s\" adds the key of its sound**: `-Z` after a voiced sound, `-S` after a voiceless one, as its [standalone stroke](#/ref/suffixes) does. [[girl|TKPWEURL]] gives [[girls|TKPWEURLZ]], [[think|-PBG]] gives [[thinks|-PBGS]].",
       "**\"-ing\" on a root ending in the K chord `-BG` swaps it for a bare `-G`** (Plover's convention): [[talk|TAUBG]] gives [[talking|TAUG]], [[look|HRAOBG]] gives [[looking|HRAOG]], [[speak|SPAEBG]] gives [[speaking|SPAEG]]. Rule 2 offers the star form as well; cost picks."
     ] },
     { "t": "p", "x": "Only one-stroke, right-hand-only endings take part: `-S`, `-Z`, `-D`, `-G`, `-R`, `-L`, `-FT`, `-PBS` and so on." },
+    { "t": "p", "x": "**A regular member takes its root's outline whatever that outline keys.** A word that is its root plus regular endings only is offered the shape even past rank 550, where a gold brief must key the word's onset ([faithful outlines](#/ref/collisions)): [[thinks|-PBGS]] is [[think|-PBG]] plus `-S`, [[gives|EUFZ]] is [[give|EUF]] plus `-Z`. An irregular form or a prefixed word past rank 550 is offered only a shape that keys its own onset." },
+    { "t": "p", "x": "**An \"-s\" ending gets no `-S` respelling.** A word whose final *s* is its *-s* ending is never offered its `-Z` coda respelled `-S` (the [S-for-Z candidate](#/ref/how-candidates-cost)): `-Z` is the ending after a voiced sound, so [[girls|TKPWEURLZ]] is *girl* + `-Z`. A word whose own *s* is no ending keeps the respelling: [[always|AULS]]. A respelling that is a gold brief (Plover's `TKPWEURLS` for *girls*) still competes as a brief." },
     { "t": "h3", "x": "Irregular forms follow the same rules" },
     { "t": "p", "x": "The `[past]` table in `rules/families.toml` ties about 150 irregular past tenses and participles to their stem as if they ended in *-ed*; `[plural]` ties irregular plurals to theirs as if they ended in *-s*. So a past tense is its stem plus `D` however it is spelled, and an irregular plural is its stem plus `Z`. Examples:" },
     { "t": "table", "head": ["Word", "Stem", "Rule"], "rows": [
@@ -257,15 +260,15 @@
     { "t": "table", "head": ["Word", "Outline"], "rows": [
       ["[[rebuild|RE/+PWHR]]", "[[RE/+PWHR]]"],
       ["[[rebuilt|RE/+PWHR-D]]", "[[RE/+PWHR-D]]"],
-      ["[[rebuilding|RE/+PW-LG]]", "[[RE/+PW-LG]]"],
+      ["[[RE/+PWHR-G]] (rebuilding)", "[[RE/+PWHR-G]], beside its own one-stroke [[rebuilding|REUBLGD]]"],
       ["[[remake|RE/+AEUBG]]", "[[RE/+AEUBG]]"]
     ] },
     { "t": "p", "x": "A one-stroke brief still wins where there is one ([[unlock|TPHROBG]]); the prefix shape is always two strokes. `family build` lists prefixed members under their stem's family." },
     { "t": "h3", "x": "Roots are locked, and settle in a few solves" },
     { "t": "p", "x": "Without locking, a root could trade its outline away in the second pass (*come* gave `KUPL` to *cum* for the equally long `KOPL`) after its members were offered shapes built on the old one. A locked root may still move to a strictly cheaper outline of its own if the re-solve frees one; its family is then re-offered shapes on the new outline in the next pass. Roots only get cheaper, so this settles, usually within two or three solves." },
     { "t": "h3", "x": "The two-key family preference" },
-    { "t": "p", "x": "A family offer counts **two keys cheaper** than its raw cost (`FAMILY_DISCOUNT` = 2,000). Without it, cost alone kept a shorter unrelated brief (*building* stays Plover's 4-key `PW-LG` over the 7-key `PWEULGD`). With it, a member takes its family's shape unless that costs more than two extra keys." },
-    { "t": "note", "kind": "rule", "x": "The discount never buys a stroke: a stroke weighs 25 keys. The same two-key preference applies when choosing which of a word's entries is its outline (`!cheapest`, used by `lookup`, `!quote` and phrases), so a bonus short form that only ties does not shadow a family shape: [[talked|TAUBGD]], not the bonus `TO*BGT`." },
+    { "t": "p", "x": "A family offer counts **two keys cheaper** than its raw cost (`FAMILY_DISCOUNT` = 2,000). Without it, cost alone kept a shorter unrelated brief (*building* stays Plover's 4-key `PW-LG` over the 7-key `PWEULGD`). With it, a member takes its family's shape unless that costs more than two extra keys: [[building|PWHR-G]]." },
+    { "t": "note", "kind": "rule", "x": "The discount never buys a stroke: a stroke weighs 25 keys. The same two-key preference applies when choosing which of a word's entries is its outline (`!cheapest`, used by `lookup`, `!quote` and phrases), so a bonus short form that only ties does not shadow a family shape: [[talked|TAUBGD]], not the bonus `TO*BGT`. It holds through the last clean-up too: a word whose own unclaimed candidate is cheaper moves to it, but a regular member's family shape counts two keys cheaper there as well, so [[drugs|TKRUGZ]] keeps *drug* + `-Z` over Plover's lighter `TKRUGS` (left to it as an extra). An irregular form gets no such hold: [[held|HELD]], not *hold* + `D`." },
     { "t": "h3", "x": "Checking a family" },
     { "t": "pre", "x": "cargo run --release -- family build\ncargo run --release -- family --report" },
     { "t": "list", "items": [

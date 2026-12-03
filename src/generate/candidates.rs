@@ -184,7 +184,9 @@ pub(super) fn theory_spares(setup: &Setup, word: &str) -> Vec<Vec<Stroke>> {
 ///    that stroke length (`girls`'s phonetic `-Z` coda never raced against Plover's own `-S`
 ///    brief, because the brevity-ladder only shortens sound-derived candidates, never a raw brief
 ///    string - see `docs/decisions.md`). This step closes that gap the same way for every source
-///    at once, by respelling whatever already won the coda rather than re-deriving it.
+///    at once, by respelling whatever already won the coda rather than re-deriving it. `generate`
+///    drops these again for a word whose final `s` is its "-s" ending, written by its sound
+///    (`girls` is `girl` + `-Z`; see `site/reference/syllables.json`).
 ///
 /// Every word is guaranteed at least one candidate (source 2) unless its own rules genuinely
 /// cannot write it in a single stroke at all (a real, pre-existing failure mode -

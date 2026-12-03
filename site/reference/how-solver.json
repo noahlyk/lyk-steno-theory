@@ -58,12 +58,14 @@
     { "t": "h3", "x": "The family rules" },
     { "t": "p", "x": "After the first settling pass every family root is locked to the outline it won on cost alone: nothing else may take it, and it moves only to something strictly cheaper. Every member is then offered its root's outline, written by these rules, on the root's **last stroke**:" },
     { "t": "table", "head": ["Rule", "Example"], "rows": [
-      ["Add the ending's key", "[[build|PWHR]] gives [[builds|PWHR-Z]], [[buildings|PWHR-GZ]], [[builder|PWHR-R]]"],
+      ["Add the ending's key", "[[build|PWHR]] gives [[builds|PWHR-Z]], [[building|PWHR-G]], [[buildings|PWHR-GZ]], [[builder|PWHR-R]]"],
+      ["-s: the key of its sound", "`-Z` after a voiced sound, `-S` after a voiceless one: [[girls|TKPWEURLZ]], [[thinks|-PBGS]]"],
       ["Key already there: add the star", "`TPHAED` becomes `TPHA*ED` (needed); `-D` becomes `*D` (did)"],
       ["K chord plus -ing: bare `-G`", "`TAUBG` becomes `TAUG` (talking); `HRAOBG` becomes `HRAOG` (looking)"],
       ["Irregular past: stem plus `D`", "[[built|PWHR-D]], said `SAEUD`, left `HREFD`, came `KUPLD`"],
       ["Prefix: its stroke, then the stem", "[[rebuild|RE/+PWHR]], [[RE/+PWHR-G]] (rebuilding), remake `RE/+AEUBG`"]
     ] },
+    { "t": "p", "x": "A regular member (its root plus regular endings, no irregular form on the way) is offered its root's shape whatever the root's outline keys: [[thinks|-PBGS]] drops *think*'s *th* as [[think|-PBG]] does. An irregular form or a prefixed word past rank 550 is offered only a shape that keys its own onset ([faithful outlines](#/ref/collisions)). A word whose final *s* is its *-s* ending gets no `-S` respelling of a `-Z` coda ([S-for-Z](#/ref/how-candidates-cost)), so nothing undercuts *girl* + `-Z`." },
     { "t": "note", "kind": "rule", "x": "A family offer counts two keys cheaper than it is ([the two-key family preference](#/ref/syllables/the-two-key-family-preference)); it never buys a stroke. A one-stroke brief that beats the family shape by more than two keys is kept (guys stays [[guys|AOEUS]])." },
     { "t": "h3", "x": "The final pass: lock the top 5,000, then every skeleton" },
     { "t": "list", "ordered": true, "items": [
@@ -71,24 +73,24 @@
       "Settling repeats until the offers stop changing, or for at most four passes.",
       "The 5,000 commonest words are locked to what they settled on: nobody else may take those texts, and no locked word may take another's.",
       "One last pass runs with every skeleton in.",
-      "A word said at most 200 times that holds a stroke kept as an extra by a word at least 30 times as common gives it up (see [collisions](#/ref/collisions)): it moves to its cheapest free candidate that is not kept either, or has no primary.",
-      "Any word on a worse outline than one of its own candidates that nobody holds (a text a root reserved and then left) moves to it, but never to a stroke it just gave up.",
+      "A word said at most 200 times that holds a stroke kept as an extra by a word at least 30 times as common gives it up (see [collisions](#/ref/collisions)): it moves to its cheapest free candidate that is not kept either, or has no primary. A memorized word bids at a fraction of its weight, so it counts as rare here, but its family shape is never given up: memorized *feels* `TPAOELS` keeps its family's [[feels|TPAOELZ]] beside it, not *feelings*.",
+      "Any word on a worse outline than one of its own candidates that nobody holds (a text a root reserved and then left) moves to it, but never to a stroke it just gave up. A regular member's family shape counts two keys cheaper here too, so it stays ([[drugs|TKRUGZ]], not Plover's lighter `TKRUGS`); an irregular form moves ([[held|HELD]], not *hold* + `D`).",
       "Everything is then settled again from scratch."
     ] },
     { "t": "h3", "x": "One family, every member" },
     { "t": "table", "head": ["Member", "Outline", "Member", "Outline"], "rows": [
       ["[[build|PWHR]]", "root", "[[builds|PWHR-Z]]", "ending key"],
-      ["[[building|PW-LG]]", "its own shape: [[assembling|PWHR-G]] holds the ending-key one", "[[buildings|PWHR-GZ]]", "two ending keys"],
+      ["[[building|PWHR-G]]", "ending key", "[[buildings|PWHR-GZ]]", "two ending keys"],
       ["[[built|PWHR-D]]", "irregular past", "[[builder|PWHR-R]]", "ending key"],
       ["[[PWHR-RZ]] (builders)", "two ending keys", "[[rebuild|RE/+PWHR]]", "prefix then stem"],
-      ["[[RE/+PW-LG]] (rebuilding)", "prefix then family shape", "", ""]
+      ["[[RE/+PWHR-G]] (rebuilding)", "prefix then family shape, beside its one-stroke [[rebuilding|REUBLGD]]", "", ""]
     ] },
     { "t": "h3", "x": "How closely families follow their root" },
     { "t": "table", "head": ["Top 10,000, by ending", "Members", "Outline follows the family", "Reachable as stem + ending"], "rows": [
-      ["-s", "1,370", "92%", "99%"],
-      ["-ed (irregulars included)", "761", "83%", "94%"],
-      ["-ing", "603", "83%", "99%"],
-      ["-er", "152", "90%", "96%"]
+      ["-s", "1,534", "88%", "96%"],
+      ["-ed (irregulars included)", "847", "72%", "93%"],
+      ["-ing", "673", "83%", "97%"],
+      ["-er", "176", "89%", "92%"]
     ] },
     { "t": "p", "x": "`cargo run --release -- family build` prints any family. `cargo run --release -- family` alone prints these numbers and the commonest members that still go their own way." }
   ]
