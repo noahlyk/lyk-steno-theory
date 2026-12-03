@@ -167,6 +167,7 @@ fn lane_outline(outline: &[Stroke]) -> String {
 /// Every name in `rules/names.toml` into `lane`, ahead of every generated source: a clash with a
 /// reserved stroke or another hand name is an error in that file, not a contest.
 fn claim_hand(
+    rules: &crate::rules::Rules,
     finish: &dyn Fn(Vec<Stroke>) -> Option<Vec<Stroke>>,
     reserved: &HashMap<String, String>,
     held: &mut HashMap<String, usize>,
@@ -174,7 +175,7 @@ fn claim_hand(
 ) -> Result<()> {
     let hand: Hand = toml::from_str(BUILT_IN_HAND).context("rules/names.toml")?;
     for (text, outline_text) in &hand.name {
-        let outline = parse_outline(outline_text)
+        let outline = crate::notation::parse_rules_outline(rules, outline_text)
             .with_context(|| format!("{text:?}'s outline {outline_text:?} in rules/names.toml does not parse"))?;
         let outline = finish(outline)
             .with_context(|| format!("{text:?}'s outline {outline_text:?} in rules/names.toml cannot be typed"))?;
@@ -209,7 +210,7 @@ pub fn generate(setup: &Setup, entries: &[Entry], names: &[Name]) -> Result<Lane
         pressable(outline)
     };
     // Names added by hand (`rules/names.toml`) come before every generated source
-    claim_hand(&finish, &reserved, &mut held, &mut lane)?;
+    claim_hand(rules, &finish, &reserved, &mut held, &mut lane)?;
     let mut claim = |lane: &mut Lane, at: usize, source: Source, outline: Vec<Stroke>| {
         if crate::generate::uses_suffix_chord(&outline) { return } // a literal attach, never a name's stroke
         let key = lane_outline(&outline);

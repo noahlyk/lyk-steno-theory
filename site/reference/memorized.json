@@ -40,14 +40,14 @@
   },
   {
    "t": "pre",
-   "x": "[word]\nthan = [\"THAPB\"]           # = ÞAN\nchild = [\"KHAOEULD\"]       # = ČĪLD\ngeneral = [\"SKWRERL\", \"SKWREPBL\", \"EPBL\"]"
+   "x": "[word]\nthan = [\"ÞAN\"]\nchild = [\"ČĪLD\"]\nsearch = [\"SR-Č\"]"
   },
   {
    "t": "list",
    "items": [
-    "Per word, a list of outlines in raw keys. The cheapest of them (strokes, then keys) is the word's outline: `lookup` lists it first and the site shows it as the way to write the word.",
+    "Per word, a list of outlines in [short notation](#/ref/notation) (`ÞEN`), or raw keys (`THEPB`) where the split is not known or only a measured cluster would shorten it (see [in the rules files](#/ref/notation)). The cheapest of them (strokes, then keys) is the word's outline: `lookup` lists it first and the site shows it as the way to write the word.",
     "Every outline listed types the word, so a second habit for the same word (*general* `JERL` and `EPBL`) keeps working.",
-    "The comment after an entry gives lyk's short notation and the counts it was mined with. It is for reading only.",
+    "The comment after an entry gives the counts it was mined with. It is for reading only.",
     "The file is built into `lyk`: after editing it, rebuild the binary (`cargo build --release`), then `lyk build` and `lyk deploy`."
    ],
    "ordered": false

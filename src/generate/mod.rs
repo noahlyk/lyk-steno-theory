@@ -410,7 +410,7 @@ impl Book {
 fn fix_memorized(setup: &Setup, memorized: &Memorized, book: &mut Book) -> Result<()> {
     for (word, outlines) in &memorized.word {
         for text in outlines {
-            let mut outline = parse_outline(text)
+            let mut outline = crate::notation::parse_rules_outline(&setup.rules, text)
                 .with_context(|| format!("{word:?}'s memorized outline {text:?} (rules/memorized.toml) does not parse"))?;
             setup.rules.joined(&mut outline);
             book.fix(word, outline, Origin::Memorized, &format!("{word:?}'s memorized outline {text:?} (rules/memorized.toml)"))?;
@@ -438,7 +438,7 @@ fn fix_literals(
         // A listed word with no pronunciation has no candidates to enumerate, so its pinned
         // outline is taken as written, the same as for a word the list leaves out.
         let from_text = || {
-            parse_outline(&briefs.word[word]).map(|mut outline| {
+            crate::notation::parse_rules_outline(&setup.rules, &briefs.word[word]).map(|mut outline| {
                 setup.rules.joined(&mut outline);
                 let cost = candidate_cost(&outline);
                 Candidate { outline, origin: Origin::Brief, cost, split: None }

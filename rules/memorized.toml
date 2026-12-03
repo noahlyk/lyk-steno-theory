@@ -9,762 +9,762 @@
 # Briefs (rules/briefs.toml) are the theory's own short forms: chosen, but open to revision.
 # Memorized outlines are not open to revision by the generator; only by the person who memorized them.
 #
-# Per word, a list of outlines in raw keys (the cheapest is shown first); the comment gives lyk's
-# short notation where it differs (THEPB is ÞEN).
+# Per word, a list of outlines in lyk's short notation (ÞEN), raw keys (THEPB) where the split is
+# not known; the cheapest is shown first.
 # The tape-mined ones carry "kept/misses" counts from the steno tape.
 
 [word]
 # Named by hand
-than = ["THAPB"]  # = ÞAN
-then = ["THEPB"]  # = ÞEN
-lie = ["HRAOEU"]  # = LĪ
-child = ["KHAOEULD"]  # = ČĪLD
+than = ["ÞAN"]
+then = ["ÞEN"]
+lie = ["LĪ"]
+child = ["ČĪLD"]
 consider = ["KHR"]
-should = ["SHO"]  # = ŠO
-now = ["TPHOU"]  # = NOU
-search = ["SR-FP"]  # = SR-Č
+should = ["ŠO"]
+now = ["NOU"]
+search = ["SR-Č"]
 
 # From the steno tape: struck 20+ times, at most 15% real misses, still in use
 the = ["-T"]  # 1029
-find = ["TPAOEUD"]  # 1014
+find = ["FĪD"]  # 1014
 a = ["A"]  # 801
-in = ["TPH"]  # 769
-come = ["KUPL"]  # 767
-both = ["O*ET"]  # 757
+in = ["N"]  # 769
+come = ["KUM"]  # 767
+both = ["Ō*T"]  # 757
 course = ["KORS", "KRORS"]  # 662 +KRORS 7 (3 in 5 days)
-big = ["PWEUG"]  # 623
-many = ["PHAEPB", "PH"]  # 609 +M 16 in 5 days
+big = ["BIG"]  # 623
+many = ["PHAEPB", "M"]  # 609 +M 16 in 5 days
 and = ["SKP"]  # 600
-govern = ["TKPWOFRPB", "KPWOFRPB"]  # 593 +KPWOFRPB 18 (1 in 5 days)
-have = ["SR"]  # 588
-become = ["PW-BG"]  # 564
-mean = ["PHAOE"]  # 541
-present = ["PREPBT"]  # 540
-play = ["PHRAEU"]  # 519
+govern = ["GOFRN", "KPWOFRPB"]  # 593 +KPWOFRPB 18 (1 in 5 days)
+have = ["V"]  # 588
+become = ["B-K"]  # 564
+mean = ["MĒ"]  # 541
+present = ["PRENT"]  # 540
+play = ["PLĀ"]  # 519
 that = ["TA"]  # 516
 so = ["SO"]  # 488
 can = ["K"]  # 485
-one = ["WUPB"]  # 470
-against = ["TKPWEPBS"]  # 468
-just = ["UFT", "SKWR"]  # 468 +J 5 (4 in 5 days)
-life = ["HROEUF", "HRAOEUF", "HRAEUF"]  # 465 +LĪF 19 in 5 days +HRAEUF 17 (3 in 5 days)
+one = ["WUN"]  # 470
+against = ["GEPBS"]  # 468
+just = ["UFT", "J"]  # 468 +J 5 (4 in 5 days)
+life = ["HROEUF", "LĪF", "HRAEUF"]  # 465 +LĪF 19 in 5 days +HRAEUF 17 (3 in 5 days)
 but = ["UT"]  # 464
 well = ["WEL"]  # 458
 on = ["OB"]  # 452
-person = ["PERPB"]  # 447
-place = ["PHRAES", "PHRAEUS"]  # 446 +PLĀS 115 (3 in 5 days)
-like = ["HRAOEUBG"]  # 440
-more = ["PHOR"]  # 436
-think = ["-PBG"]  # 433
-see = ["SAOE"]  # 418
-same = ["SAEPL"]  # 417
+person = ["PERN"]  # 447
+place = ["PLAES", "PLĀS"]  # 446 +PLĀS 115 (3 in 5 days)
+like = ["LĪK"]  # 440
+more = ["MOR"]  # 436
+think = ["-Ŋ"]  # 433
+see = ["SĒ"]  # 418
+same = ["SAEM"]  # 417
 what = ["WHA"]  # 412
 right = ["ROEUT"]  # 410
-general = ["SKWRERL", "SKWREPBL", "EPBL"]  # 409 256 124
-late = ["HRAET", "HRAEUT"]  # 404 +LĀT 28 (2 in 5 days)
-need = ["TPHAED"]  # 403
-change = ["KHAEU"]  # 398
-foot = ["TPAOT"]  # 393
-each = ["AEFP"]  # 389
-also = ["HR-S"]  # 387
-lead = ["HRAED"]  # 383
+general = ["JERL", "JENL", "ENL"]  # 409 256 124
+late = ["LAET", "LĀT"]  # 404 +LĀT 28 (2 in 5 days)
+need = ["NAED"]  # 403
+change = ["ČĀ"]  # 398
+foot = ["FƱT"]  # 393
+each = ["AEČ"]  # 389
+also = ["L-S"]  # 387
+lead = ["LAED"]  # 383
 else = ["ELS"]  # 383
 are = ["R"]  # 382
 want = ["W-T"]  # 380
 how = ["HOU"]  # 376
 end = ["ED"]  # 376
 people = ["PEPL"]  # 375
-way = ["WAEU"]  # 373
-make = ["AEUBG"]  # 372
-which = ["KH"]  # 368
-show = ["SHOE"]  # 368
-open = ["OEP"]  # 368
-move = ["PHOF"]  # 363
-small = ["SPHAUL", "SPHAL"]  # 362 +SPHAL 11 (4 in 5 days)
+way = ["WĀ"]  # 373
+make = ["ĀK"]  # 372
+which = ["Č"]  # 368
+show = ["ŠŌ"]  # 368
+open = ["ŌP"]  # 368
+move = ["MOF"]  # 363
+small = ["SMÔL", "SPHAL"]  # 362 +SPHAL 11 (4 in 5 days)
 at = ["AT"]  # 360
-point = ["POEUT"]  # 357
+point = ["POIT"]  # 357
 we = ["WE"]  # 356
-or = ["OR", "AUR"]  # 352 +AUR kept in the last 5 days
-even = ["AOEPB"]  # 348
+or = ["OR", "ÔR"]  # 352 +AUR kept in the last 5 days
+even = ["ĒN"]  # 348
 still = ["STUL"]  # 343
 as = ["AZ"]  # 343
 could = ["KO"]  # 341
-back = ["PWABG"]  # 341
-might = ["PHAOEUT"]  # 340
-feel = ["TPAOEL"]  # 334
-only = ["OPBL"]  # 334
-look = ["HRAOBG"]  # 332
+back = ["BAK"]  # 341
+might = ["MĪT"]  # 340
+feel = ["FĒL"]  # 334
+only = ["ONL"]  # 334
+look = ["LƱK"]  # 332
 supercalifragilisticexpialidocious = ["STPRAPBLG"]  # 330
-there = ["THR"]  # 330
-take = ["TAEBG"]  # 329
-they = ["THE"]  # 328
+there = ["ÞR"]  # 330
+take = ["TAEK"]  # 329
+they = ["ÞE"]  # 328
 out = ["OUT"]  # 326
-long = ["HROPBG"]  # 325
+long = ["LOŊ"]  # 325
 tell = ["TEL"]  # 323
 hold = ["HOLD"]  # 322
 real = ["RAEL"]  # 320
 any = ["AEPB"]  # 318
-system = ["S-PL"]  # 317
-public = ["PUBLG", "PUBL"]  # 317 +PUBL 50 (3 in 5 days)
-hand = ["HAPBD"]  # 316
-leave = ["HREF"]  # 315
+system = ["S-M"]  # 317
+public = ["PUBLK", "PUBL"]  # 317 +PUBL 50 (3 in 5 days)
+hand = ["HAND"]  # 316
+leave = ["LEF"]  # 315
 world = ["WORL", "WORLD"]  # 313 +WORLD 222 (2 in 5 days)
-home = ["HAOPL"]  # 312
+home = ["HAOM"]  # 312
 part = ["PART"]  # 311
-first = ["TPEURS"]  # 311
+first = ["FIRS"]  # 311
 problem = ["PRO*B"]  # 310
-follow = ["TPOL"]  # 309
+follow = ["FOL"]  # 309
 no = ["PHO"]  # 309
-such = ["SUFP"]  # 307
-those = ["THOZ"]  # 307
-time = ["TAOEUPL", "TPAOEUPL"]  # 306 +TPAOEUPL kept in the last 5 days
-through = ["THRU"]  # 306
-call = ["KAUL"]  # 305
-little = ["HREL"]  # 305
-seem = ["SAOEPL"]  # 304
-during = ["TKURG"]  # 304
-around = ["OUPB"]  # 304
-since = ["SEUPBS"]  # 303
+such = ["SUČ"]  # 307
+those = ["ÞOZ"]  # 307
+time = ["TĪM", "TPAOEUPL"]  # 306 +TPAOEUPL kept in the last 5 days
+through = ["ÞRU"]  # 306
+call = ["KÔL"]  # 305
+little = ["LEL"]  # 305
+seem = ["SĒM"]  # 304
+during = ["DURG"]  # 304
+around = ["OUN"]  # 304
+since = ["SINS"]  # 303
 where = ["W-F", "*R"]  # 302 +*R kept in the last 5 days
 must = ["PHUFT"]  # 300
-run = ["RUPB"]  # 298
-face = ["TPAES"]  # 298
+run = ["RUN"]  # 298
+face = ["FAES"]  # 298
 head = ["HED"]  # 297
 because = ["AUS"]  # 297
-here = ["HAOER"]  # 296
+here = ["HĒR"]  # 296
 over = ["AUFR"]  # 295
-work = ["WORBG"]  # 292
+work = ["WORK"]  # 292
 possible = ["POB"]  # 291
-another = ["TPH*RT"]  # 291
+another = ["N*RT"]  # 291
 house = ["HOUS"]  # 289
-down = ["TKOU"]  # 289
-stand = ["STAPBD"]  # 288
-few = ["TPAOU"]  # 287
+down = ["DOU"]  # 289
+stand = ["STAND"]  # 288
+few = ["FŪ"]  # 287
 from = ["PR"]  # 287
-some = ["SPH"]  # 286
-new = ["TPHU"]  # 285
-say = ["SAEU"]  # 284
+some = ["SM"]  # 286
+new = ["NU"]  # 285
+say = ["SĀ"]  # 284
 after = ["AF"]  # 284
-program = ["PRAPL"]  # 284
+program = ["PRAM"]  # 284
 word = ["WORD"]  # 282
 last = ["HRAFT"]  # 282
-by = ["PWEU"]  # 281
-much = ["PHUFP", "UFP"]  # 281 +UČ 35 (3 in 5 days)
-turn = ["TURPB"]  # 280
-fact = ["TPABGT"]  # 280
-between = ["TWAOE"]  # 278
-most = ["PHOFT", "PHOEFT"]  # 276 +MŌST 19 (1 in 5 days)
-plan = ["PHRAPB"]  # 275
+by = ["BI"]  # 281
+much = ["MUČ", "UČ"]  # 281 +UČ 35 (3 in 5 days)
+turn = ["TURN"]  # 280
+fact = ["FAKT"]  # 280
+between = ["TWĒ"]  # 278
+most = ["MOFT", "PHOEFT"]  # 276 +MŌST 19 (1 in 5 days)
+plan = ["PLAN"]  # 275
 without = ["WOUT"]  # 274
-good = ["AOD"]  # 274
+good = ["ƱD"]  # 274
 help = ["HEP"]  # 270
-use = ["AOUS"]  # 270
-number = ["TPHUPL"]  # 269
-large = ["HRAR"]  # 269
+use = ["ŪS"]  # 270
+number = ["NUM"]  # 269
+large = ["LAR"]  # 269
 state = ["STAET"]  # 266
-school = ["SKAOL"]  # 265
-line = ["HRAOEUPB"]  # 265
-year = ["AOER"]  # 265
-before = ["PW-F"]  # 265
-keep = ["KAOEP", "KP"]  # 263 +KP 28 (3 in 5 days)
+school = ["SKÜL"]  # 265
+line = ["LĪN"]  # 265
+year = ["ĒR"]  # 265
+before = ["B-F"]  # 265
+keep = ["KĒP", "KP"]  # 263 +KP 28 (3 in 5 days)
 old = ["OLD"]  # 263
 order = ["ORD"]  # 262
-under = ["UPBD"]  # 257
+under = ["UND"]  # 257
 never = ["EFR"]  # 256
-high = ["HAOEU"]  # 255
+high = ["HĪ"]  # 255
 thing = ["-FRLG"]  # 253
-too = ["TAO"]  # 247
+too = ["TÜ"]  # 247
 interest = ["TR"]  # 247
-develop = ["TK-P"]  # 246
-she = ["SHE"]  # 245
-give = ["EUF"]  # 245
+develop = ["D-P"]  # 246
+she = ["ŠE"]  # 245
+give = ["IF"]  # 245
 set = ["SET"]  # 240
 however = ["H-R"]  # 235
-very = ["SRE"]  # 231
+very = ["VE"]  # 231
 early = ["ERL"]  # 231
-me = ["PHE"]  # 227
+me = ["ME"]  # 227
 ask = ["SK"]  # 224
-write = ["WREU"]  # 220
-nation = ["TPH-GS"]  # 215
-form = ["TPORPL", "HORPL"]  # 209 114
+write = ["WRI"]  # 220
+nation = ["N-ŠN"]  # 215
+form = ["FORM", "HORPL"]  # 209 114
 read = ["RED"]  # 203
 its = ["T-S"]  # 201
 begin = ["STPWEUPB", "STKEUPB"]  # 191 137
 remember = ["R-RB"]  # 189
-while = ["WHAOEUL", "WHEUL"]  # 182 171
-hope = ["HOEP"]  # 179
-group = ["TKPWROP", "RAOUP"]  # 176 137
-off = ["O*F", "AUF"]  # 172 +ÔF 13 in 5 days
+while = ["WHĪL", "WHIL"]  # 182 171
+hope = ["HŌP"]  # 179
+group = ["GROP", "RŪP"]  # 176 137
+off = ["O*F", "ÔF"]  # 172 +ÔF 13 in 5 days
 into = ["SPWAO", "SPWA"]  # 172 60
 made = ["AEUBGD"]  # 171
-his = ["HEUZ"]  # = HIZ 170
-when = ["WHEPB", "WH"]  # 157 +WH 29 in 5 days
-name = ["TPHAEUPL", "TPHAUPL"]  # = NĀM 147 +TPHAUPL 14 (1 in 5 days)
-cause = ["KAUZ"]  # = KÔZ 146
-type = ["TAOEUP"]  # 137
-will = ["W-L", "HR"]  # 133 +L 6 in 5 days
+his = ["HIZ"]  # 170
+when = ["WHEN", "WH"]  # 157 +WH 29 in 5 days
+name = ["NĀM", "TPHAUPL"]  # 147 +TPHAUPL 14 (1 in 5 days)
+cause = ["KÔZ"]  # 146
+type = ["TĪP"]  # 137
+will = ["W-L", "L"]  # 133 +L 6 in 5 days
 best = ["PWEFT"]  # 132
 two = ["TWO"]  # 130
-water = ["WAUR"]  # = WÔR 117
-him = ["HEUPL"]  # = HIM 114
-them = ["THEPL"]  # 99
-their = ["THAER"]  # = ÞAER 99
-typing = ["TAOEUPG"]  # 98
-low = ["HROE"]  # = LŌ 97
+water = ["WÔR"]  # 117
+him = ["HIM"]  # 114
+them = ["ÞEM"]  # 99
+their = ["ÞAER"]  # 99
+typing = ["TĪPG"]  # 98
+low = ["LŌ"]  # 97
 steno = ["STOEUPB"]  # 97
 please = ["PHRES"]  # 96
-boy = ["PWOEU"]  # = BOI 94
+boy = ["BOI"]  # 94
 has = ["HAZ", "HA"]  # 94 +HA kept in the last 5 days
-tash = ["TA*RB"]  # 92
+tash = ["TA*Š"]  # 92
 hard = ["HARD"]  # 91
 increase = ["KRES"]  # 90
-said = ["SAEUD"]  # = SĀD 89
-sentence = ["ST-PBS"]  # = ST-NS 89
+said = ["SĀD"]  # 89
+sentence = ["ST-NS"]  # 89
 cat = ["KAT"]  # 87
 side = ["SOEUD"]  # 86
-corn = ["KORPB"]  # 85
-slow = ["SHROE"]  # 82
-son = ["SOPB"]  # 80
-bad = ["PWAD"]  # 79
-tone = ["TOEPB"]  # 79
+corn = ["KORN"]  # 85
+slow = ["SLŌ"]  # 82
+son = ["SON"]  # 80
+bad = ["BAD"]  # 79
+tone = ["TŌN"]  # 79
 fast = ["TPAFT"]  # 78
-pay = ["PAEU"]  # 77
-differ = ["TK-FR"]  # = D-FR 75
-cool = ["KAOL"]  # 74
-baby = ["PWAEB"]  # 74
+pay = ["PĀ"]  # 77
+differ = ["D-FR"]  # 75
+cool = ["KÜL"]  # 74
+baby = ["BAEB"]  # 74
 store = ["STOR"]  # 74
-shit = ["SHEUT"]  # 73
+shit = ["ŠIT"]  # 73
 done = ["TKOEPB"]  # 73
 success = ["SKES"]  # 73
-length = ["HREPBG"]  # 73
-bed = ["PWED"]  # 72
-friend = ["TPREPBD", "TPREPB"]  # = FREN 72 30
-try = ["TREU"]  # 71
-song = ["SOPBG"]  # 71
-dance = ["TKAPBS"]  # 69
-key = ["KEU"]  # 69
-walk = ["WAUBG"]  # 68
-sound = ["SOUPBD"]  # = SOUND 68
-bone = ["PWOEPB"]  # 68
-train = ["TRAEUPB"]  # 67
-circle = ["SKHR"]  # 67
-mind = ["PHAOEUPBD"]  # 66
-fun = ["TPUPB"]  # 66
+length = ["LEŊ"]  # 73
+bed = ["BED"]  # 72
+friend = ["FREND", "FREN"]  # 72 30
+try = ["TRI"]  # 71
+song = ["SOŊ"]  # 71
+dance = ["DANS"]  # 69
+key = ["KI"]  # 69
+walk = ["WÔK"]  # 68
+sound = ["SOUND"]  # 68
+bone = ["BŌN"]  # 68
+train = ["TRĀN"]  # 67
+circle = ["SKL"]  # 67
+mind = ["MĪND"]  # 66
+fun = ["FUN"]  # 66
 young = ["KWROUPBG"]  # 66
-mix = ["PHEUBGS"]  # 66
-better = ["PWERT"]  # 65
-left = ["HREFD"]  # 65
-heat = ["HAOET"]  # 65
-ball = ["PWAUL"]  # 65
-took = ["TAOBG"]  # 64
-rope = ["ROEP"]  # 64
-came = ["KAEUPL", "KAEPL"]  # = KĀM 63 +KAEM 31 in 5 days
-deep = ["TKAOEP"]  # 63
+mix = ["MIX"]  # 66
+better = ["BERT"]  # 65
+left = ["LEFD"]  # 65
+heat = ["HĒT"]  # 65
+ball = ["BÔL"]  # 65
+took = ["TƱK"]  # 64
+rope = ["RŌP"]  # 64
+came = ["KĀM", "KAEM"]  # 63 +KAEM 31 in 5 days
+deep = ["DĒP"]  # 63
 atom = ["TOPLT"]  # 63
-nine = ["TPHAOEUPB"]  # 62
-sky = ["SKAOEU"]  # 62
-cost = ["KOFT"]  # = KOST 62
-soil = ["SOEUL"]  # 61
+nine = ["NĪN"]  # 62
+sky = ["SKĪ"]  # 62
+cost = ["KOFT"]  # 62
+soil = ["SOIL"]  # 61
 rather = ["RA*RT"]  # 61
 something = ["S-G"]  # 60
 heard = ["HERD"]  # 60
-wind = ["WEUPBD"]  # 60
-flower = ["TPHROUR"]  # 60
-until = ["TPH-L"]  # = N-L 59
-common = ["KPHO"]  # 59
+wind = ["WIND"]  # 60
+flower = ["FLOUR"]  # 60
+until = ["N-L"]  # 59
+common = ["KMO"]  # 59
 put = ["PUT"]  # 58
-nothing = ["TPHOG"]  # 58
-example = ["KP-PL"]  # 58
-wish = ["WEURB"]  # 57
-learn = ["HRERPB"]  # 57
-burn = ["PWURPB"]  # = BURN 57
+nothing = ["NOG"]  # 58
+example = ["X-PL"]  # 58
+wish = ["WIŠ"]  # 57
+learn = ["LERN"]  # 57
+burn = ["BURN"]  # 57
 animal = ["PHAPBL"]  # 57
-thus = ["THUS"]  # 57
-experience = ["KP-PBS"]  # 57
-mount = ["PHOUT"]  # 57
-dream = ["TKRAEPL", "TKRAOEPL"]  # 57 +DRĒM 13 (1 in 5 days)
-cold = ["KOELD"]  # = KŌLD 56
-sure = ["SHUR"]  # 56
-ten = ["TEPB"]  # 56
-girl = ["TKPWEURL"]  # 56
-steam = ["STAEPL"]  # 56
-lady = ["HRA*ED"]  # 56
-clear = ["KAOER"]  # 56
+thus = ["ÞUS"]  # 57
+experience = ["X-NS"]  # 57
+mount = ["MOUT"]  # 57
+dream = ["DRAEM", "DRĒM"]  # 57 +DRĒM 13 (1 in 5 days)
+cold = ["KŌLD"]  # 56
+sure = ["ŠUR"]  # 56
+ten = ["TEN"]  # 56
+girl = ["GIRL"]  # 56
+steam = ["STAEM"]  # 56
+lady = ["LA*ED"]  # 56
+clear = ["KĒR"]  # 56
 together = ["TOGT"]  # 55
-above = ["PWOF"]  # = BOF 55
-true = ["TRAOU"]  # 55
-born = ["PWORPB"]  # 55
+above = ["BOF"]  # 55
+true = ["TRŪ"]  # 55
+born = ["BORN"]  # 55
 roll = ["ROL"]  # 55
-afraid = ["TPRAED"]  # 55
+afraid = ["FRAED"]  # 55
 top = ["TOP"]  # 54
-paper = ["PAEUP"]  # = PĀP 54
-throw = ["THROU"]  # 54
-beauty = ["PWAOUT"]  # 54
-wide = ["WAOEUD"]  # 54
+paper = ["PĀP"]  # 54
+throw = ["ÞROU"]  # 54
+beauty = ["BŪT"]  # 54
+wide = ["WĪD"]  # 54
 fraction = ["TPRABGS"]  # 53
-third = ["THEURD"]  # 53
-once = ["WOPBS"]  # 53
-lol = ["HROL"]  # 52
-lot = ["HROT"]  # 52
+third = ["ÞIRD"]  # 53
+once = ["WONS"]  # 53
+lol = ["LOL"]  # 52
+lot = ["LOT"]  # 52
 happy = ["HAEP"]  # 52
-stood = ["STAOD"]  # 52
+stood = ["STƱD"]  # 52
 create = ["KRAET"]  # 52
-wheel = ["WHAOEL"]  # 52
-final = ["TPAOEUPBL"]  # 52
-"i'm" = ["AOEUPL"]  # 51
-visit = ["SREUT"]  # 51
-night = ["TPHAOEUT"]  # 51
+wheel = ["WHĒL"]  # 52
+final = ["FĪNL"]  # 52
+"i'm" = ["ĪM"]  # 51
+visit = ["VIT"]  # 51
+night = ["NĪT"]  # 51
 compare = ["KPAR"]  # 51
 rest = ["REFT"]  # 51
 master = ["PHAFRT"]  # 51
 equal = ["KWAL"]  # 50
-build = ["PWHR"]  # 50
+build = ["BL"]  # 50
 wrong = ["WRO"]  # 50
 past = ["PAFT"]  # 50
 area = ["KWRA*ER"]  # 50
-wife = ["WAOEUF"]  # 50
+wife = ["WĪF"]  # 50
 tiny = ["TOEUPB"]  # 50
-leg = ["HREG"]  # 50
-case = ["KAES", "KAEUS"]  # 50 +KĀS 5 in 5 days
-office = ["OFS", "AUFS"]  # 50 +ÔFS 3 (3 in 5 days)
+leg = ["LEG"]  # 50
+case = ["KAES", "KĀS"]  # 50 +KĀS 5 in 5 days
+office = ["OFS", "ÔFS"]  # 50 +ÔFS 3 (3 in 5 days)
 board = ["PWAORD"]  # 49
 tab = ["TAB"]  # 49
-teach = ["TAEFP"]  # 49
-send = ["SEPBD"]  # 49
+teach = ["TAEČ"]  # 49
+send = ["SEND"]  # 49
 earth = ["*ERT"]  # 49
-solution = ["SHR-GS"]  # 49
+solution = ["SL-ŠN"]  # 49
 student = ["STAUPB"]  # 49
 stop = ["STOP"]  # 48
-ground = ["TKPWROUPBD"]  # 48
-count = ["KOUPBT"]  # 48
-wire = ["WEUR"]  # 48
-mile = ["PHAOEUL"]  # 48
+ground = ["GROUND"]  # 48
+count = ["KOUNT"]  # 48
+wire = ["WIR"]  # 48
+mile = ["MĪL"]  # 48
 region = ["RAOEGS"]  # 48
 occur = ["KRUR"]  # 48
 repeat = ["PRAOET"]  # 48
-chance = ["KHAPBS"]  # 47
-felt = ["TPELT"]  # = FELT 47
-rain = ["RAEUPB"]  # = RĀN 47
-front = ["TPROPBT"]  # = FRONT 47
+chance = ["ČANS"]  # 47
+felt = ["FELT"]  # 47
+rain = ["RĀN"]  # 47
+front = ["FRONT"]  # 47
 energy = ["TPH-RG"]  # 47
-favor = ["TPAEFR"]  # 47
-catch = ["KAFP"]  # 47
-organ = ["O*RPBG"]  # 47
+favor = ["FAEFR"]  # 47
+catch = ["KAČ"]  # 47
+organ = ["O*RNG"]  # 47
 prove = ["PROF"]  # 47
 populate = ["POPLT"]  # 47
-letter = ["HRERT"]  # 47
-base = ["PWAEUS"]  # 46
-piece = ["PAOES"]  # 46
+letter = ["LERT"]  # 47
+base = ["BĀS"]  # 46
+piece = ["PĒS"]  # 46
 ta = ["TA*"]  # 46
-smell = ["SPHEL"]  # 46
+smell = ["SMEL"]  # 46
 subject = ["SUBT"]  # 46
 door = ["TKAOR"]  # 46
 cross = ["KROS"]  # 46
-poor = ["PAOR"]  # 46
-track = ["TRABG"]  # 46
-silver = ["SEUFR"]  # 46
-buy = ["PWAOEU"]  # = BĪ 46
-ring = ["REUPBG"]  # 46
+poor = ["PÜR"]  # 46
+track = ["TRAK"]  # 46
+silver = ["SIFR"]  # 46
+buy = ["BĪ"]  # 46
+ring = ["RIŊ"]  # 46
 element = ["HRELT"]  # 46
-raise = ["RAEUZ"]  # 46
-dry = ["TKRAOEU"]  # 46
-bottom = ["PWOPLT"]  # = BOMT 46
-joy = ["SKWROEU"]  # 45
-next = ["TPHET"]  # 45
-drive = ["TKREUF"]  # 45
-pretty = ["PREU"]  # 45
-match = ["PHAFP"]  # 45
-spoke = ["SPOEBG"]  # 45
+raise = ["RĀZ"]  # 46
+dry = ["DRĪ"]  # 46
+bottom = ["BOMT"]  # 46
+joy = ["JOI"]  # 45
+next = ["NET"]  # 45
+drive = ["DRIF"]  # 45
+pretty = ["PRI"]  # 45
+match = ["MAČ"]  # 45
+spoke = ["SPŌK"]  # 45
 crop = ["KROP"]  # 45
-temperature = ["T-FRP"]  # 45
+temperature = ["T-ČR"]  # 45
 especially = ["EPS"]  # 45
-single = ["SEUPBLG"]  # 45
-team = ["TAEPL"]  # 45
-box = ["PWOBGS"]  # 45
-material = ["PH-RLT"]  # 45
-list = ["HR*EUS"]  # 45
-watch = ["WAFP"]  # 45
-glass = ["TKPWHRAS"]  # 45
+single = ["SIŊL"]  # 45
+team = ["TAEM"]  # 45
+box = ["BOX"]  # 45
+material = ["M-RLT"]  # 45
+list = ["LI*S"]  # 45
+watch = ["WAČ"]  # 45
+glass = ["GLAS"]  # 45
 money = ["PHUB"]  # 45
 red = ["R*ED"]  # 45
-double = ["TKUBL"]  # = DUBL 45
+double = ["DUBL"]  # 45
 idea = ["KWR-D"]  # 44
-sleep = ["SHRAOEP", "SHRAOEUP"]  # 44 +SHRAOEUP 5 in 5 days
-fair = ["TPAEUR"]  # 44
-neighbor = ["TPHAEUB"]  # = NĀB 44
+sleep = ["SLĒP", "SHRAOEUP"]  # 44 +SHRAOEUP 5 in 5 days
+fair = ["FĀR"]  # 44
+neighbor = ["NĀB"]  # 44
 object = ["OBT"]  # 44
 period = ["P-D"]  # 44
 substance = ["SAUBS"]  # 44
 camp = ["KAFR"]  # 44
-broke = ["PWROEBG"]  # 44
+broke = ["BRŌK"]  # 44
 body = ["PWO*ED"]  # 44
-discuss = ["STKUS"]  # = DSUS 44
+discuss = ["DSUS"]  # 44
 star = ["STAR"]  # 43
 step = ["STEP"]  # 43
 chord = ["KHORD"]  # 43
-spend = ["SPEPBD"]  # = SPEND 43
-hunt = ["HUPBT"]  # = HUNT 43
-fig = ["TP*EUG"]  # 43
-deal = ["TKAEL"]  # 43
-fly = ["TPHRAOEU"]  # = FLĪ 43
-break = ["RAEBG"]  # = RAEK 43
-wrote = ["WROET"]  # 43
-forest = ["TPREFT"]  # 43
-skill = ["SKEUL"]  # 42
-bright = ["PWRAOEUT"]  # 42
-check = ["KHEBG"]  # 42
+spend = ["SPEND"]  # 43
+hunt = ["HUNT"]  # 43
+fig = ["FI*G"]  # 43
+deal = ["DAEL"]  # 43
+fly = ["FLĪ"]  # 43
+break = ["RAEK"]  # 43
+wrote = ["WRŌT"]  # 43
+forest = ["FREFT"]  # 43
+skill = ["SKIL"]  # 42
+bright = ["BRĪT"]  # 42
+check = ["ČEK"]  # 42
 music = ["PHAOUFBG"]  # 42
 soft = ["SOFT"]  # 42
-full = ["TPUL"]  # 42
+full = ["FUL"]  # 42
 knew = ["-PZ"]  # 42
-view = ["SRAOU"]  # 42
-children = ["KHEURPB"]  # 42
-field = ["TPAOELD"]  # 42
-parent = ["PAERPBT"]  # 42
-guide = ["TKPWAOEUD"]  # 42
-grow = ["TKPWROU"]  # 42
-plural = ["PHRURL"]  # 42
-equate = ["KWAEUT"]  # 42
-nice = ["TPHAOEUS"]  # 41
+view = ["VŪ"]  # 42
+children = ["ČIRN"]  # 42
+field = ["FĒLD"]  # 42
+parent = ["PAERNT"]  # 42
+guide = ["GĪD"]  # 42
+grow = ["GROU"]  # 42
+plural = ["PLURL"]  # 42
+equate = ["KWĀT"]  # 42
+nice = ["NĪS"]  # 41
 suggest = ["SUG"]  # 41
-bell = ["PWEL"]  # 41
+bell = ["BEL"]  # 41
 pass = ["PAS"]  # 41
 blood = ["PWHRAOD"]  # 41
 self = ["S*EF"]  # 41
-shore = ["SHOR"]  # 41
-climb = ["KHRAOEUPL"]  # 41
-cloud = ["KHROUD"]  # 41
-grand = ["TKPWRAPBD"]  # = GRAND 41
-trip = ["TREUP"]  # 41
-gray = ["TKPWRAEU"]  # 41
-century = ["S*PB"]  # = S*N 41
+shore = ["ŠOR"]  # 41
+climb = ["KLĪM"]  # 41
+cloud = ["KLOUD"]  # 41
+grand = ["GRAND"]  # 41
+trip = ["TRIP"]  # 41
+gray = ["GRĀ"]  # 41
+century = ["S*N"]  # 41
 enter = ["*EPT"]  # 41
-chief = ["KHAOEF"]  # = ČĒF 41
+chief = ["ČĒF"]  # 41
 cover = ["KOFR"]  # 41
 proper = ["PRORP", "PROR"]  # 41 +PROR 10 (2 in 5 days)
 nature = ["TPHAUR"]  # 41
-law = ["HRAU"]  # 40
-yard = ["KWRARD"]  # 40
+law = ["LÔ"]  # 40
+yard = ["YARD"]  # 40
 control = ["KROL"]  # 40
-ocean = ["OEGS"]  # 40
+ocean = ["ŌŠN"]  # 40
 particular = ["P-RL"]  # 40
-broad = ["PWROD"]  # 40
-seed = ["SAOED"]  # = SĒD 40
-rose = ["ROES"]  # 40
-bear = ["PWAER"]  # 40
+broad = ["BROD"]  # 40
+seed = ["SĒD"]  # 40
+rose = ["RŌS"]  # 40
+bear = ["BAER"]  # 40
 twenty = ["TWET"]  # 40
-chick = ["KHEUBG"]  # 40
-garden = ["TKPWARPB"]  # = GARN 40
+chick = ["ČIK"]  # 40
+garden = ["GARN"]  # 40
 copy = ["KOEUP"]  # 40
-stream = ["STRAEPL"]  # = STRAEM 40
-design = ["STKAOEUPB"]  # = STKĪN 40
+stream = ["STRAEM"]  # 40
+design = ["STKĪN"]  # 40
 picture = ["PEUBT"]  # 40
-black = ["PWHRABG"]  # = BLAK 40
-brown = ["PWROUPB"]  # 39
-shell = ["SHEL"]  # 39
-mass = ["PHAS"]  # 39
-join = ["SKWROEUPB"]  # = JOIN 39
-guess = ["TKPWES"]  # 39
-seems = ["SAOEPLS"]  # 39
-straight = ["STRAEUT"]  # 39
+black = ["BLAK"]  # 40
+brown = ["BROUN"]  # 39
+shell = ["ŠEL"]  # 39
+mass = ["MAS"]  # 39
+join = ["JOIN"]  # 39
+guess = ["GES"]  # 39
+seems = ["SĒMS"]  # 39
+straight = ["STRĀT"]  # 39
 wear = ["WAER"]  # 39
-reach = ["RAEFP", "RAOEFP"]  # 39 +RĒČ 10 in 5 days
+reach = ["RAEČ", "RĒČ"]  # 39 +RĒČ 10 in 5 days
 reason = ["R-P"]  # 39
 oxygen = ["SKWRO*EUBGS"]  # 39
-industry = ["STREU"]  # 39
-certain = ["SERPB"]  # 39
-block = ["PWHROBG"]  # 39
-slip = ["SHREUP"]  # 39
-fish = ["TPEURB"]  # 39
-bank = ["PWA*PBG"]  # = BA*Ŋ 39
+industry = ["STRI"]  # 39
+certain = ["SERN"]  # 39
+block = ["BLOK"]  # 39
+slip = ["SLIP"]  # 39
+fish = ["FIŠ"]  # 39
+bank = ["BA*Ŋ"]  # 39
 kept = ["KEPT"]  # 39
 universe = ["UFRS"]  # 39
 major = ["PHAEUFP"]  # 39
-kill = ["KEUL"]  # 38
-include = ["KHRU"]  # 38
-kind = ["KAOEUPBD", "KAOEUD"]  # 38 +KĪD 8 in 5 days
-short = ["SHORT"]  # 38
-free = ["TPRAOE"]  # 38
-sign = ["SAOEUPB"]  # 38
-strong = ["STROPBG"]  # 38
-job = ["SKWROB"]  # 38
-die = ["TKAOEU"]  # 38
-drop = ["TKROP"]  # 38
-swim = ["SWEUPL"]  # 38
-hair = ["HAEUR"]  # 38
+kill = ["KIL"]  # 38
+include = ["KLU"]  # 38
+kind = ["KĪND", "KĪD"]  # 38 +KĪD 8 in 5 days
+short = ["ŠORT"]  # 38
+free = ["FRĒ"]  # 38
+sign = ["SĪN"]  # 38
+strong = ["STROŊ"]  # 38
+job = ["JOB"]  # 38
+die = ["DĪ"]  # 38
+drop = ["DROP"]  # 38
+swim = ["SWIM"]  # 38
+hair = ["HĀR"]  # 38
 clothes = ["KHRO*ETS"]  # 38
-neck = ["TPHEBG"]  # 38
-silent = ["SHREPBT"]  # 38
-level = ["HREFL"]  # 38
-print = ["PREUPBT"]  # = PRINT 38
-science = ["SKAOEUPBS"]  # 38
+neck = ["NEK"]  # 38
+silent = ["SLENT"]  # 38
+level = ["LEFL"]  # 38
+print = ["PRINT"]  # 38
+science = ["SKĪNS"]  # 38
 story = ["STOER", "STROER"]  # 38 +STROER 5 (3 in 5 days)
 party = ["PAERT"]  # 38
-rail = ["RA*EUL"]  # 38
-paint = ["PAEUT"]  # 38
+rail = ["RĀ*L"]  # 38
+paint = ["PĀT"]  # 38
 triangle = ["TR-LG"]  # 38
-gentle = ["SKWRELT"]  # = JELT 38
-degree = ["TKRE"]  # = DRE 38
+gentle = ["JELT"]  # 38
+degree = ["DRE"]  # 38
 decimal = ["STKAL"]  # 38
-shall = ["SHAL"]  # 37
+shall = ["ŠAL"]  # 37
 theory = ["THOEUR"]  # 37
 result = ["RUL"]  # 37
 minute = ["PHEUP", "PHEUBT"]  # 37 +PHEUBT 5 in 5 days
-bring = ["PWREUPBG", "PWR"]  # = BRIŊ 37 +BR 9 in 5 days
-ride = ["RAOEUD"]  # 37
-event = ["AOET"]  # 37
-metal = ["PHELT"]  # 37
-noon = ["TPHAOPB"]  # 37
+bring = ["BRIŊ", "BR"]  # 37 +BR 9 in 5 days
+ride = ["RĪD"]  # 37
+event = ["ĒT"]  # 37
+metal = ["MELT"]  # 37
+noon = ["NÜN"]  # 37
 weather = ["WHR*"]  # 37
-yellow = ["KWR*EL"]  # 37
-market = ["PHARBGT"]  # = MARKT 37
+yellow = ["Y*EL"]  # 37
+market = ["MARKT"]  # 37
 morning = ["PHORPG"]  # 37
-warm = ["WARPL"]  # 37
-fruit = ["TPRAOUT"]  # 37
-measure = ["PH*ERB"]  # 37
+warm = ["WARM"]  # 37
+fruit = ["FRŪT"]  # 37
+measure = ["M*EŠ"]  # 37
 press = ["PRES"]  # 37
-bat = ["PWAT"]  # = BAT 37
+bat = ["BAT"]  # 37
 separate = ["S-PT"]  # 37
 million = ["PHOEUPB"]  # 37
-near = ["TPHAER"]  # 37
-yet = ["KWRET"]  # 37
+near = ["NAER"]  # 37
+yet = ["YET"]  # 37
 art = ["ART"]  # 37
-verb = ["SRERB"]  # 37
-human = ["HAOUPL"]  # 37
-describe = ["SKREU"]  # = SKRI 37
-bread = ["PWRED"]  # 37
-notice = ["TPH-TS"]  # 37
+verb = ["VERB"]  # 37
+human = ["HŪM"]  # 37
+describe = ["SKRI"]  # 37
+bread = ["BRED"]  # 37
+notice = ["N-TS"]  # 37
 cell = ["S*EL"]  # 37
 gold = ["TKPWROLD"]  # 37
-term = ["TERPL"]  # 36
+term = ["TERM"]  # 36
 stead = ["STED"]  # 36
 produce = ["PROU"]  # 36
 doctor = ["T-R"]  # 36
-language = ["HRA"]  # 36
-fire = ["TPAOEUR", "TPWAO*EUR"]  # 36 +FWĪ*R 4 (4 in 5 days)
-mouth = ["PHO*UT"]  # 36
-eight = ["AEUT"]  # 36
+language = ["LA"]  # 36
+fire = ["FĪR", "TPWAO*EUR"]  # 36 +FWĪ*R 4 (4 in 5 days)
+mouth = ["MO*UT"]  # 36
+eight = ["ĀT"]  # 36
 salt = ["SALT"]  # 36
-stretch = ["STREFP"]  # 36
+stretch = ["STREČ"]  # 36
 simple = ["SEUFRP"]  # 36
-dress = ["TKRES"]  # 36
-shoe = ["SHAOU"]  # 36
-sharp = ["SHARP"]  # 36
-string = ["STREUPBG"]  # 36
-king = ["KEUPBG"]  # 36
-tool = ["TAOL"]  # 36
-motion = ["PHOGS", "PHOEGS"]  # 36 +MŌŠN 10 (2 in 5 days)
-game = ["TKPWAEPL", "TKPWAEUPL"]  # = GAEM 36 +GĀM 5 in 5 days
-enough = ["TPHUF"]  # 36
+dress = ["DRES"]  # 36
+shoe = ["ŠŪ"]  # 36
+sharp = ["ŠARP"]  # 36
+string = ["STRIŊ"]  # 36
+king = ["KIŊ"]  # 36
+tool = ["TÜL"]  # 36
+motion = ["MOŠN", "MŌŠN"]  # 36 +MŌŠN 10 (2 in 5 days)
+game = ["GAEM", "GĀM"]  # 36 +GĀM 5 in 5 days
+enough = ["NUF"]  # 36
 numeral = ["PHAOUFRL"]  # 36
-syllable = ["SPWA*L", "SHRABL"]  # = SBA*L 36 +SHRABL 11 (3 in 5 days)
+syllable = ["SBA*L", "SHRABL"]  # 36 +SHRABL 11 (3 in 5 days)
 consonant = ["SKAOPB"]  # 36
 receive = ["SRAOEF"]  # 36
-fat = ["TPA*T"]  # 35
-speed = ["SPAOED", "SPAOET"]  # 35 +SPĒT 4 (4 in 5 days)
-sun = ["SUPB"]  # 35
-bird = ["PWEURD"]  # 35
+fat = ["FA*T"]  # 35
+speed = ["SPĒD", "SPĒT"]  # 35 +SPĒT 4 (4 in 5 days)
+sun = ["SUN"]  # 35
+bird = ["BIRD"]  # 35
 horse = ["HORS"]  # 35
-teeth = ["TAO*ET"]  # = TĒ*T 35
-brother = ["PWRO*RT"]  # 35
-voice = ["SROEUS"]  # 35
-among = ["PHOPBG"]  # 35
-tail = ["TAEUL"]  # 35
-wild = ["WAOEULD"]  # 35
-page = ["PAEPBLG"]  # 35
-sheet = ["SHAOET"]  # 35
-usual = ["URBL"]  # 35
-charge = ["KHARPBLG"]  # = ČARJ 35
-pair = ["PAEUR"]  # 35
-suit = ["SAOUT"]  # 35
-farm = ["TPARPL"]  # = FARM 35
-either = ["AO*EURT"]  # 35
-determine = ["TKERPL"]  # = DERM 35
+teeth = ["TĒ*T"]  # 35
+brother = ["BRO*RT"]  # 35
+voice = ["VOIS"]  # 35
+among = ["MOŊ"]  # 35
+tail = ["TĀL"]  # 35
+wild = ["WĪLD"]  # 35
+page = ["PAEJ"]  # 35
+sheet = ["ŠĒT"]  # 35
+usual = ["UŠL"]  # 35
+charge = ["ČARJ"]  # 35
+pair = ["PĀR"]  # 35
+suit = ["SŪT"]  # 35
+farm = ["FARM"]  # 35
+either = ["Ī*RT"]  # 35
+determine = ["DERM"]  # 35
 liquid = ["KHREUD"]  # 35
-indicate = ["KA*EUT"]  # = KĀ*T 35
-vary = ["SRAER"]  # 34
-three = ["THRAOE", "THRE"]  # = ÞRE 34 26
+indicate = ["KĀ*T"]  # 35
+vary = ["VAER"]  # 34
+three = ["ÞRĒ", "ÞRE"]  # 34 26
 things = ["-FRLGZ"]  # 34
-ship = ["SHEUP"]  # 34
+ship = ["ŠIP"]  # 34
 exact = ["SAGT", "SABGT", "KPA*B", "KPAEUBGT"]  # 34 +SABGT 10 in 5 days +KPA*B 6 in 5 days +XĀKT 3 (3 in 5 days)
-grass = ["TKPWRAS"]  # 34
-magnet = ["PHEGT"]  # 34
-locate = ["HROEBG"]  # 34
-shine = ["SHAOEUPB"]  # 34
-truck = ["TRUBG"]  # 34
-cook = ["KAOBG"]  # 34
-sight = ["SAOEUT"]  # 34
+grass = ["GRAS"]  # 34
+magnet = ["MEGT"]  # 34
+locate = ["LŌK"]  # 34
+shine = ["ŠĪN"]  # 34
+truck = ["TRUK"]  # 34
+cook = ["KƱK"]  # 34
+sight = ["SĪT"]  # 34
 card = ["KARD"]  # 34
 crowd = ["KROUD"]  # 34
-grew = ["TKPWRAOU"]  # 34
+grew = ["GRŪ"]  # 34
 spread = ["SPRED"]  # 34
-melody = ["PH*D"]  # 34
-touch = ["TUFP"]  # 34
-instant = ["STA*PBT"]  # = STA*NT 34
-summer = ["SURPL", "SPHER"]  # 34 +SMER 5 (4 in 5 days)
-engine = ["TPH-PBLG"]  # 34
+melody = ["M*D"]  # 34
+touch = ["TUČ"]  # 34
+instant = ["STA*NT"]  # 34
+summer = ["SURM", "SMER"]  # 34 +SMER 5 (4 in 5 days)
+engine = ["N-J"]  # 34
 dictionary = ["TKEURBGS"]  # 34
-skin = ["SKEUPB"]  # 33
-poem = ["POEPL"]  # 33
-save = ["SAEUF", "SAF"]  # 33 +SAF 12 (2 in 5 days)
-excite = ["KPAOEUT"]  # 33
-smile = ["SPHAOEUL"]  # 33
-edge = ["EPBLG"]  # 33
+skin = ["SKIN"]  # 33
+poem = ["PŌM"]  # 33
+save = ["SĀF", "SAF"]  # 33 +SAF 12 (2 in 5 days)
+excite = ["XĪT"]  # 33
+smile = ["SMĪL"]  # 33
+edge = ["EJ"]  # 33
 window = ["WOEUPBD"]  # 33
-choose = ["KHAOS", "KHAOZ"]  # 33 +ČƱZ 10 (2 in 5 days)
-pose = ["POEZ"]  # 33
-loud = ["HROUD"]  # = LOUD 33
-stay = ["STAEU"]  # 33
+choose = ["ČÜS", "ČÜZ"]  # 33 +ČƱZ 10 (2 in 5 days)
+pose = ["PŌZ"]  # 33
+loud = ["LOUD"]  # 33
+stay = ["STĀ"]  # 33
 prepare = ["PRERP"]  # 33
-fit = ["TPEUT"]  # 32
-stick = ["STEUBG"]  # = STIK 32
+fit = ["FIT"]  # 32
+stick = ["STIK"]  # 32
 path = ["PA*T"]  # 32
-phrase = ["TPRAEZ"]  # 32
-room = ["RAOPL"]  # 32
-row = ["ROE"]  # 32
-total = ["TOELT", "TOLT"]  # 32 +TOLT 5 in 5 days
-spell = ["SPEL"]  # = SPEL, by hand (SPEP was mined, 32 uses)
-division = ["TK-FGS", "STK-FGS"]  # 32 +STK-FGS 4 (4 in 5 days)
-force = ["TPORS"]  # 32
-pattern = ["PARPB"]  # 32
-bit = ["PWEUT"]  # 32
-band = ["PWAPBD"]  # 32
-rock = ["ROBG"]  # 32
-thousand = ["THOUD"]  # 32
+phrase = ["FRAEZ"]  # 32
+room = ["RÜM"]  # 32
+row = ["RŌ"]  # 32
+total = ["TŌLT", "TOLT"]  # 32 +TOLT 5 in 5 days
+spell = ["SPEL"]  # by hand (SPEP was mined, 32 uses)
+division = ["D-FŠN", "STK-FGS"]  # 32 +STK-FGS 4 (4 in 5 days)
+force = ["FORS"]  # 32
+pattern = ["PARN"]  # 32
+bit = ["BIT"]  # 32
+band = ["BAND"]  # 32
+rock = ["ROK"]  # 32
+thousand = ["ÞOUD"]  # 32
 start = ["ST-RT"]  # 32
-cotton = ["KO*PBT"]  # 31
-shop = ["SHOP"]  # 31
-dollar = ["TKORL", "TKHRAR"]  # 31 +TKHRAR 7 in 5 days
-busy = ["PW-Z"]  # 31
+cotton = ["KO*NT"]  # 31
+shop = ["ŠOP"]  # 31
+dollar = ["DORL", "TKHRAR"]  # 31 +TKHRAR 7 in 5 days
+busy = ["B-Z"]  # 31
 south = ["SO*UT"]  # 31
 lost = ["HRUDZ"]  # 31
-pick = ["PEUBG"]  # 31
+pick = ["PIK"]  # 31
 paragraph = ["PRAF"]  # 31
-surprise = ["SPRAOEUZ"]  # 31
-oil = ["OEUL"]  # = OIL 31
-position = ["POGS"]  # 31
-contain = ["KAEUPBT"]  # = KĀNT 31
-plain = ["PHRAEUPB"]  # 30
+surprise = ["SPRĪZ"]  # 31
+oil = ["OIL"]  # 31
+position = ["POŠN"]  # 31
+contain = ["KĀNT"]  # 31
+plain = ["PLĀN"]  # 30
 pull = ["PUL"]  # 30
-already = ["HR-D"]  # 30
-arm = ["ARPL"]  # 30
-noun = ["TPHOUPB"]  # 30
+already = ["L-D"]  # 30
+arm = ["ARM"]  # 30
+noun = ["NOUN"]  # 30
 travel = ["TRAFL"]  # 30
 heavy = ["HEF"]  # 30
-vowel = ["SROUL"]  # 30
-tire = ["TEUR"]  # = TIR 30
-surface = ["SUFS", "STPAS"]  # 30 +SFAS 8 in 5 days
-hill = ["HEUL"]  # 30
+vowel = ["VOUL"]  # 30
+tire = ["TIR"]  # 30
+surface = ["SUFS", "SFAS"]  # 30 +SFAS 8 in 5 days
+hill = ["HIL"]  # 30
 subtract = ["STRABT"]  # 30
-town = ["TOUPB"]  # 30
-shoulder = ["SHOLD"]  # 30
+town = ["TOUN"]  # 30
+shoulder = ["ŠOLD"]  # 30
 method = ["PHR-D"]  # 30
-branch = ["PWRAFP"]  # = BRAČ 30
-keyboard = ["KAOEBD"]  # 29
-fill = ["TPEUL"]  # 29
-steel = ["STAOEL"]  # 29
-rich = ["REUFP"]  # = RIČ 29
-cry = ["KRAOEU"]  # 29
+branch = ["BRAČ"]  # 30
+keyboard = ["KĒBD"]  # 29
+fill = ["FIL"]  # 29
+steel = ["STĒL"]  # 29
+rich = ["RIČ"]  # 29
+cry = ["KRĪ"]  # 29
 road = ["RAOD"]  # 29
-duck = ["TKUBG"]  # 29
-sugar = ["SHUG"]  # = ŠUG 29
-flat = ["TPHRAT"]  # 29
-spring = ["SPREUPBG"]  # = SPRIŊ 29
+duck = ["DUK"]  # 29
+sugar = ["ŠUG"]  # 29
+flat = ["FLAT"]  # 29
+spring = ["SPRIŊ"]  # 29
 whose = ["WHOZ"]  # 29
-molecule = ["KAOUL"]  # = KŪL 29
+molecule = ["KŪL"]  # 29
 reply = ["ROEUPL"]  # 29
-green = ["TKPWRAEPB"]  # 29
-book = ["PWAOBG"]  # = BƱK 29
-connect = ["KEBG"]  # = KEK 29
-soon = ["SAOPB"]  # 28
+green = ["GRAEN"]  # 29
+book = ["BƱK"]  # 29
+connect = ["KEK"]  # 29
+soon = ["SÜN"]  # 28
 similar = ["S-RL", "SHRAR"]  # 28 +SHRAR 10 in 5 days
 score = ["SKOR"]  # 28
 quart = ["KWART"]  # 28
-shout = ["SHOUT"]  # = ŠOUT 28
+shout = ["ŠOUT"]  # 28
 character = ["K-RT"]  # 28
 wave = ["WAF", "WAEF"]  # 28 +WAEF 8 in 5 days
-middle = ["PHEULD"]  # 28
-iron = ["AOEURPB"]  # 28
-wood = ["WAOD"]  # 28
-pound = ["POUPBD"]  # 28
+middle = ["MILD"]  # 28
+iron = ["ĪRN"]  # 28
+wood = ["WƱD"]  # 28
+pound = ["POUND"]  # 28
 radio = ["R*D"]  # 28
-quotient = ["KWOERBT"]  # = KWŌŠT 28
+quotient = ["KWŌŠT"]  # 28
 plant = ["PHRAPBLT"]  # 28
 hear = ["HAER"]  # 27
-push = ["PURB"]  # 27
-feels = ["TPAOELS"]  # 27
-stroke = ["STROBG", "STROEBG"]  # 27 +STRŌK 13 (1 in 5 days)
-chair = ["KHAEUR"]  # 27
+push = ["PUŠ"]  # 27
+feels = ["FĒLS"]  # 27
+stroke = ["STROK", "STRŌK"]  # 27 +STRŌK 13 (1 in 5 days)
+chair = ["ČĀR"]  # 27
 war = ["WAR"]  # 27
-clock = ["KHROBG"]  # = KLOK 27
-east = ["AEFT"]  # = AEST 27
-shape = ["SHAEP"]  # 27
+clock = ["KLOK"]  # 27
+east = ["AEFT"]  # 27
+shape = ["ŠAEP"]  # 27
 square = ["SKWAR"]  # 27
-distant = ["STKAPBT"]  # = STKANT 27
+distant = ["STKANT"]  # 27
 opposite = ["O*PS"]  # 27
-exercise = ["SKP-Z"]  # = SX-Z 27
+exercise = ["SX-Z"]  # 27
 several = ["SEFRL", "S-FRL"]  # 26 +S-FRL 7 (4 in 5 days)
-draw = ["TKRAU"]  # 26
-unit = ["AOUPBT"]  # = ŪNT 26
+draw = ["DRÔ"]  # 26
+unit = ["ŪNT"]  # 26
 toward = ["TWARD"]  # 26
-root = ["RAOT"]  # 26
-size = ["SAOEUZ"]  # = SĪZ 26
+root = ["RÜT"]  # 26
+size = ["SĪZ"]  # 26
 trouble = ["TRUBL"]  # 26
-ice = ["AO*EUS"]  # 26
+ice = ["Ī*S"]  # 26
 property = ["PROT", "PR-RPT"]  # 26 +PR-RPT 3 (3 in 5 days)
 sister = ["S-FR"]  # 26
-station = ["STAEUGS", "STAEGS"]  # = STĀŠN 26 +STAEŠN 30 (3 in 5 days)
-study = ["STEUD", "STKEU"]  # = STID 26 +STKEU 4 (4 in 5 days)
+station = ["STĀŠN", "STAEŠN"]  # 26 +STAEŠN 30 (3 in 5 days)
+study = ["STID", "STKEU"]  # 26 +STKEU 4 (4 in 5 days)
 outline = ["O*UL"]  # 26
 desert = ["STKERT"]  # 25
 inch = ["EURP"]  # 25
-machine = ["PH-PB"]  # 25
+machine = ["M-N"]  # 25
 operate = ["OERPT"]  # 25
-snow = ["STPHOE"]  # = SNŌ 25
+snow = ["SNŌ"]  # 25
 represent = ["REPT"]  # 25
-village = ["SREUL"]  # 25
-island = ["*EULD"]  # = I*LD 25
-looking = ["HRAOG"]  # 24
+village = ["VIL"]  # 25
+island = ["I*LD"]  # 25
+looking = ["LƱG"]  # 24
 difficult = ["TKEUFL", "TKEUFLT"]  # 24 21
 sub = ["SUB"]  # 24
-claim = ["KHRAEUPL"]  # 24
-speech = ["SPAOEFP"]  # 24
-river = ["REUFR"]  # = RIFR 24
-family = ["TP-L"]  # 24
-share = ["SHAR"]  # = ŠAR 24
-five = ["TPEUF"]  # 23
-ran = ["RAPB"]  # 23
-fear = ["TPAOER"]  # = FĒR 23
-suffix = ["SUFBGS"]  # 23
-strange = ["STRAEU", "STRAEUPBLG"]  # 23 +STRĀJ 7 in 5 days
-fresh = ["TPRERB"]  # = FREŠ 23
+claim = ["KLĀM"]  # 24
+speech = ["SPĒČ"]  # 24
+river = ["RIFR"]  # 24
+family = ["F-L"]  # 24
+share = ["ŠAR"]  # 24
+five = ["FIF"]  # 23
+ran = ["RAN"]  # 23
+fear = ["FĒR"]  # 23
+suffix = ["SUFX"]  # 23
+strange = ["STRĀ", "STRĀJ"]  # 23 +STRĀJ 7 in 5 days
+fresh = ["FREŠ"]  # 23
 coast = ["KOEFT"]  # 23
-valley = ["SRA*L"]  # = VA*L 23
-huge = ["HAOUPBLG", "HAOU"]  # 23 +HŪ 16 (3 in 5 days)
+valley = ["VA*L"]  # 23
+huge = ["HAOUPBLG", "HŪ"]  # 23 +HŪ 16 (3 in 5 days)
 provide = ["PR-FD", "PROEFD"]  # 23 +PROEFD 18 (4 in 5 days)
-multiply = ["PH-P"]  # = M-P 23
-product = ["PRUBG"]  # = PRUK 23
+multiply = ["M-P"]  # 23
+product = ["PRUK"]  # 23
 answer = ["SWER"]  # 23
 understand = ["URD"]  # 22
-tube = ["TAOUB"]  # 22
+tube = ["TŪB"]  # 22
 spot = ["SPOT"]  # 22
-chart = ["TKHART", "KHAURT"]  # 22 +ČÔRT 8 in 5 days
-blow = ["PWHROE"]  # 22
-father = ["TPA*URT"]  # = FÔ*RT 22
+chart = ["TKHART", "ČÔRT"]  # 22 +ČÔRT 8 in 5 days
+blow = ["BLŌ"]  # 22
+father = ["FÔ*RT"]  # 22
 divide = ["STKRAOEUD"]  # 22
-forward = ["TPARD"]  # 22
+forward = ["FARD"]  # 22
 began = ["STPWAPB"]  # 22
-having = ["SR-G"]  # 21
-trying = ["TRAOEUG"]  # 21
+having = ["V-G"]  # 21
+trying = ["TRĪG"]  # 21
 moment = ["PHOELT", "PHOEPLT"]  # 21 +PHOEPLT 8 in 5 days
 solve = ["SOFL", "SOF"]  # 21 +SOF 9 in 5 days
 instrument = ["STRULT", "STRUPLT"]  # 21 +STRUPLT 17 (1 in 5 days)
-dad = ["TKAD"]  # 21
+dad = ["DAD"]  # 21
 invent = ["SRAEPBT"]  # 21
 value = ["SRAUL"]  # 21
 egg = ["EG"]  # 20
 west = ["WEFT"]  # 20
-sand = ["SAPBD"]  # 20
+sand = ["SAND"]  # 20
 capital = ["K-LT"]  # 20
 
 # From the last 5 days of the tape: kept 8+ times on 2+ days, at most 15% misses
@@ -772,55 +772,55 @@ you = ["U"]  # 149 in 5 days
 it = ["T"]  # 124 in 5 days
 be = ["-B"]  # 72 in 5 days
 do = ["-D"]  # 48 in 5 days
-an = ["-PB"]  # 41 in 5 days = -N
+an = ["-N"]  # 41 in 5 days = -N
 does = ["OS"]  # 32 in 5 days
-air = ["AEUR"]  # 30 in 5 days = ĀR
-been = ["PW"]  # 29 in 5 days = B
-know = ["TPHOE"]  # 27 in 5 days = NŌ
+air = ["ĀR"]  # 30 in 5 days = ĀR
+been = ["B"]  # 29 in 5 days = B
+know = ["NŌ"]  # 27 in 5 days = NŌ
 get = ["ET"]  # 27 in 5 days
-this = ["TH"]  # 25 in 5 days = Þ
-oh = ["OE"]  # 23 in 5 days = Ō
+this = ["Þ"]  # 25 in 5 days = Þ
+oh = ["Ō"]  # 23 in 5 days = Ō
 whether = ["WHR"]  # 21 in 5 days
 were = ["WR"]  # 18 in 5 days
-sense = ["SEPBS"]  # 17 in 5 days = SENS
+sense = ["SENS"]  # 17 in 5 days = SENS
 why = ["KWR"]  # 17 in 5 days
-live = ["HREUF"]  # 14 in 5 days = LIF
-ease = ["AOEZ"]  # 14 in 5 days = ĒZ
-four = ["TPOR"]  # 14 in 5 days = FOR
+live = ["LIF"]  # 14 in 5 days = LIF
+ease = ["ĒZ"]  # 14 in 5 days = ĒZ
+four = ["FOR"]  # 14 in 5 days = FOR
 yes = ["-S"]  # 13 in 5 days
 captain = ["KAPT"]  # 13 in 5 days
-led = ["HRED"]  # 12 in 5 days = LED
+led = ["LED"]  # 12 in 5 days = LED
 able = ["ABL"]  # 12 in 5 days
-far = ["TPAR"]  # 11 in 5 days = FAR
-eye = ["AOEU"]  # 11 in 5 days = Ī
-thick = ["THEUBG"]  # 11 in 5 days = ÞIK
+far = ["FAR"]  # 11 in 5 days = FAR
+eye = ["Ī"]  # 11 in 5 days = Ī
+thick = ["ÞIK"]  # 11 in 5 days = ÞIK
 process = ["PROS"]  # 11 in 5 days
 believe = ["-BL"]  # 11 in 5 days
 half = ["HAF"]  # 10 in 5 days
-wall = ["WAUL", "WAL"]  # 10 in 5 days = WÔL +WAL 6 in 5 days
+wall = ["WÔL", "WAL"]  # 10 in 5 days = WÔL +WAL 6 in 5 days
 serve = ["SE"]  # 10 in 5 days
 ready = ["R-D"]  # 10 in 5 days
 require = ["R*R"]  # 10 in 5 days
 great = ["RAET"]  # 10 in 5 days
-colony = ["KOPBL"]  # 10 in 5 days = KONL
+colony = ["KONL"]  # 10 in 5 days = KONL
 told = ["TOLD"]  # 10 in 5 days
-log = ["HROG"]  # 9 in 5 days = LOG
+log = ["LOG"]  # 9 in 5 days = LOG
 practice = ["PRARBGS"]  # 9 in 5 days
 carry = ["KAER"]  # 9 in 5 days
 safe = ["SAEF"]  # 9 in 5 days
-main = ["PHAEUPB"]  # 9 in 5 days = MĀN
+main = ["MĀN"]  # 9 in 5 days = MĀN
 ago = ["AG"]  # 8 in 5 days
-glad = ["TKPWHRAD"]  # 8 in 5 days = GLAD
-wait = ["WAEUT", "WAUT"]  # 8 in 5 days = WĀT +WAUT 32 (1 in 5 days)
+glad = ["GLAD"]  # 8 in 5 days = GLAD
+wait = ["WĀT", "WAUT"]  # 8 in 5 days = WĀT +WAUT 32 (1 in 5 days)
 original = ["OG"]  # 8 in 5 days
-men = ["PHEPB"]  # 8 in 5 days = MEN
+men = ["MEN"]  # 8 in 5 days = MEN
 rub = ["RUB"]  # 8 in 5 days
 death = ["T*ET"]  # 8 in 5 days
-bar = ["PWAR"]  # 8 in 5 days = BAR
-land = ["HRAPBD"]  # 8 in 5 days = LAND
-bought = ["PWOT"]  # 8 in 5 days = BOT
+bar = ["BAR"]  # 8 in 5 days = BAR
+land = ["LAND"]  # 8 in 5 days = LAND
+bought = ["BOT"]  # 8 in 5 days = BOT
 add = ["AD"]  # 8 in 5 days
-season = ["S-PB"]  # 8 in 5 days = S-N
-city = ["STE", "STEU"]  # 8 in 5 days +STI 10 (1 in 5 days)
-expect = ["KPEBGT"]  # kept in the last 5 days
+season = ["S-N"]  # 8 in 5 days = S-N
+city = ["STE", "STI"]  # 8 in 5 days +STI 10 (1 in 5 days)
+expect = ["XEKT"]  # kept in the last 5 days
 ha = ["HA*"]  # kept in the last 5 days

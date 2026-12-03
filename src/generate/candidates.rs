@@ -335,7 +335,7 @@ impl Pool<'_> {
     /// A literal `[word]` outline: the user's own choice, so never filtered here (it is checked,
     /// and reported, where literals are placed). The word's only candidate.
     fn literal(mut self, literal: &str) -> Vec<Candidate> {
-        if let Some(mut outline) = parse_outline(literal) {
+        if let Some(mut outline) = crate::notation::parse_rules_outline(&self.setup.rules, literal) {
             self.setup.rules.joined(&mut outline);
             let cost = candidate_cost(&outline);
             self.out.push(Candidate { outline, origin: Origin::Brief, cost, split: None });

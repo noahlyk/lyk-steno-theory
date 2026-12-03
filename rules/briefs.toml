@@ -37,7 +37,7 @@ and = "SKP"
 # "one" and "won" are true homophones fighting over the one phonetically natural outline
 # ("WOPB"); "won" happened to win it, bumping "one" to a star-marked collision fallback
 # ("WUB"). Plover's own convention keeps them apart by vowel instead of leaving it to chance:
-one = "WUPB"  # "won" keeps "WOPB"; this is the same consonants with "one"'s own vowel
+one = "WUN"  # "won" keeps "WOPB"; this is the same consonants with "one"'s own vowel
 
 # "W-T" is a bare, vowel-less consonant skeleton (the rules read it back as plain "w"+"t", no
 # invented vowel) and was otherwise unclaimed: a free, phonetically obvious slot for a very
@@ -55,7 +55,7 @@ were = "WR"  # ER reduces (same rule the suffix table uses): W, then the reduced
 # (`worked`, `workable`, ...) already uses the full `-BG`, so these two were the odd ones out,
 # reading back as a different consonant than they're actually said with. Plover lists the
 # full-digraph form too; this just picks it instead.
-work = "WORBG"
+work = "WORK"
 # "working" was pinned to the two-stroke `WORBG/+-G` for the same reason, until the live tape
 # showed Plover's one-stroke `WOG` being reached for it again and again; the fragment objection
 # above predates the cost-only rule (`site/reference/briefs.json`), and one stroke beats family consistency for
@@ -71,7 +71,7 @@ working = "WOG"
 # star on it at all was never worth it. (The slot is only free because `rules/reserved/punctuation.json`
 # no longer claims it for `.` — see site/reference/punctuation.json for why plenty of
 # other period strokes are left.)
-am = "-PL"
+am = "-M"
 
 # "one" was checked the same way and left alone: Plover's own shortest candidate for it ("WUB")
 # hits this exact fragment rejection too, but `one = "WUPB"` above already exists as a separate,
@@ -222,7 +222,7 @@ describe = "plover"       # 5 keys, SKREU
 # at all, just a different onset shape Plover already lists. (Scores are src/ergonomics.rs's
 # post-keyboard-geometry-revision scale, `cargo run -- ergonomics <outline>` - not the smaller
 # numbers an earlier revision of this comment cited.)
-against = "TKPWEPBS"
+against = "GEPBS"
 
 # "protect": deployed PREBGT (score 365, a sandwiched-finger gap on the left hand). Plover's own
 # "PHREBGT" (score 302) adds an "H" (7 keys instead of 6) that lets the left index cover both its own
@@ -240,7 +240,7 @@ perhaps = "PRAPTS"
 # "govern": deployed TKPWOFPB (5 keys) drops the "er" sound's own R entirely. Plover's own fuller
 # "TKPWOFRPB" (6 keys) keeps it, reading phonetically closer to the actual word - a maintainer
 # preference, not an ergonomics or cost finding like the entries above.
-govern = "TKPWOFRPB"
+govern = "GOFRN"
 
 # "which": pinned to "KH" again, not for a new cost reason but to undo a real regression the
 # ergonomics keyboard-geometry revision's own retuning caused. `which`'s own candidate pool still
@@ -254,7 +254,7 @@ govern = "TKPWOFRPB"
 # same solve, not a `which`-specific or `charge`-specific finding. Confirmed by direct before/after
 # comparison (`cargo run -- lookup which`/`lookup charge`, pre- vs post-revision binaries): "which"
 # held "KH" and "charge" used its own full "KHARPBLG" before this revision.
-which = "KH"
+which = "Č"
 
 # The entry below fixes a real heteronym: a word with more than one CMUdict pronunciation that
 # changes *meaning*, where `cheapest()` had settled on the rarer sense's outline - confirmed by
@@ -273,7 +273,7 @@ which = "KH"
 # blocked an otherwise-identical pin for "invalid" (see `docs/decisions.md`): "led" (the past
 # tense) already claims HRED, so the metal sense's own first-pronunciation outline is never left
 # stranded unclaimed by pinning "lead" away from it.
-lead = "HRAED"
+lead = "LAED"
 
 # Arbitrary short briefs for a batch of extremely common words, with little or no phonetic
 # connection to the word itself - a deliberate, scoped exception to this project's usual
@@ -289,16 +289,16 @@ liked = "-FLD"        # was HRAOEUBGD, 9 keys -> 3
 found = "-FBD"        # was TPOUPBD, 7 keys -> 3
 believed = "-BLD"     # was PWHREFD, 7 keys -> 3
 believe = "-BL"       # was PHREF, 5 keys -> 2
-"can't" = "*BG"       # was KAPBTS, 6 keys -> 3
+"can't" = "*K"       # was KAPBTS, 6 keys -> 3
 means = "-PLS"        # was PHAOES, 6 keys -> 3
-bring = "PWR"         # was PWREU, 5 keys -> 3
+bring = "BR"         # was PWREU, 5 keys -> 3
 thing = "-FRLG"       # was THEUPG, 6 keys -> 4
 thought = "-LGT"      # was THAUT, 5 keys -> 3
 "wasn't" = "-FSZ"     # was WAEPT, 5 keys -> 3
 "weren't" = "*RP"     # was WR-PBT, 5 keys -> 3
 "wouldn't" = "*LD"    # was WOPBT, 5 keys -> 3
-"couldn't" = "*BGD"   # was KUPBD, 5 keys -> 4
-think = "-PBG"        # was THEU, 4 keys -> 3
+"couldn't" = "*KD"   # was KUPBD, 5 keys -> 4
+think = "-Ŋ"        # was THEU, 4 keys -> 3
 "doesn't" = "*RBGZ"   # was TKUPBT, 6 keys -> 5
 thats = "TAZ"         # the informal spelling, no apostrophe: TA "that" plus -Z; "that's" stays TH-TS
 
@@ -306,11 +306,11 @@ thats = "TAZ"         # the informal spelling, no apostrophe: TA "that" plus -Z;
 # `those` is written with `TH-`, with the vowel telling them apart, so one of them tells you the
 # rest. A short bare right-hand chord (`-RPG`, `-FBL`, `-BLS`) saves a key or two but says nothing
 # about the word, so these are pinned and nothing generated can move them.
-they = "THE"
-their = "THAER"
+they = "ÞE"
+their = "ÞAER"
 theirs = "THAERS"
-these = "THEZ"
-those = "THOZ"
+these = "ÞEZ"
+those = "ÞOZ"
 
 # These two also bump another word off the stroke they're pinned to; checked that the bumped
 # word has other legal candidates of its own and doesn't go unresolved - see `docs/decisions.md`
@@ -324,15 +324,15 @@ has = "HA"   # was HAZ, 3 keys -> 2; bumps "ha" off this stroke
 # Both lost to rarer words because one extra stroke for the rarer word outweighed any number of
 # extra keys for the commoner one, before `STROKE_WEIGHT` became finite (see `site/reference/briefs.json`);
 # kept pinned because the tape shows these are the strokes actually reached for.
-eye = "AOEU"   # was KWRAOEU, 7 keys -> 4; bumps "aye" off this stroke
-oh = "OE"      # was O*ERBGS, 7 keys -> 2; bumps "owe" off this stroke
+eye = "Ī"   # was KWRAOEU, 7 keys -> 4; bumps "aye" off this stroke
+oh = "Ō"      # was O*ERBGS, 7 keys -> 2; bumps "owe" off this stroke
 
 # Pinned to the outline that keys every sound of the onset (the faithful rule, `site/reference/collisions.json`):
 # `got` is G O T, with the G as all of `TKPW` (the generator's own `TKPOT` weakens it to `TKP`);
 # `find` is F, EYE, D: the N of the word is not keyed and that is fine, only the onset must be.
 # Both were pinned to `-GTD` and `-FPBD` before, which were hard to press; these are not.
-got = "TKPWOT"
-find = "TPAOEUD"
+got = "GOT"
+find = "FĪD"
 
 # The long words people throw at a steno dictionary for fun. Each is a syllable-by-syllable
 # join outline (first stroke, then `+` strokes), so it types the word and is easy to learn.

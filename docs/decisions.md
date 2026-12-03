@@ -3497,3 +3497,17 @@ the rest kept once each. Frequency-weighted keys per stroke went from 3.25 to 3.
 strokes the typist uses daily whenever a cost or frequency changes elsewhere. Cost of it: the
 Gutenberg quote benchmark's share of words costing more keys than Plover's rose from at most 7.2%
 to 7.9%, the memorized outlines being longer than the cheapest on purpose; its bar is now 8.0%.
+
+## The rules files are written in short notation, read with the base aliases
+
+`rules/memorized.toml`, the set briefs of `rules/briefs.toml` and `rules/names.toml` were raw keys
+because their reader (`stroke::parse_outline`) read short notation only through the table a build
+writes (`out/lyk/.keymux-notation.json`), absent before the first build. They are now read by
+`notation::parse_rules_outline`: raw text stays raw, anything else is read with the base aliases of
+`rules/plover.toml`, the fixed `CLUSTERS` and the vowel marks, never the measured compounds
+(`ST` = `-FT`, `SK` = `-FBG`), which a later build may measure differently and which, unlike the base
+letters, do not spell the same keys letter by letter. 574 memorized outlines and 19 set briefs moved
+to short notation (the typist's own spellings for the ones named by hand, else the dictionary key's
+spelling); 12 memorized words that only a measured compound shortens stay raw. Checked by building
+before and after: every dictionary file byte-identical. What regresses if undone: the files the
+typist edits by hand go back to raw keys he does not think in.

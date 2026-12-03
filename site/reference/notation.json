@@ -618,6 +618,23 @@
   {
    "t": "p",
    "x": "The shipped files are 7.8 MB with their keys spelled (10.9 MB before, the 2.8 MB list of known outlines gone). keymux reads lyk's 270,000 shipped entries in about 0.38 s (0.30 s with raw keys; a cached start is unchanged), and its notation with the 113,000 spelled outlines in about 0.3 s and 16 MB (0.07 s and 17 MB before); the overlay's copy of it is 2.7 MB."
+  },
+  {
+   "t": "h",
+   "x": "In the rules files"
+  },
+  {
+   "t": "p",
+   "x": "The outlines written by hand in `rules/memorized.toml`, the set briefs of `rules/briefs.toml` and `rules/names.toml` use this notation too (`ÞEN`, `ČĪLD`, `SR-Č`), read with the **base aliases** alone: the sound chords of `rules/plover.toml` (`L`, `M`, `N`, `B`, `V`, `F`, `G`, `D`, `Y`, `J`, `Z`, `Þ`, `Č`, `Š`, `K`, `Ŋ` …), the fixed clusters (`X`, `ŠN`, `TŠN`, `RV`) and the vowel marks. Text that is exactly raw keys stays raw keys."
+  },
+  {
+   "t": "list",
+   "ordered": false,
+   "items": [
+    "Never the measured compounds a build adds (`ST` for `-FT`, `SK` for `-FBG`, `ZM` for `-FPL`): a build may measure them differently, and a rules file must mean the same keys whatever was built. An outline only such a compound would shorten is written in raw keys there (*best* `PWEFT`).",
+    "Read before any build, so a fresh checkout builds from them (`notation::parse_rules_outline`).",
+    "Converting the files changed no outline: the built dictionary was byte-identical before and after."
+   ]
   }
  ]
 }

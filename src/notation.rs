@@ -187,6 +187,20 @@ pub fn base(rules: &Rules) -> (Vec<Alias>, Vec<Alias>) {
     (left, right)
 }
 
+/// An outline as a rules file writes it (`rules/memorized.toml`, the set briefs of
+/// `rules/briefs.toml`, `rules/names.toml`): raw keys when the text is exactly raw notation, else
+/// the short notation read with the base aliases of `rules` and the vowel marks alone ([`base`]),
+/// else raw keys read leniently. Never the built table: a rules file reads the same before any
+/// build and whatever compounds a build measured, which only ever respell the same keys
+/// (`TPHR` is `FL`, F then L).
+#[must_use]
+pub fn parse_rules_outline(rules: &Rules, text: &str) -> Option<Vec<Stroke>> {
+    let (left, right) = base(rules);
+    let table = Notation { left, right, middle: vowel_marks(), ..Notation::default() };
+    let reader = table.reader();
+    text.split('/').map(|part| table.parse_stroke_with(&reader, part.trim())).collect()
+}
+
 /// The vowel marks as aliases.
 #[must_use]
 pub fn vowel_marks() -> Vec<Alias> {
