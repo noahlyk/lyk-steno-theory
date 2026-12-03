@@ -9,7 +9,7 @@
   },
   {
    "t": "p",
-   "x": "`rules/reserved/punctuation.json`: **130 strokes**: 78 marks and symbols (12 of them the [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)) plus 52 glued fingerspelling letters (listed on [the fingerspelling page](#/ref/fingerspelling/fingerspelling-in-running-text)). `rules/reserved/commands.json`: **100 strokes** ([below](#/ref/punctuation/commands)). All are [reserved](#/ref/reserved-strokes): no word takes them."
+   "x": "`rules/reserved/punctuation.json`: **130 strokes**: 78 marks and symbols (12 of them the [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)) plus 52 glued fingerspelling letters (listed on [the fingerspelling page](#/ref/fingerspelling/fingerspelling-in-running-text)). `rules/reserved/commands.json`: **106 strokes** ([below](#/ref/punctuation/commands)). All are [reserved](#/ref/reserved-strokes): no word takes them."
   },
   {
    "t": "p",
@@ -326,7 +326,7 @@
   },
   {
    "t": "p",
-   "x": "**A run of outlines in backticks: the `#` outline strokes.** For writing several at once (`` `WUN -> one` `TWO -> two` ``), see the [modal outline strokes](#/ref/punctuation/commands): `#` added to an outline stroke makes it modal and wraps each outline in backticks. The one-off `#TR-RL` before `PHRO*EPBT` still wraps a single explanation."
+   "x": "**A run of outlines in backticks: the `#` outline strokes.** For writing several at once (`` `WUN -> one` `TWO -> two` ``), see the [modal outline strokes](#/ref/punctuation/commands): `#` added to an outline stroke makes it modal and `-S` wraps each outline in backticks (`#PHRO*EPBTS`). The one-off `#TR-RL` before `PHRO*EPBT` still wraps a single explanation."
   },
   {
    "t": "p",
@@ -597,7 +597,7 @@
   },
   {
    "t": "p",
-   "x": "100 strokes in `rules/reserved/commands.json`. The `STPH` movement family and the F-keys are Lapwing's strokes minus its number-key variants (lyk has no number key). Omitted: Lapwing's repeated-arrow chords (such as `STPH-RS`, Left twice), its commands that open Plover's own windows (keymux has no counterpart) and `{MODE:CAPS}`. No caps-lock: for a run of words in capitals, strike [[KPA*L]] before each word. 31 strokes (the cursor and selection family, Backspace, the toggle, show and hide controls of the overlay, tape, keyboard and lookup, and the three outline-notation strokes) send on the first key up: see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)."
+   "x": "106 strokes in `rules/reserved/commands.json`. The `STPH` movement family and the F-keys are Lapwing's strokes minus its number-key variants (lyk has no number key). Omitted: Lapwing's repeated-arrow chords (such as `STPH-RS`, Left twice), its commands that open Plover's own windows (keymux has no counterpart) and `{MODE:CAPS}`. No caps-lock: for a run of words in capitals, strike [[KPA*L]] before each word. 31 strokes (the cursor and selection family, Backspace, the toggle, show and hide controls of the overlay, tape, keyboard and lookup, and the three outline-notation strokes) send on the first key up: see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)."
   },
   {
    "t": "h3",
@@ -768,8 +768,8 @@
     ],
     [
      "Outline notation",
-     "[[PHRO*RPB]] [[PHRO*PBT]] [[PHRO*EPBT]] [[PHRO*R]] [[PHRO*]]",
-     "hold `PHRO*`, tap `-RPB` to type the last outline, `-PBT` to make the next stroke type its own notation, `E-PBT` to make it type its notation and entry, `-R` to switch raw outline mode on and off, `PHRO*` alone to go back to normal, `PHRO*Z` to let one stroke out of the mode. Add `#` to `PHRO*PBT`, `PHRO*EPBT` or `PHRO*R` to make it modal with every outline in backticks. Add `-S` to any of them (`PHRO*RPBS`, `PHRO*PBTS`, `PHRO*EPBTS`, `PHRO*RS`) to write the outline in plain keys, with no aliases"
+     "[[PHRO*PBT]] [[PHRO*EPBT]] [[PHRO*UPBT]] [[PHRO*PBTS]] [[#PHRO*PBT]] [[PHRO*RPB]] [[PHRO*]]",
+     "hold `PHRO*`, tap `-PBT` to type the next word's outline (`NĪT`). Add flags: `E` adds its entry (`NĪT -> night`), `U` writes keys instead of lyk's notation (`TPHAOEUT`), `-S` wraps it in backticks, `#` makes it modal (every word until `PHRO*` or Escape). `-RPB` is the last outline (takes `U` and `-S`). `PHRO*` alone goes back to normal, `PHRO*Z` lets one stroke out of a mode"
     ],
     [
      "Lookup",
@@ -1161,100 +1161,136 @@
    ],
    "rows": [
     [
-     "[[PHRO*RPB]]",
-     "`{:firstup:except=PHRO*}{:transparent}{:outline:last}`",
-     "Type, as text, the outline of the most recent translation or stroke (`TKOG`, `TKOG/+-Z`)",
+     "[[PHRO*PBT]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:outline:next}`",
+     "The next word's outline, in lyk's notation: `NĪT`",
      "yes"
     ],
     [
-     "[[PHRO*PBT]]",
-     "`{:firstup:except=PHRO*}{:transparent}{:outline:next}`",
-     "The next word, as keymux groups it, types its outline instead of acting: `TPHAT`, then `TPHAT/+STKPWAEUGS` in its place as `+STKPWAEUGS` joins on; the first stroke that starts a new word ends it and acts as usual. Struck twice, it types `PHRO*PBT`",
+     "[[PHRO*PBTS]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:next}`",
+     "The next word's outline, in lyk's notation, in backticks: `` `NĪT` ``",
+     "yes"
+    ],
+    [
+     "[[PHRO*UPBT]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:outline:next:keys}`",
+     "The next word's outline, in keys: `TPHAOEUT`",
+     "yes"
+    ],
+    [
+     "[[PHRO*UPBTS]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:next:keys}`",
+     "The next word's outline, in keys, in backticks: `` `TPHAOEUT` ``",
      "yes"
     ],
     [
      "[[PHRO*EPBT]]",
      "`{:firstup:except=PHRO*}{:transparent}{:outline:explain}`",
-     "The same, typing the outline and its raw entry, unexecuted: `TPHAT -> national`, then `TPHAT/+STKPWAEUGS -> internationalization`; `+*-G -> {^ing}`. Struck twice, it types `PHRO*EPBT -> {:firstup:except=PHRO*}{:transparent}{:outline:explain}`",
-     "yes"
-    ],
-    [
-     "[[PHRO*RPBS]]",
-     "`{:firstup:except=PHRO*}{:transparent}{:outline:last:keys}`",
-     "`-RPB` with `-S`: the outline of the most recent translation in the layout's own keys, none of lyk's aliases: `TPHAOEUT` where `-RPB` types `NĪT`",
-     "yes"
-    ],
-    [
-     "[[PHRO*PBTS]]",
-     "`{:firstup:except=PHRO*}{:transparent}{:outline:next:keys}`",
-     "`-PBT` in keys: the next word types its outline as `TPHAOEUT`, not `NĪT`, and grows with `+` strokes the same way",
+     "The next word's outline and entry, in lyk's notation: `NĪT -> night`",
      "yes"
     ],
     [
      "[[PHRO*EPBTS]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:explain}`",
+     "The next word's outline and entry, in lyk's notation, in backticks: `` `NĪT -> night` ``",
+     "yes"
+    ],
+    [
+     "[[PHRO*EUPBT]]",
      "`{:firstup:except=PHRO*}{:transparent}{:outline:explain:keys}`",
-     "`E-PBT` in keys: `TPHAOEUT -> night`",
+     "The next word's outline and entry, in keys: `TPHAOEUT -> night`",
      "yes"
     ],
     [
-     "[[PHRO*R]]",
-     "`{:firstup:except=PHRO*}{:transparent}{:outline:raw}`",
-     "Raw outline mode, on and off with the same stroke: while it is on every stroke types its own outline in lyk's notation as a word of its own (`NĪT`) instead of translating. `*` still undoes the last one, and overlay and tape controls still run. Struck again it ends the mode",
+     "[[PHRO*EUPBTS]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:explain:keys}`",
+     "The next word's outline and entry, in keys, in backticks: `` `TPHAOEUT -> night` ``",
      "yes"
     ],
     [
-     "[[PHRO*RS]]",
-     "`{:firstup:except=PHRO*}{:transparent}{:outline:raw:keys}`",
-     "Raw outline mode in keys: `TPHAOEUT`. Struck while the other raw mode is on, it switches to this one instead of ending the mode",
+     "[[#PHRO*PBT]]",
+     "`{:transparent}{:outline:next:each}`",
+     "**Modal**: every word, its outline, in lyk's notation: `NĪT` (lyk raw mode)",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*PBTS]]",
+     "`{:transparent}{:outline:next:each}{:surround:each:`}`",
+     "**Modal**: every word, its outline, in lyk's notation, in backticks: `` `NĪT` ``",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*UPBT]]",
+     "`{:transparent}{:outline:next:keys:each}`",
+     "**Modal**: every word, its outline, in keys: `TPHAOEUT` (raw mode in keys)",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*UPBTS]]",
+     "`{:transparent}{:outline:next:keys:each}{:surround:each:`}`",
+     "**Modal**: every word, its outline, in keys, in backticks: `` `TPHAOEUT` ``",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*EPBT]]",
+     "`{:transparent}{:outline:explain:each}`",
+     "**Modal**: every word, its outline and entry, in lyk's notation: `NĪT -> night`",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*EPBTS]]",
+     "`{:transparent}{:outline:explain:each}{:surround:each:`}`",
+     "**Modal**: every word, its outline and entry, in lyk's notation, in backticks: `` `NĪT -> night` ``",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*EUPBT]]",
+     "`{:transparent}{:outline:explain:keys:each}`",
+     "**Modal**: every word, its outline and entry, in keys: `TPHAOEUT -> night`",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[#PHRO*EUPBTS]]",
+     "`{:transparent}{:outline:explain:keys:each}{:surround:each:`}`",
+     "**Modal**: every word, its outline and entry, in keys, in backticks: `` `TPHAOEUT -> night` ``",
+     "no: a mode switch waits for a fully struck stroke"
+    ],
+    [
+     "[[PHRO*RPB]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:outline:last}`",
+     "The last outline, in lyk's notation: `NĪT`",
+     "yes"
+    ],
+    [
+     "[[PHRO*RPBS]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:last}`",
+     "The last outline, in lyk's notation, in backticks: `` `NĪT` ``",
+     "yes"
+    ],
+    [
+     "[[PHRO*URPB]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:outline:last:keys}`",
+     "The last outline, in keys: `TPHAOEUT`",
+     "yes"
+    ],
+    [
+     "[[PHRO*URPBS]]",
+     "`{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:last:keys}`",
+     "The last outline, in keys, in backticks: `` `TPHAOEUT` ``",
      "yes"
     ],
     [
      "[[PHRO*]]",
      "`{:transparent}{:normal}`",
-     "Back to normal: lets go of every mode and everything armed (raw outline mode in either style, an armed `PHRO*PBT` or `PHRO*EPBT`, a wrap such as `#TR-RL`, a pending capital, no-space or prefix join). It types nothing and takes nothing back. Escape does the same on the steno layer, with a stroke in progress let go too. The shortest of the family on purpose: the base alone",
+     "Back to normal: lets go of every mode and everything armed (a `#` modal outline mode, an armed `PHRO*PBT` or `PHRO*EPBT`, a wrap such as `#TR-RL`, a pending capital, no-space or prefix join). It types nothing and takes nothing back. Escape does the same on the steno layer, with a stroke in progress let go too. The shortest of the family on purpose: the base alone",
      "no: a reset should wait for a fully struck stroke"
     ],
     [
      "[[PHRO*Z]]",
      "`{:transparent}{:normal:next}`",
-     "One stroke out of the mode: the next stroke acts normally (translates, runs its command) and the mode carries on after it. In raw outline mode, the way to run a command such as `PHRO*PBT` or an overlay toggle without leaving the mode",
+     "One stroke out of the mode: the next stroke acts normally (translates, runs its command) and the mode carries on after it. In a `#` modal outline mode, the way to run a command such as `PHRO*PBT` or an overlay toggle without leaving the mode",
      "no: it waits for a fully struck stroke"
-    ],
-    [
-     "[[#PHRO*EPBT]]",
-     "`{:transparent}{:outline:explain:each}{:surround:each:`}`",
-     "**Modal explain in backticks**: every word you write types its outline and entry, wrapped: `` `WUN -> one` `TWO -> two` ``. A multi-stroke word is one outline (`` `KPA/TKAOEU -> today` ``), retyped in place as it grows. `*` takes the last one back. The same stroke, `PHRO*` or Escape ends it",
-     "no: a mode switch waits for a fully struck stroke"
-    ],
-    [
-     "[[#PHRO*EPBTS]]",
-     "`{:transparent}{:outline:explain:keys:each}{:surround:each:`}`",
-     "The same in keys: `` `TPHAOEUT -> night` ``",
-     "no: a mode switch waits for a fully struck stroke"
-    ],
-    [
-     "[[#PHRO*PBT]]",
-     "`{:transparent}{:outline:next:each}{:surround:each:`}`",
-     "**Modal next in backticks**: every word types only its outline, wrapped: `` `WUN` `TWO` ``",
-     "no: a mode switch waits for a fully struck stroke"
-    ],
-    [
-     "[[#PHRO*PBTS]]",
-     "`{:transparent}{:outline:next:keys:each}{:surround:each:`}`",
-     "The same in keys",
-     "no: a mode switch waits for a fully struck stroke"
-    ],
-    [
-     "[[#PHRO*R]]",
-     "`{:transparent}{:outline:raw}{:surround:each:`}`",
-     "**Raw outline mode in backticks**: every stroke on its own, wrapped: `` `NĪT` ``",
-     "no: a mode switch waits for a fully struck stroke"
-    ],
-    [
-     "[[#PHRO*RS]]",
-     "`{:transparent}{:outline:raw:keys}{:surround:each:`}`",
-     "Raw outline mode in keys, in backticks: `` `TPHAOEUT` ``",
-     "no: a mode switch waits for a fully struck stroke"
     ]
    ]
   },
@@ -1264,7 +1300,7 @@
   },
   {
    "t": "p",
-   "x": "**Keys, not aliases (`-S`).** lyk's notation writes `night` as `NĪT`; the layout's own keys for the same stroke are `TPHAOEUT`. The three outline strokes type the alias form, and each has a `-S` twin that types the keys form: `PHRO*RPBS`, `PHRO*PBTS`, `PHRO*EPBTS`. Use the keys form to paste an outline into Plover or another steno tool, or to see exactly which keys a stroke holds. The `-S` twins follow, grow and undo exactly as their alias forms do. **Raw outline mode (`-R`).** `PHRO*R` switches a mode on: every stroke after it types its own outline (as `NĪT`) as a word, instead of translating, so you can write a passage in steno and read it back as steno. `PHRO*RS` is the same mode in keys (`TPHAOEUT`). `*` takes the last stroke back, overlay, tape and lookup controls still run, and striking the same toggle again ends the mode (striking the other one switches style). In raw mode every other stroke is typed as its outline, `PHRO*PBT`, `PHRO*EPBT` and overlay toggles included; only the raw toggles, `PHRO*`, `PHRO*Z`, the wrap mode and undo run. Strike `PHRO*Z` first to run one stroke normally. Raw mode stays on if you leave the steno layer and come back, so **`PHRO*` or Escape** is the way out of everything at once (an armed `PHRO*PBT` or wrap does not survive leaving the layer). The mode is keymux's generic `{:outline:raw}`; nothing in it is lyk's, only the strokes and the notation it writes."
+   "x": "**The outline flags.** One stroke, `PHRO*PBT`, and four flags that combine. **`E`** adds the entry: `NĪT -> night`. **`U`** writes the layout's own keys instead of lyk's notation: `TPHAOEUT` (to paste into Plover or another tool, or to see exactly which keys a stroke holds). **`-S`** wraps the outline in backticks: `` `NĪT` ``. **`#`** makes it modal: every word you write types its outline, word after word (a multi-stroke word is one outline, `KPA/TKAOEU`, retyped in place as it grows), until `PHRO*` or Escape; striking a `#` stroke again changes nothing, and one without `-S` drops the backticks of one before it. So `#PHRO*PBT` is lyk raw mode (`NĪT KAT`), `#PHRO*UPBT` the same in keys, and `#PHRO*EPBTS` writes `` `WUN -> one` `TWO -> two` ``. `PHRO*RPB` types the last outline and takes `U` and `-S`. **In a modal mode** what only changes what is seen always runs (the overlay, tape and keyboard toggles, the lookup), and so do undo (`*` takes the last outline back), `PHRO*`, `PHRO*Z` and the `#` strokes; every other stroke is read as steno, one-shot outline strokes included. Strike `PHRO*Z` first to let one stroke act normally. A modal mode stays on if you leave the steno layer and come back. **The keys under the modal outline** show what it resolves to on the overlay tape, in purple (`=> night`), already while the chord is held. Nothing in these modes is lyk's: they are keymux's generic `{:outline:...}` commands (with `:keys` and `:each`) and its `{:surround:once:...}` and `{:surround:each:...}`."
   },
   {
    "t": "h3",

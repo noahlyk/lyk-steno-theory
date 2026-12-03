@@ -264,7 +264,9 @@ fn firstup_marker_is_only_on_key_commands_and_comes_first() {
         let braces = rest.matches('{').count();
         // a key command (`{:firstup}{#Left}{^}`) or a Keymux control (`{:firstup}{:transparent}{:overlay:toggle}`)
         let key_command = rest.starts_with("{#") && (braces == 1 || (braces == 2 && rest.ends_with("{^}")));
-        let control = rest.starts_with("{:transparent}{:") && braces == 2;
+        // a Keymux control, or an outline control with its single backtick wrap before it
+        let control = rest.starts_with("{:transparent}{:")
+            && (braces == 2 || (braces == 3 && rest.starts_with("{:transparent}{:surround:once:`}{:outline:")));
         let ok = !outline.contains('/') && !rest.contains("{:firstup") && (key_command || control);
         if !ok {
             bad.push(format!("{outline:?}: {value:?}"));
@@ -280,8 +282,8 @@ fn firstup_marker_is_only_on_key_commands_and_comes_first() {
         .map(|(o, _)| o.as_str())
         .collect();
     let want: std::collections::BTreeSet<&str> =
-        ["PHRO*L", "PHRO*LS", "PHRO*LD", "PHRO*T", "PHRO*B", "PHRO*RPB", "PHRO*PBT", "PHRO*EPBT",
-            "PHRO*RPBS", "PHRO*PBTS", "PHRO*EPBTS", "PHRO*R", "PHRO*RS", "PHR*UP", "PHRUPD"]
+        ["PHRO*L", "PHRO*LS", "PHRO*LD", "PHRO*T", "PHRO*B", "PHR*UP", "PHRUPD",
+            "PHRO*PBT", "PHRO*PBTS", "PHRO*UPBT", "PHRO*UPBTS", "PHRO*EPBT", "PHRO*EPBTS", "PHRO*EUPBT", "PHRO*EUPBTS", "PHRO*RPB", "PHRO*RPBS", "PHRO*URPB", "PHRO*URPBS"]
             .into_iter()
             .collect();
     assert_eq!(marked_controls, want, "first-up controls changed: update the Reference too");
@@ -341,22 +343,28 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         ("PHRO*T", "{:firstup:except=PHRO*}{:transparent}{:tape:toggle}"),
         ("PHRO*TSDZ", "{:transparent}{:tape:clear}"),
         ("PHRO*B", "{:firstup:except=PHRO*}{:transparent}{:keyboard:toggle}"),
-        ("PHRO*RPB", "{:firstup:except=PHRO*}{:transparent}{:outline:last}"),
         ("PHRO*PBT", "{:firstup:except=PHRO*}{:transparent}{:outline:next}"),
+        ("PHRO*PBTS", "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:next}"),
+        ("PHRO*UPBT", "{:firstup:except=PHRO*}{:transparent}{:outline:next:keys}"),
+        ("PHRO*UPBTS", "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:next:keys}"),
         ("PHRO*EPBT", "{:firstup:except=PHRO*}{:transparent}{:outline:explain}"),
-        ("PHRO*RPBS", "{:firstup:except=PHRO*}{:transparent}{:outline:last:keys}"),
-        ("PHRO*PBTS", "{:firstup:except=PHRO*}{:transparent}{:outline:next:keys}"),
-        ("PHRO*EPBTS", "{:firstup:except=PHRO*}{:transparent}{:outline:explain:keys}"),
-        ("PHRO*R", "{:firstup:except=PHRO*}{:transparent}{:outline:raw}"),
-        ("PHRO*RS", "{:firstup:except=PHRO*}{:transparent}{:outline:raw:keys}"),
+        ("PHRO*EPBTS", "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:explain}"),
+        ("PHRO*EUPBT", "{:firstup:except=PHRO*}{:transparent}{:outline:explain:keys}"),
+        ("PHRO*EUPBTS", "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:explain:keys}"),
+        ("#PHRO*PBT", "{:transparent}{:outline:next:each}"),
+        ("#PHRO*PBTS", "{:transparent}{:outline:next:each}{:surround:each:`}"),
+        ("#PHRO*UPBT", "{:transparent}{:outline:next:keys:each}"),
+        ("#PHRO*UPBTS", "{:transparent}{:outline:next:keys:each}{:surround:each:`}"),
+        ("#PHRO*EPBT", "{:transparent}{:outline:explain:each}"),
+        ("#PHRO*EPBTS", "{:transparent}{:outline:explain:each}{:surround:each:`}"),
+        ("#PHRO*EUPBT", "{:transparent}{:outline:explain:keys:each}"),
+        ("#PHRO*EUPBTS", "{:transparent}{:outline:explain:keys:each}{:surround:each:`}"),
+        ("PHRO*RPB", "{:firstup:except=PHRO*}{:transparent}{:outline:last}"),
+        ("PHRO*RPBS", "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:last}"),
+        ("PHRO*URPB", "{:firstup:except=PHRO*}{:transparent}{:outline:last:keys}"),
+        ("PHRO*URPBS", "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:last:keys}"),
         ("PHRO*", "{:transparent}{:normal}"),
         ("PHRO*Z", "{:transparent}{:normal:next}"),
-        ("#PHRO*PBT", "{:transparent}{:outline:next:each}{:surround:each:`}"),
-        ("#PHRO*PBTS", "{:transparent}{:outline:next:keys:each}{:surround:each:`}"),
-        ("#PHRO*EPBT", "{:transparent}{:outline:explain:each}{:surround:each:`}"),
-        ("#PHRO*EPBTS", "{:transparent}{:outline:explain:keys:each}{:surround:each:`}"),
-        ("#PHRO*R", "{:transparent}{:outline:raw}{:surround:each:`}"),
-        ("#PHRO*RS", "{:transparent}{:outline:raw:keys}{:surround:each:`}"),
         ("PHRO*PLZ", "{:transparent}{:engine:unload}"),
     ];
     for (outline, value) in expected {
@@ -370,33 +378,34 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         let Some(rest) = value.strip_prefix("{:transparent}") else { continue };
         assert!(seen.insert(outline.clone()), "duplicate {outline}");
         assert!(!rest.contains("{:transparent}"), "{outline}: marker twice");
-        // The modal outline strokes carry the backtick wrap mode after their control
+        // The `-S` outline strokes wrap their outline in backticks: once (`{:surround:once:`}`
+        // before the control) or, modal, every outline (`{:surround:each:`}` after it)
+        let (rest, once) = rest
+            .strip_prefix("{:surround:once:`}")
+            .map_or((rest, false), |control| (control, true));
         let (rest, wrapped) = rest
             .strip_suffix("{:surround:each:`}")
             .map_or((rest, false), |control| (control, true));
         let body = rest.trim_start_matches(['{', ':']).trim_end_matches('}');
+        let modal = body.starts_with("outline:") && body.ends_with(":each");
+        assert!(!wrapped || modal, "{outline}: only a modal outline stroke takes the wrap mode");
         assert!(
-            !wrapped
-                || matches!(
-                    body,
-                    "outline:next:each" | "outline:next:keys:each" | "outline:explain:each"
-                        | "outline:explain:keys:each" | "outline:raw" | "outline:raw:keys"
-                ),
-            "{outline}: only a modal outline stroke takes the wrap mode"
+            !once || (body.starts_with("outline:") && !modal),
+            "{outline}: only a one-shot outline stroke takes a single wrap"
         );
-        let valid = wrapped || matches!(
+        let valid = wrapped || once || modal || matches!(
             body,
             "overlay:show" | "overlay:hide" | "overlay:toggle"
                 | "tape:show" | "tape:hide" | "tape:toggle" | "tape:clear"
                 | "keyboard:show" | "keyboard:hide" | "keyboard:toggle"
                 | "lookup:open" | "lookup:close" | "lookup:toggle"
-                | "outline:last" | "outline:next" | "outline:explain" | "outline:raw"
-                | "outline:last:keys" | "outline:next:keys" | "outline:explain:keys" | "outline:raw:keys"
+                | "outline:last" | "outline:next" | "outline:explain"
+                | "outline:last:keys" | "outline:next:keys" | "outline:explain:keys"
                 | "engine:unload" | "normal" | "normal:next"
         );
         assert!(valid && rest.matches('{').count() == 1, "{outline}: {value:?} is not a Keymux control");
     }
-    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented twenty-six");
+    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented ones");
     for (outline, value) in [
         ("R*EUD", "{:redo}"),
         ("TK*UP", "{:undo_word}"),
@@ -418,7 +427,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
     for freed in ["PHRO*PB", "TKUPT"] {
         assert!(!reserved.contains_key(freed), "{freed} should be free");
     }
-    assert_eq!(commands.len(), 100, "commands.json entry count changed: update the Reference (100 strokes)");
+    assert_eq!(commands.len(), 106, "commands.json entry count changed: update the Reference (106 strokes)");
 }
 
 /// `Setup::load` fills in a translated MFA/WikiPron pronunciation (see `crate::ipa` and
