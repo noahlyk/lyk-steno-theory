@@ -623,7 +623,7 @@ phrase = ["TPRAEZ"]  # 32
 room = ["RAOPL"]  # 32
 row = ["ROE"]  # 32
 total = ["TOELT", "TOLT"]  # 32 +TOLT 5 in 5 days
-spell = ["SPEP"]  # 32
+spell = ["SPEL"]  # = SPEL, by hand (SPEP was mined, 32 uses)
 division = ["TK-FGS", "STK-FGS"]  # 32 +STK-FGS 4 (4 in 5 days)
 force = ["TPORS"]  # 32
 pattern = ["PARPB"]  # 32
