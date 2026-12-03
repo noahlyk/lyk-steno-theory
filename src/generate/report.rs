@@ -41,7 +41,6 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
         crate::rules::solve::plugin::BLOB_FILE
     );
     let lane = crate::names::generate(setup, &generated.entries, &names)?;
-    crate::names::write(&lane, out)?;
     println!("  {:<24} the name lane: {}", crate::names::FILE, crate::names::summary(&lane, &names, setup));
     let entries: Vec<(String, Vec<Stroke>)> =
         generated.entries.iter().map(|e| (e.word.clone(), e.outline.clone())).collect();
@@ -58,17 +57,21 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
     let measured = crate::notation::measure(&setup.rules, &setup.pron, &entries, Some((&model, &others)), &generated.splits);
     let path = out.join(crate::notation::FILE);
     std::fs::write(&path, measured.notation.to_json()).with_context(|| path.display().to_string())?;
-    // The dictionary keys spell each known split in the short notation (raw with `--raw`)
+    // The dictionary keys, the name lane's too, in the short notation: each known split, else the
+    // table's reading (raw with `--raw`)
     let files = if raw {
+        crate::names::write(&lane, out)?;
         crate::output::write_dictionary(&generated, out)?
     } else {
         let reader = measured.notation.reader();
-        crate::output::write_dictionary_spelled(&generated, out, &|strokes| measured.notation.key_with(&reader, strokes))?
+        let spell = |strokes: &[Stroke]| measured.notation.key_with(&reader, strokes);
+        crate::names::write_spelled(&lane, out, &spell)?;
+        crate::output::write_dictionary_spelled(&generated, out, &spell)?
     };
     print_files(&generated, &files, out);
-    let spelled = check_keys(&generated, &measured.notation, raw)?;
+    let (spelled, total) = check_keys(&generated, &measured.notation, raw)?;
     println!(
-        "  {:<24} the short notation: {} symbols, {} vowel marks; {spelled} keys spelled short ({} split their own way, {} as the table reads them)",
+        "  {:<24} the short notation: {} symbols, {} vowel marks; {spelled} of {total} keys spelled short ({} known splits written their own way, {} as the table reads them; every other outline as the table reads its keys)",
         crate::notation::FILE,
         measured.notation.left.len() + measured.notation.right.len(),
         measured.notation.middle.len(),
@@ -80,7 +83,7 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
         let briefs: Vec<&crate::generate::Entry> =
             generated.entries.iter().filter(|e| e.origin == crate::generate::Origin::Brief).collect();
         let listed = briefs.iter().filter(|e| measured.notation.known(&render_outline(&e.outline))).count();
-        println!("  briefs: {listed} of {} written short (their keys attributed to their word's sounds one way only); the rest raw", briefs.len());
+        println!("  briefs: {listed} of {} with a known split (their keys attributed to their word's sounds one way only); the rest as the table reads their keys", briefs.len());
     }
     if !generated.stranded.is_empty() {
         println!(
@@ -102,9 +105,10 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
 
 /// Every key the dictionary files were written with read back as its own outline, raw notation
 /// first as every reader reads a key, and no two keys read back as the same outline: a key that
-/// would read as another outline would be another entry. Returns how many keys are spelled short.
-fn check_keys(generated: &Generated, notation: &crate::notation::Notation, raw: bool) -> Result<usize> {
-    let mut spelled = 0;
+/// would read as another outline would be another entry. Returns how many keys are spelled short,
+/// of how many.
+fn check_keys(generated: &Generated, notation: &crate::notation::Notation, raw: bool) -> Result<(usize, usize)> {
+    let (mut spelled, mut total) = (0, 0);
     let reader = notation.reader();
     let mut seen: HashSet<Vec<Stroke>> = HashSet::with_capacity(generated.entries.len());
     for entry in &generated.entries {
@@ -117,12 +121,13 @@ fn check_keys(generated: &Generated, notation: &crate::notation::Notation, raw: 
         let key = if raw { render_outline(&outline) } else { notation.key_with(&reader, &outline) };
         let back: Option<Vec<Stroke>> = key.split('/').map(|part| notation.parse_stroke_with(&reader, part)).collect();
         anyhow::ensure!(back.as_ref() == Some(&outline), "the key {key:?} for {:?} reads back as {back:?}", entry.word);
+        total += 1;
         if key != render_outline(&outline) && !raw {
             spelled += 1;
         }
         anyhow::ensure!(seen.insert(outline), "two entries have the key {key:?}");
     }
-    Ok(spelled)
+    Ok((spelled, total))
 }
 
 /// What was written: the total and one line per file, with unchanged ones marked.

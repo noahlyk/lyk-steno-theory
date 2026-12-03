@@ -1,7 +1,8 @@
 //! The short notation: how a stroke is written for people, key groups as the one letter they
 //! stand for (`TPHAEPL` is `NAEM`, `TPHROUR` is `FLOUR`), vowels and the star as they are, `#`
-//! and letters for a number-key stroke. The dictionary keys are written in it where the split is
-//! known (`"NĪT": "night"`) and raw where it is not: the key is the split. See
+//! and letters for a number-key stroke. Every outline is written in it: as its known split where
+//! there is one (`"NĪT": "night"`), else as the table reads its keys (`"NAEM": "enemy"`), and raw
+//! only where no spelling with the aliases reads back as the same keys. See
 //! `site/reference/notation.json`.
 //!
 //! The aliases come from the rules' own sound tables (`[onset]` and `[coda]` of
@@ -484,17 +485,71 @@ impl Notation {
     }
 
     /// An outline in the short notation: its own entry in [`Self::outlines`], else stroke by
-    /// stroke.
+    /// stroke as [`Self::stroke_with`] writes it (the table's reading, checked).
     #[must_use]
     pub fn outline(&self, strokes: &[Stroke]) -> String {
+        self.outline_with(&self.reader(), strokes)
+    }
+
+    /// [`Self::outline`] with a [`Reader`] made beforehand.
+    #[must_use]
+    pub fn outline_with(&self, reader: &Reader, strokes: &[Stroke]) -> String {
         let raw = crate::stroke::render_outline(strokes);
         if let Some(short) = self.outlines.get(&raw) {
             return short.clone();
         }
-        if !self.agree.contains(&raw) {
-            return raw;
+        strokes.iter().map(|&s| self.stroke_with(reader, s)).collect::<Vec<_>>().join("/")
+    }
+
+    /// One stroke written with the aliases, whatever its split: the table's reading where it
+    /// reads back as exactly the stroke with `reader` (raw notation first, as every reader reads
+    /// it), else the spelling with the fewest characters among the other ways the aliases can
+    /// group its keys ([`Self::respell`]), else raw.
+    #[must_use]
+    pub fn stroke_with(&self, reader: &Reader, stroke: Stroke) -> String {
+        let table = self.stroke(stroke);
+        if self.parse_stroke_with(reader, &table) == Some(stroke) {
+            return table;
         }
-        self.table_outline(strokes)
+        self.respell(reader, stroke).unwrap_or_else(|| stroke.to_string())
+    }
+
+    /// The shortest spelling of `stroke` that reads back as exactly it with `reader`, over every
+    /// way each hand's keys can be grouped by the table's aliases ([`splits`]) and the vowel part
+    /// as its mark or its keys; `None` where only the raw notation does.
+    fn respell(&self, reader: &Reader, stroke: Stroke) -> Option<String> {
+        let bits = stroke.0;
+        let raw = stroke.to_string();
+        let mut prefix = String::new();
+        for (key, text) in [(Stroke::JOIN, '+'), (Stroke::SPELL, '~'), (NUMBER, '#')] {
+            if bits & key != 0 {
+                prefix.push(text);
+            }
+        }
+        let mut middles: Vec<String> = Vec::new();
+        if bits & MIDDLE != 0 {
+            middles.push(middle_pieces(&self.middle, bits).into_iter().map(|(_, t)| t).collect());
+            middles.push(middle_pieces(&[], bits).into_iter().map(|(_, t)| t).collect());
+            middles.dedup();
+        } else {
+            middles.push(String::new());
+        }
+        let mut best: Option<String> = None;
+        for l in splits(bits & Stroke::LEFT, &self.left) {
+            for r in splits(bits & Stroke::RIGHT, &self.right) {
+                for middle in &middles {
+                    let dash = if middle.is_empty() && !r.is_empty() { "-" } else { "" };
+                    let text = format!("{prefix}{l}{middle}{dash}{r}");
+                    if text == raw || best.as_ref().is_some_and(|b| b.chars().count() <= text.chars().count()) {
+                        continue;
+                    }
+                    if self.parse_stroke_with(reader, &text) == Some(stroke) {
+                        best = Some(text);
+                    }
+                }
+            }
+        }
+        best
     }
 
     /// An outline written by the table alone, known split or not: what the table names each
@@ -505,22 +560,18 @@ impl Notation {
     }
 
     /// Whether an outline's split is known: written its own way, or split by its sounds as the
-    /// table writes it. Only a known split is written short; any other outline (a brief, a
-    /// misstroke, a stroke no entry has) is written raw, a key each.
+    /// table writes it. Any other outline (a brief, a misstroke, a stroke no entry has) is
+    /// written as the table reads its keys all the same ([`Self::stroke_with`]).
     #[must_use]
     pub fn known(&self, raw: &str) -> bool {
         self.outlines.contains_key(raw) || self.agree.contains(raw)
     }
 
     /// An outline as each stroke's pieces: an outline written its own way ([`Self::outlines`])
-    /// split as its own text reads, one whose split agrees with the table by the table, any other
-    /// a key a piece, raw.
+    /// split as its own text reads, any other stroke by stroke as [`Self::stroke_with`] writes it.
     #[must_use]
-    pub fn outline_pieces(&self, strokes: &[Stroke]) -> Vec<Vec<Piece>> {
+    pub fn outline_pieces_with(&self, reader: &Reader, strokes: &[Stroke]) -> Vec<Vec<Piece>> {
         let raw = crate::stroke::render_outline(strokes);
-        if !self.known(&raw) {
-            return strokes.iter().map(|&s| raw_pieces(s)).collect();
-        }
         let own = self.outlines.get(&raw).and_then(|short| {
             let parts: Vec<&str> = short.split('/').collect();
             (parts.len() == strokes.len()).then_some(())?;
@@ -528,23 +579,29 @@ impl Notation {
                 .iter()
                 .zip(strokes)
                 .map(|(part, stroke)| {
-                    let pieces = self.read_short(part)?;
+                    let pieces = Self::read_short_with(reader, part)?;
                     (pieces.iter().fold(0, |a, p| a | p.keys) == stroke.0).then_some(pieces)
                 })
                 .collect::<Option<Vec<_>>>()
         });
-        own.unwrap_or_else(|| strokes.iter().map(|&s| self.pieces(s)).collect())
+        own.unwrap_or_else(|| strokes.iter().map(|&s| self.stroke_pieces_with(reader, s)).collect())
     }
 
-    /// The short form read back as pieces: `+`, `~` and `#` anywhere (each once), the left hand up
-    /// to the first vowel, star or `-`, those as they are and in steno order, then the right hand,
-    /// each hand read greedily, longest token first. keymux's `parse_short`.
-    fn read_short(&self, text: &str) -> Option<Vec<Piece>> {
-        Self::read_short_with(&self.reader(), text)
+    /// One stroke as the pieces [`Self::stroke_with`] writes it in.
+    fn stroke_pieces_with(&self, reader: &Reader, stroke: Stroke) -> Vec<Piece> {
+        let pieces = self.pieces(stroke);
+        let text: String = pieces.iter().map(|p| p.text.as_str()).collect();
+        if self.parse_stroke_with(reader, &text) == Some(stroke) {
+            return pieces;
+        }
+        self.respell(reader, stroke)
+            .and_then(|text| Self::read_short_with(reader, &text))
+            .filter(|p| p.iter().fold(0, |a, x| a | x.keys) == stroke.0)
+            .unwrap_or_else(|| raw_pieces(stroke))
     }
 
-    /// What text is read with, made once for many readings ([`Self::read_short`] makes it for
-    /// one): each hand's tokens, and the vowel part's.
+    /// What text is read with, made once for many readings: each hand's tokens, and the vowel
+    /// part's.
     #[must_use]
     pub fn reader(&self) -> Reader {
         // The vowel keys' tokens: the marks, their other spellings (`Ʊ` for `Ü`), each vowel key,
@@ -563,7 +620,9 @@ impl Notation {
         Reader { left: hand_tokens(&self.left, Stroke::LEFT), right: hand_tokens(&self.right, Stroke::RIGHT), middle }
     }
 
-    /// [`Self::read_short`] with a [`Reader`] made beforehand.
+    /// The short form read back as pieces: `+`, `~` and `#` anywhere (each once), the left hand up
+    /// to the first vowel, star or `-`, those as they are and in steno order, then the right hand,
+    /// each hand read greedily, longest token first. keymux's `parse_short`.
     fn read_short_with(reader: &Reader, text: &str) -> Option<Vec<Piece>> {
         let mut out = Vec::new();
         let mut rest = String::with_capacity(text.len());
@@ -675,9 +734,11 @@ impl Notation {
             ..Self::default()
         };
         let mut kept = BTreeMap::new();
+        let reader = notation.reader();
         for (raw, short) in value.get("outlines").and_then(serde_json::Value::as_object).into_iter().flatten() {
-            let (Some(short), Some(strokes)) = (short.as_str(), crate::stroke::parse_outline(raw)) else { continue };
-            if notation.parse_outline(short).as_ref() == Some(&strokes) {
+            let (Some(short), Some(strokes)) = (short.as_str(), crate::stroke::parse_raw_outline(raw)) else { continue };
+            let back: Option<Vec<Stroke>> = short.split('/').map(|part| notation.parse_stroke_with(&reader, part.trim())).collect();
+            if back.as_ref() == Some(&strokes) {
                 kept.insert(raw.clone(), short.to_owned());
             }
         }
@@ -713,24 +774,29 @@ impl Notation {
         }
     }
 
-    /// The dictionary key for an outline: its known split spelled short, where that reads back as
-    /// exactly its strokes (raw notation first, as every reader reads a key), else raw.
+    /// The dictionary key for an outline: its known split spelled short where that reads back as
+    /// exactly its strokes (raw notation first, as every reader reads a key), else each stroke
+    /// as [`Self::stroke_with`] writes it: the table's reading, another grouping by the aliases,
+    /// raw only where no spelling with them reads back.
     #[must_use]
     pub fn key_with(&self, reader: &Reader, strokes: &[Stroke]) -> String {
         let raw = crate::stroke::render_outline(strokes);
-        let short = match self.outlines.get(&raw) {
-            Some(own) => own.clone(),
-            None if self.agree.contains(&raw) => self.table_outline(strokes),
-            None => return raw,
-        };
-        let back: Option<Vec<Stroke>> = short.split('/').map(|part| self.parse_stroke_with(reader, part)).collect();
-        if back.as_deref() == Some(strokes) { short } else { raw }
+        if let Some(own) = self.outlines.get(&raw) {
+            let back: Option<Vec<Stroke>> = own.split('/').map(|part| self.parse_stroke_with(reader, part)).collect();
+            if back.as_deref() == Some(strokes) {
+                return own.clone();
+            }
+        }
+        strokes.iter().map(|&s| self.stroke_with(reader, s)).collect::<Vec<_>>().join("/")
     }
 
     /// keymux's notation file: `#` with letters, the symbols of each hand and of the vowel keys,
-    /// the ASCII spellings read as input, and `"spelled": "keys"`: the dictionary keys spell each
-    /// known split (`"NĪT": "night"`), so an outline no key spells short is written raw. The
-    /// outlines themselves are not listed: their keys are their spelling.
+    /// the ASCII spellings read as input, `"spelled": "keys"` (the dictionary keys spell each
+    /// outline: its known split, `"NĪT": "night"`, else the table's reading) and `"unknown":
+    /// "table"`: a stroke no key spells and no plugin splits (a misstroke, a solver read with no
+    /// groups) is written by the table too, not a key each. The outlines are not listed, their
+    /// keys are their spelling, but for those whose known split is a key each where the table
+    /// would group them (`"ORB": "ORB"`): a key in raw notation cannot say so.
     #[must_use]
     pub fn to_json(&self) -> String {
         let hand = |aliases: &[Alias]| -> serde_json::Map<String, serde_json::Value> {
@@ -738,13 +804,17 @@ impl Notation {
         };
         let ascii: serde_json::Map<String, serde_json::Value> =
             ASCII.iter().map(|(symbol, text)| ((*symbol).to_owned(), serde_json::Value::String((*text).to_owned()))).collect();
+        let raw_splits: serde_json::Map<String, serde_json::Value> =
+            self.outlines.iter().filter(|(raw, short)| raw == short).map(|(raw, _)| (raw.clone(), serde_json::Value::String(raw.clone()))).collect();
         let value = serde_json::json!({
             "number": "letters",
             "left": hand(&self.left),
             "right": hand(&self.right),
             "middle": hand(&self.middle),
             "ascii": ascii,
+            "outlines": raw_splits,
             "spelled": "keys",
+            "unknown": "table",
         });
         let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
         text.push('\n');
@@ -863,9 +933,17 @@ fn aligned_entries() -> Vec<(String, Vec<Stroke>)> {
         .collect()
 }
 
-/// An outline as a person reads it ([`shown`]): short where its split is known (an outline lyk
-/// wrote from its sounds, or one written its own way), else raw. Every outline lyk prints for
-/// people goes through here; files other programs read keep [`crate::stroke::render_outline`].
+/// The [`Reader`] of [`shown`], made once.
+fn shown_reader() -> &'static Reader {
+    static READER: std::sync::OnceLock<Reader> = std::sync::OnceLock::new();
+    READER.get_or_init(|| shown().reader())
+}
+
+/// An outline as a person reads it ([`shown`]): its known split where there is one (an outline
+/// lyk wrote from its sounds, or one written its own way), else the key a backup is spelled
+/// with, else as the table reads its keys ([`Notation::stroke_with`]): raw only where no spelling
+/// with the aliases reads back. Every outline lyk prints for people goes through here; files
+/// other programs read keep [`crate::stroke::render_outline`].
 #[must_use]
 pub fn outline(strokes: &[Stroke]) -> String {
     let notation = shown();
@@ -875,11 +953,11 @@ pub fn outline(strokes: &[Stroke]) -> String {
     {
         return key;
     }
-    notation.outline(strokes)
+    notation.outline_with(shown_reader(), strokes)
 }
 
 /// An outline as each stroke's pieces, as a person reads it ([`outline`]): its known split, or
-/// the key a backup is spelled with, else raw.
+/// the key a backup is spelled with, else as the table reads its keys.
 #[must_use]
 pub fn outline_pieces(strokes: &[Stroke]) -> Vec<Vec<Piece>> {
     let notation = shown();
@@ -890,13 +968,13 @@ pub fn outline_pieces(strokes: &[Stroke]) -> Vec<Vec<Piece>> {
         let pieces: Option<Vec<Vec<Piece>>> = key
             .split('/')
             .zip(strokes)
-            .map(|(part, stroke)| notation.read_short(part).filter(|p| p.iter().fold(0, |a, x| a | x.keys) == stroke.0))
+            .map(|(part, stroke)| Notation::read_short_with(shown_reader(), part).filter(|p| p.iter().fold(0, |a, x| a | x.keys) == stroke.0))
             .collect();
         if let Some(pieces) = pieces.filter(|p| p.len() == strokes.len()) {
             return pieces;
         }
     }
-    notation.outline_pieces(strokes)
+    notation.outline_pieces_with(shown_reader(), strokes)
 }
 
 /// Keys spelled short that were read outside the files [`shown`] learns from (the backups, read a
@@ -918,11 +996,10 @@ pub fn learn_key(key: &str) {
     }
 }
 
-/// One stroke as a person reads it: short when it is a one-stroke outline whose split is known,
-/// else raw (see [`outline`]).
+/// One stroke as a person reads it: as a one-stroke outline (see [`outline`]).
 #[must_use]
 pub fn stroke(stroke: Stroke) -> String {
-    shown().outline(&[stroke])
+    shown().outline_with(shown_reader(), &[stroke])
 }
 
 /// An outline held as raw text (a dictionary key, a line of a file) as a person reads it; text that
@@ -1389,8 +1466,12 @@ pub fn measure(
         let own: Vec<String> = outline.iter().zip(runs).map(|(&s, runs)| assemble(s, runs, &notation.middle)).collect();
         let own = own.join("/");
         let raw = crate::stroke::render_outline(outline);
-        // Known with no group at all: written raw either way, so not listed
+        // Known with no group at all: written raw, listed where the table would group its keys
+        // (`orb` is O R B, not the `OŠ` the table reads)
         if own == raw {
+            if notation.table_outline(outline) != raw {
+                notation.outlines.insert(raw, own);
+            }
             continue;
         }
         if own == notation.table_outline(outline) {
@@ -1486,6 +1567,9 @@ fn compose_backups(notation: &mut Notation, agree: &mut BTreeSet<String>, known:
         count += 1;
         pieces.insert(bits, texts);
         if own == raw {
+            if notation.table_outline(outline) != raw {
+                notation.outlines.insert(raw, own);
+            }
             continue;
         }
         if own == notation.table_outline(outline) {
@@ -1671,8 +1755,9 @@ mod tests {
         let public = crate::stroke::parse_raw_outline("PUBLG").unwrap();
         assert!(shown().known("PUBLG"), "public's split is known");
         assert_eq!(shown().parse_outline(&outline(&public)), Some(public));
-        // `enemy` `TPHAEPL` is a brief whose `AE` writes no vowel the rules know: raw
-        assert_eq!(short_of("TPHAEPL"), "TPHAEPL");
+        // `enemy` `TPHAEPL` is a brief whose `AE` writes no vowel the rules know: its split is not
+        // known, so it is written as the table reads its keys
+        assert_eq!(short_of("TPHAEPL"), "NAEM");
     }
 
     /// The recorded split of a brief the rules wrote by a step that keeps its sounds: Plover's
@@ -1698,7 +1783,7 @@ mod tests {
         assert_eq!(n.outline(&night), "NĪT");
         assert!(!n.known("TPHO"));
         assert_eq!(n.key_with(&n.reader(), &night), "NĪT");
-        assert_eq!(n.key_with(&n.reader(), &crate::stroke::parse_raw_outline("TPHO").unwrap()), "TPHO");
+        assert_eq!(n.key_with(&n.reader(), &crate::stroke::parse_raw_outline("TPHO").unwrap()), "NO", "unknown: the table's reading");
         // The global reader takes both forms once the table is made
         assert_eq!(crate::stroke::parse_outline("NĪT/+-G"), crate::stroke::parse_raw_outline("TPHAOEUT/+-G"));
         assert_eq!(crate::stroke::parse_outline("TPHAOEUT"), Some(night));
@@ -1716,9 +1801,9 @@ mod tests {
         assert_eq!(n.stroke(s("TPHROUR")), "FLOUR");
         assert_eq!(n.stroke(s("TPHAEPL")), "NAEM");
         assert!(measured.known > 1000, "{}", measured.known);
-        // `orb` is O, R and B, not the SH of `-RB`: known with no group, so written raw and not
-        // listed
-        assert!(!n.outlines.contains_key("ORB"));
+        // `orb` is O, R and B, not the SH of `-RB`: known with no group, so written raw, and listed
+        // (as itself) since the table would group its keys
+        assert_eq!(n.outlines.get("ORB").map(String::as_str), Some("ORB"));
         assert_eq!(n.outline(&[s("ORB")]), "ORB");
         assert_eq!(n.stroke(s("ORB")), "OŠ", "the table alone");
         // No alias is only its keys' own letters, and `tax` reads as the table writes it
@@ -1758,16 +1843,20 @@ mod tests {
         }
         // The generator recorded `notation`'s split: its T struck inside the -GS of the *shun*
         // after it is written with it (`TŠN`); `nature`'s TPHRAEUFP, a brief with an R no sound
-        // before the vowel has, stays raw
+        // before the vowel has, is written as the table reads it
         assert_eq!(outline_of(n, "TPHAEUGTS"), "NĀTŠN");
-        assert_eq!(outline_of(n, "TPHRAEUFP"), "TPHRAEUFP");
-        // A brief's split is not known: raw, though the table would name it
+        assert_eq!(outline_of(n, "TPHRAEUFP"), n.table_outline(&outline("TPHRAEUFP")));
+        assert_ne!(outline_of(n, "TPHRAEUFP"), "TPHRAEUFP");
+        // A brief's split is not known: written as the table reads its keys all the same
         assert!(!n.known("TPHAEPL"));
-        assert_eq!(outline_of(n, "TPHAEPL"), "TPHAEPL");
+        assert_eq!(outline_of(n, "TPHAEPL"), "NAEM");
         assert_eq!(n.table_outline(&outline("TPHAEPL")), "NAEM");
-        assert_eq!(outline_of(n, "-S"), "-S", "`yes`, a brief");
-        // A stroke no entry has stays raw
-        assert_eq!(outline_of(n, "TPHAOEUTS/TKPWAOEUT"), "TPHAOEUTS/TKPWAOEUT");
+        assert_eq!(outline_of(n, "-S"), "-S", "`yes`, a brief: no alias names a single key");
+        // A stroke no entry has, and a join's stroke: the table's reading
+        assert_eq!(outline_of(n, "TPHAOEUTS/TKPWAOEUT"), "NĪTS/GĪT");
+        assert_eq!(outline_of(n, "+TKU"), "+DU");
+        assert_eq!(outline_of(n, "TKPWR-P"), "GR-P");
+        assert_eq!(outline_of(n, "TP-BT"), "F-BT");
         // An outline written its own way: `orb` is O R B, not the SH the table reads `-RB` as
         assert_eq!(outline_of(n, "ORB"), "ORB");
         assert_eq!(n.stroke(s("ORB")), "OŠ");
@@ -1798,6 +1887,7 @@ mod tests {
     #[test]
     fn every_stroke_written_reads_back_as_itself() {
         let n = shown();
+        let reader = n.reader();
         let mut state = 0x2545_f491_u32;
         for _ in 0..20_000 {
             state ^= state << 13;
@@ -1810,6 +1900,8 @@ mod tests {
             }
             let text = n.stroke(Stroke(bits));
             assert_eq!(n.parse_stroke(&text), Some(Stroke(bits)), "{text}");
+            let written = n.stroke_with(&reader, Stroke(bits));
+            assert_eq!(n.parse_stroke_with(&reader, &written), Some(Stroke(bits)), "{written}");
             let pieces: String = n.pieces(Stroke(bits)).into_iter().map(|p| p.text).collect();
             assert_eq!(pieces, text);
         }
@@ -1817,19 +1909,42 @@ mod tests {
         for (raw, short) in &n.outlines {
             let strokes = crate::stroke::parse_outline(raw).expect("raw");
             assert_eq!(n.parse_outline(short).as_ref(), Some(&strokes), "{raw} {short}");
-            let pieces = n.outline_pieces(&strokes);
+            let pieces = n.outline_pieces_with(&reader, &strokes);
             let text = pieces.iter().map(|p| p.iter().map(|p| p.text.as_str()).collect::<String>()).collect::<Vec<_>>().join("/");
             assert_eq!(&text, short);
         }
+    }
+
+    /// Where the table's reading of a stroke reads back as other keys (its tokens side by side
+    /// spell a longer alias), another grouping by the aliases that reads back is written; raw only
+    /// where none does.
+    #[test]
+    fn a_stroke_the_table_misreads_is_spelled_another_way() {
+        let r = |keys: &str| s(keys).0;
+        let mut n = Notation { right: vec![(r("-BG"), "K".to_owned()), (r("-FPL"), "KS".to_owned())], ..Notation::default() };
+        let reader = n.reader();
+        assert_eq!(n.stroke(s("-BGS")), "-KS", "the table's reading");
+        assert_eq!(n.parse_stroke_with(&reader, "-KS"), Some(s("-FPL")), "reads as other keys");
+        assert_eq!(n.stroke_with(&reader, s("-BGS")), "-BGS", "no other spelling reads back: raw");
+        n.right.push((r("-GS"), "Q".to_owned()));
+        let reader = n.reader();
+        assert_eq!(n.stroke_with(&reader, s("-BGS")), "-BQ");
+        assert_eq!(n.key_with(&reader, &[s("-BGS"), s("-BG")]), "-BQ/-K");
+        let pieces = n.outline_pieces_with(&reader, &[s("-BGS")]);
+        assert_eq!(pieces[0].iter().map(|p| p.text.as_str()).collect::<String>(), "-BQ");
     }
 
     #[test]
     fn the_file_reads_back_as_the_table_it_was_written_from() {
         let n = shown();
         let back = Notation::from_json(&n.to_json()).expect("json");
-        // The table only: the spellings are the dictionary keys, not the file
+        // The table, and the known splits that are a key each where the table would group the
+        // keys (`ORB`): the other spellings are the dictionary keys, not the file
         assert_eq!((&back.left, &back.right, &back.middle), (&n.left, &n.right, &n.middle));
-        assert!(back.outlines.is_empty() && back.agree.is_empty());
+        let plain: BTreeMap<String, String> = n.outlines.iter().filter(|(raw, short)| raw == short).map(|(r, s)| (r.clone(), s.clone())).collect();
+        assert!(plain.contains_key("ORB"), "orb is O R B");
+        assert_eq!(back.outlines, plain);
+        assert!(back.agree.is_empty());
         // An alias keymux would drop is dropped here too
         let odd = Notation::from_json(r#"{"left": {"TPH": "N", "PW": "N", "TK": "DA", "HR": "l"}, "right": {"PB": "N"}}"#).expect("json");
         assert_eq!(odd.left.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>(), ["L", "N"]);

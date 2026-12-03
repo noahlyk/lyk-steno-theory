@@ -49,7 +49,7 @@ function piecesEl(pieces) {
 }
 
 /** An outline (`TKOG/+-Z`, raw as the pages and data hold it) as its strokes in a row, divided by a thin rule, in
- *  lyk's notation: short where its split is known, else raw; the text if it is not an outline. */
+ *  lyk's notation: its known split, else as the table reads its keys; the text if it is not an outline. */
 export function outlineEl(text) {
   const pieces = outlinePieces(text);
   if (!pieces) return el('span', { class: 'outline outline--raw' }, text);

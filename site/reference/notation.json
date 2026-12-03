@@ -1,7 +1,7 @@
 {
  "id": "notation",
  "title": "Short notation",
- "goal": "How keymux, lyk and this site write a stroke for people, and how lyk's dictionary keys are spelled: a group of keys whose sound the generator recorded as the standard letter for it, every other stroke as raw keys; and how both forms are read back.",
+ "goal": "How keymux, lyk and this site write a stroke for people, and how lyk's dictionary keys are spelled: every stroke with the aliases, a known split as the generator recorded it, any other stroke as the table reads its keys, raw only where no alias spelling reads back; and how both forms are read back.",
  "blocks": [
   {
    "t": "h",
@@ -9,7 +9,7 @@
   },
   {
    "t": "p",
-   "x": "**A group of keys is written as one symbol only where its split is known.** The generator records, as it writes each outline, which keys wrote which of its word's sounds ([how](#/ref/notation/how-the-split-is-recorded)), and the dictionary files spell every outline whose split is known in this notation, so the key itself is the split: [[night|TPHAOEUT]] is `NĪT`, [[flower|TPHROUR]] (folded) `FLOUR`, [[nature|TPHAEUFP]] `NĀČ`, [[much|UFP]] (a brief the rules write) `UČ`, [[narrates|TPHRA*EUTS]] (a short form, its `TPHR` the N and R it is) `NRĀ*TS`, [[notation|TPHAEUGTS]] (its `T` struck inside the `-GS` of the *shun* it comes before) `NĀTŠN`, [[seems|SAOEPLS]] (Plover's brief, the rules' `SAOEPLZ` with its `-Z` struck `-S`) `SĒMS`. Every other stroke is written raw, a key each, because a guess at its split could be wrong: [[enemy|TPHAEPL]] (a brief whose `AE` writes no vowel lyk's tables know) stays `TPHAEPL`. Input takes both forms."
+   "x": "**Every stroke is written with the aliases.** Where its split is known, as it splits: the generator records, as it writes each outline, which keys wrote which of its word's sounds ([how](#/ref/notation/how-the-split-is-recorded)), and the dictionary key is that split: [[night|TPHAOEUT]] is `NĪT`, [[flower|TPHROUR]] (folded) `FLOUR`, [[nature|TPHAEUFP]] `NĀČ`, [[much|UFP]] (a brief the rules write) `UČ`, [[narrates|TPHRA*EUTS]] (a short form, its `TPHR` the N and R it is) `NRĀ*TS`, [[notation|TPHAEUGTS]] (its `T` struck inside the `-GS` of the *shun* it comes before) `NĀTŠN`, [[seems|SAOEPLS]] (Plover's brief, the rules' `SAOEPLZ` with its `-Z` struck `-S`) `SĒMS`. Every other stroke is written **as the table reads its keys** (the rule under [symbols](#/ref/notation/symbols)): [[enemy|TPHAEPL]] (a brief whose `AE` writes no vowel lyk's tables know) is `NAEM`, a stroke no entry has such as `TKPWR-P` is `GR-P`, a join's `+TKU` is `+DU`. That is a reading of the keys, not a claim about the word's sounds: `TPHR` reads `FL` there even in a brief whose *n* and *r* it strikes. **Raw only where no spelling with the aliases reads back as the same keys**: a stroke of single keys with no group (`-S`, `KAT`, which are their own letters anyway), and a known split that is a key each where the table would group them (*orb*, `ORB`, its O, R and B, not the table's `OŠ`). Where the table's own reading would read back as other keys, the stroke is written in the shortest other grouping of the aliases that reads back. Input takes both forms."
   },
   {
    "t": "table",
@@ -40,14 +40,24 @@
      "the solver reports the groups it used ([below](#/ref/notation/the-solver-s-split))"
     ],
     [
-     "any other brief (its keys are not its sounds), a phrasing-grammar stroke, the name lane, the reserved strokes",
-     "raw",
-     "nothing says how its keys split"
+     "any other brief (its keys are not its sounds), a phrasing-grammar stroke, the name lane",
+     "as the table reads its keys",
+     "nothing says how its keys split, so the keys are read as the table groups them"
     ],
     [
-     "a stroke no entry has, a misstroke, a run the solver cannot read",
+     "a stroke no entry has, a misstroke, a run the solver reads with no report",
+     "as the table reads its keys",
+     "the same (keymux: the notation file's `\"unknown\": \"table\"`)"
+    ],
+    [
+     "a known split that is a key each where the table would group the keys (*orb*: O, R, B)",
      "raw",
-     "nothing says how its keys split"
+     "its split; listed in the notation file's `outlines` (`\"ORB\": \"ORB\"`), since a raw key cannot say so"
+    ],
+    [
+     "the reserved strokes (`01-lyk-commands.json`, `03-lyk-punctuation.json`, `04-lyk-emilys-modifiers.json`)",
+     "their keys as the hand-written files give them, shown as the table reads them",
+     "hand-written, read raw first"
     ],
     [
      "Plover's and Lapwing's outlines (in `lyk lookup` and `quote`)",
@@ -67,7 +77,7 @@
     "**A single key is its own letter, whatever sound it writes**: the `-S` of *seems* writes its *z* and is `S` (`SĒMS`), the `-D` of a past tense that sounds *t* is `D`, the `-G` of *-ing* is `G`, the `-F` of *have* is `F`. A symbol names a group of keys, never a sound one key happens to make.",
     "**A chord of several keys is its symbol** where the table has one (`-PB` `N`, `-GS` `ŠN`), else the letters of the sounds it writes (`-FT` for *st*: `ST`), else its keys as the table reads them.",
     "**A chord struck around another** (its keys on both sides of a key of another group: `-GS` around the `-T` of *notation*) is written as the cluster symbol of the two together where there is one (`-GTS` `TŠN`, so `NĀTŠN`, the sounds in the order they are said); with none, each group by its lowest key (the outer one first).",
-    "**Reading never depends on the order**: a hand's text is read as a set of tokens, each a set of keys, so `NĀTŠN` and `NĀŠNT` are the same stroke. A spelling that would read back as other keys is not used: the outline is written raw."
+    "**Reading never depends on the order**: a hand's text is read as a set of tokens, each a set of keys, so `NĀTŠN` and `NĀŠNT` are the same stroke. A spelling that would read back as other keys is not used: the stroke is written in another grouping of the aliases that reads back, raw only where none does."
    ]
   },
   {
@@ -76,14 +86,14 @@
   },
   {
    "t": "p",
-   "x": "`build` writes every dictionary key in this notation where the outline's split is known (`\"NĪT\": \"night\"`, `\"NRĀ*TS\": \"narrates\"`, `\"FLOUR\": \"flower\"`) and raw where it is not (`\"-S\": \"yes\"`): the key's spelling is the split, so no list of known outlines ships beside the files. `.keymux-notation.json` holds only the symbol table and `\"spelled\": \"keys\"`, which tells keymux to read the keys of the dictionaries beside it with the table (a 4 KB file). `build` checks that every key reads back as exactly its outline, raw notation first, and that no two keys read as one outline; keymux and the tools read the keys the same way (see [build and files](#/ref/build-and-files/the-dictionary-files))."
+   "x": "`build` writes every dictionary key in this notation: its known split (`\"NĪT\": \"night\"`, `\"NRĀ*TS\": \"narrates\"`, `\"FLOUR\": \"flower\"`), else the table's reading of its keys (`\"NAEM\": \"enemy\"`), raw only where no alias spelling reads back (`\"-S\": \"yes\"`). The name lane's keys too (`03-lyk-names*.json`). The key's spelling is the split where one is known, so no list of known outlines ships beside the files. `.keymux-notation.json` holds the symbol table, `\"spelled\": \"keys\"` (keymux reads the keys of the dictionaries beside it with the table), `\"unknown\": \"table\"` (keymux writes any stroke no key spells and no plugin splits as the table reads it, not a key each) and `outlines` for the known splits that are a key each where the table would group the keys (`\"ORB\": \"ORB\"`). `build` checks that every key reads back as exactly its outline, raw notation first, and that no two keys read as one outline; keymux and the tools read the keys the same way (see [build and files](#/ref/build-and-files/the-dictionary-files))."
   },
   {
    "t": "list",
    "items": [
     "**Why.** What a stroke is written as and what the dictionary says it is are one thing: a learner reading a file, keymux's tape, its lookup, its keyboard diagram and this site all show the key as written, and nothing has to be kept in step beside it.",
     "**Plover cannot read the files as they are**: it knows raw notation only. `lyk build --raw` writes every key raw (`TPHAOEUT`), for Plover or any program that needs Plover's notation. typeladder's `lyk.codes.json` stays raw (it is written from the dictionary in memory, not from the files; typeladder would need the symbol table to read short keys).",
-    "**Stays raw**: the reserved-stroke files (`01-lyk-commands.json`, `03-lyk-punctuation.json`, `04-lyk-emilys-modifiers.json`, hand-written), the name lane (`03-lyk-names*.json`: its outlines are not recorded yet), a brief whose keys are not its sounds, and `build --raw`."
+    "**Stays raw**: the reserved-stroke files (`01-lyk-commands.json`, `03-lyk-punctuation.json`, `04-lyk-emilys-modifiers.json`, hand-written), a stroke no alias spelling reads back as (`-S`), a known split that is a key each (`ORB`), and `build --raw`."
    ]
   },
   {
@@ -539,10 +549,10 @@
   {
    "t": "list",
    "items": [
-    "**lyk.** `lookup`/`keys`/`resolve` (lyk's column only, each group coloured by hand; dim for a solver read), `explain`, `quote`, `paths`, `family`, `ergonomics` (with the keys beside a short form), `mistakes` (the report; the tape is read in either form), `verify-lookup`, `build --report` and `solve --tape`. All through one function, `notation::outline`, reading the symbol table in `out/lyk/.keymux-notation.json` and the spelled keys of the dictionary files beside it, a backup's as a lookup reads it (before any build: the built-in rules' table, every stroke raw).",
-    "**This site.** Chips, tables, Lookup and the hover board's label (`data/notation.json`: the same table, and the spelled keys of the outlines the site shows, by their raw outline).",
-    "**keymux.** Reads the dictionary keys with the file `deploy` ships beside them, and writes each outline as its key spells it: the tape (overlay and file), the live lookup, `{:outline:...}` and the keyboard diagram; without the file everything is Plover's notation. The diagram draws every key on its own unless the stroke's split is known; a known group lights as one block labelled with its symbol (`Ī` across the four thumb keys, `Š` over `-RB`), the star beside it.",
-    "**Stays raw** (read by programs): typeladder's `lyk.codes.json`, the name lane files, the solver plugin, `mistakes --json` and `--drill`, `solve --misses`, the site's `data/` files and page sources (the tools read the dictionary keys back to raw with `tools/notation.py`), and every key `lyk build --raw` writes."
+    "**lyk.** `lookup`/`keys`/`resolve` (lyk's column only, each group coloured by hand; dim for a solver read), `explain`, `quote`, `paths`, `family`, `ergonomics` (with the keys beside a short form), `mistakes` (the report; the tape is read in either form), `verify-lookup`, `build --report` and `solve --tape`. All through one function, `notation::outline`, reading the symbol table in `out/lyk/.keymux-notation.json` and the spelled keys of the dictionary files beside it, a backup's as a lookup reads it (before any build: the built-in rules' base table).",
+    "**This site.** Chips, tables, Lookup and the hover board's label (`data/notation.json`: the same table, and the spelled keys of the outlines the site shows that the table would write another way, by their raw outline).",
+    "**keymux.** Reads the dictionary keys with the file `deploy` ships beside them, and writes each outline as its key spells it, and any stroke no key spells (a misstroke, a stroke with no translation, a solver read with no report) as the table reads it: the tape (overlay and file), the live lookup, `{:outline:...}` and the keyboard diagram; without the file everything is Plover's notation. The diagram lights each group of the stroke as written as one block labelled with its symbol (`Ī` across the four thumb keys, `Š` over `-RB`), the star beside it; a key in no group stands alone.",
+    "**Stays raw** (read by programs): typeladder's `lyk.codes.json`, the solver plugin, `mistakes --json` and `--drill`, `solve --misses`, the site's `data/` files and page sources (the tools read the dictionary keys back to raw with `tools/notation.py`), and every key `lyk build --raw` writes."
    ]
   },
   {
@@ -551,7 +561,7 @@
   },
   {
    "t": "p",
-   "x": "A word the [solver](#/ref/fallback) reads is shown split as the solver read it: keymux asks the plugin's `groups` export right after a reading, and the plugin reads the run again with tracing on (each position in the beam keeps which reading of which stroke it came through), then reports, for each stroke, the chords of two keys or more and the vowel chord that wrote one sound. It costs nothing until keymux asks (the solver's own timing is unchanged: 2 ms a run on average, 6 ms at the 99th percentile), and a report about as much as one fresh reading (2-4 ms). A stroke the reading took whole (a known outline, a suffix chord) has no groups; a run with nothing close enough (the keys read back), a name, a lock or a late star reports nothing, and stays raw. `lyk solve OUTLINE` prints the groups."
+   "x": "A word the [solver](#/ref/fallback) reads is shown split as the solver read it: keymux asks the plugin's `groups` export right after a reading, and the plugin reads the run again with tracing on (each position in the beam keeps which reading of which stroke it came through), then reports, for each stroke, the chords of two keys or more and the vowel chord that wrote one sound. It costs nothing until keymux asks (the solver's own timing is unchanged: 2 ms a run on average, 6 ms at the 99th percentile), and a report about as much as one fresh reading (2-4 ms). A stroke the reading took whole (a known outline, a suffix chord) has no groups of its own: where it has two keys or more of a hand or of the vowels, the run reports nothing (`TKPWR-P` read as *group*), since a stroke with no groups would be written a key each; that run, a run with nothing close enough (the keys read back), a name, a lock or a late star reports nothing, and is written as the table reads its keys (`GR-P`). `lyk solve OUTLINE` prints the groups."
   },
   {
    "t": "h",
@@ -563,61 +573,76 @@
   },
   {
    "t": "p",
-   "x": "Coverage: 124,004 of the 172,132 generated outlines `deploy` ships (72%) have a known split, up from 97,143 (56%) when the split was only attributed after the build; of the 25,430 briefs, 12,056 are written short. 27,126 shipped outlines are known only because their split was recorded (by what the tables miss in them: a key written for a sound its letter is not 11,724 (`S` as *z* 6,892, `F` as *v* 2,143, `Z` as *s* 1,114, `G` as *ng* 1,088, `T` as *d* 966, `D` as *t* 501, `T` or `D` as *th* 217, `G` as *k* 31), a chord struck around another 5,919, a stroke with no vowel keys 3,954, an attribution the tables found ambiguous 8,497; an outline may count twice). The keys spelled short, of the keys the table would write with a group:"
+   "x": "Coverage: 124,004 of the 172,132 generated outlines `deploy` ships (72%) have a known split, up from 97,143 (56%) when the split was only attributed after the build; of the 25,430 briefs, 12,056 are written short. 27,126 shipped outlines are known only because their split was recorded (by what the tables miss in them: a key written for a sound its letter is not 11,724 (`S` as *z* 6,892, `F` as *v* 2,143, `Z` as *s* 1,114, `G` as *ng* 1,088, `T` as *d* 966, `D` as *t* 501, `T` or `D` as *th* 217, `G` as *k* 31), a chord struck around another 5,919, a stroke with no vowel keys 3,954, an attribution the tables found ambiguous 8,497; an outline may count twice). Every other outline is written as the table reads its keys, so a key is raw only where no alias or vowel mark applies to it (a key each, `KAT`, `-S`, a join of such strokes) or its known split is a key each where the table would group the keys (`ORB`). Keys with at least one alias letter or vowel mark (the key is not raw notation):"
   },
   {
    "t": "table",
    "head": [
     "File",
-    "Spelled short",
-    "Before (attributed after the build)"
+    "With an alias",
+    "Before (a known split only)"
    ],
    "rows": [
     [
      "`02-lyk-words.json`",
-     "42,522 of 58,052 (73%)",
-     "36,966 of 57,125 (65%)"
+     "56,620 of 62,869 (90%)",
+     "42,234 (67%)"
     ],
     [
      "`02-lyk-short.json`",
-     "48,700 of 53,250 (91%)",
-     "35,863 of 52,391 (68%)"
+     "51,774 of 54,842 (94%)",
+     "48,092 (88%)"
     ],
     [
      "`02-lyk-alternates.json`",
-     "4,157 of 4,368 (95%)",
-     "4,100 of 4,353 (94%)"
+     "4,365 of 4,474 (98%)",
+     "4,159 (93%)"
     ],
     [
      "`02-lyk-extras.json`",
-     "11,835 of 31,001 (38%)",
-     "9,003 of 30,524 (29%)"
+     "29,008 of 31,788 (91%)",
+     "10,258 (32%)"
     ],
     [
      "`02-lyk-phrases.json`",
-     "1,358 of 6,503 (21%)",
-     "1,199 of 6,362 (19%)"
+     "6,647 of 7,456 (89%)",
+     "1,438 (19%)"
     ],
     [
      "`02-lyk-phrasing.json`",
-     "8 of 6,875",
-     "8 of 6,875"
+     "5,833 of 6,418 (91%)",
+     "8 (0.1%)"
+    ],
+    [
+     "`02-lyk-memorized.json`",
+     "614 of 805 (76%)",
+     "541 (67%)"
+    ],
+    [
+     "`02-lyk-suffixes.json`",
+     "26 of 41",
+     "0"
+    ],
+    [
+     "`03-lyk-names.json`, `03-lyk-names-borrowed.json`",
+     "91,990 of 96,050 (96%)",
+     "0 (raw)"
+    ],
+    [
+     "every shipped file",
+     "246,877 of 264,743 (93%)",
+     "106,730 (40%)"
     ],
     [
      "`02-lyk-backups.json` (not shipped)",
-     "2,858,198 of 4,822,787 (59%)",
-     "43,912 of 4,811,411 (1%)"
-    ],
-    [
-     "`03-lyk-names*.json`, `02-lyk-suffixes.json`",
-     "none (raw)",
-     "none"
+     "4,812,564 of 5,033,774 (96%)",
+     "2,873,982 (57%)"
     ]
    ]
   },
   {
    "t": "p",
-   "x": "The shipped files are 7.8 MB with their keys spelled (10.9 MB before, the 2.8 MB list of known outlines gone). keymux reads lyk's 270,000 shipped entries in about 0.38 s (0.30 s with raw keys; a cached start is unchanged), and its notation with the 113,000 spelled outlines in about 0.3 s and 16 MB (0.07 s and 17 MB before); the overlay's copy of it is 2.7 MB."
+   "x": "Of the 17,866 shipped keys still raw, 15,882 have no group a symbol or mark names, and 1,984 are known splits that are a key each where the table would group the keys (listed in the notation file's `outlines`, 12,046 with the backups); none is raw because no spelling with the aliases reads back. 20,449 shipped keys are spelled another way than the table writes them (their known split); the rest are the table's own writing. The shipped files are 7.3 MB with every key spelled (7.6 MB with only the known splits spelled, 10.9 MB with the list of known outlines before that). keymux keeps as an entry only a key the table would write another way (`\"unknown\": \"table\"`): reading the shipped files' notation takes about 0.4 s and 3 MB for those 32,495 outlines (113,000 and 16 MB before), and the overlay's copy of it is 0.8 MB (2.7 MB before)."
   },
   {
    "t": "h",

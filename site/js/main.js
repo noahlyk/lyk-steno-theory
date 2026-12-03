@@ -38,7 +38,7 @@ function setNav(name) {
   }
 }
 
-// lyk's notation, loaded once before the first page: outlines show short where their split is known
+// lyk's notation, loaded once before the first page: every outline shows in it (its known split, else the table's reading)
 let notationReady = null;
 const loadNotation = () => (notationReady ??= notation().then(setNotation, () => setNotation(null)));
 

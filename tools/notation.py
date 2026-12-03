@@ -1,6 +1,6 @@
 """lyk's short notation read in Python, for the tools: the dictionary files' keys are spelled short
-where the split is known (`"NĪT": "night"`), raw where it is not, and the tools work on raw
-outlines. The same reading as `src/notation.rs` (`Notation::parse_stroke`) and `site/js/notation.js`:
+(`"NĪT": "night"`, `"NAEM": "enemy"`), raw only where no spelling with the aliases reads back,
+and the tools work on raw outlines. The same reading as `src/notation.rs` (`Notation::parse_stroke`) and `site/js/notation.js`:
 text that is exactly raw notation of what it parses to is raw; otherwise the short form (`+`, `~`
 and `#` anywhere, the left hand up to the first vowel symbol, vowel key, star or `-`, the vowel
 part, then the right hand, each part read greedily, longest token first); otherwise raw read

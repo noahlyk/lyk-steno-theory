@@ -303,8 +303,21 @@ pub fn generate(setup: &Setup, entries: &[Entry], names: &[Name]) -> Result<Lane
 
 /// Write the lane's two files into `dir`. Returns whether each changed.
 pub fn write(lane: &Lane, dir: &Path) -> Result<(bool, bool)> {
-    let own = crate::output::write_if_different(&dir.join(FILE), serde_json::to_string_pretty(&lane.own)?.as_bytes())?;
-    let borrowed = crate::output::write_if_different(&dir.join(BORROWED_FILE), serde_json::to_string_pretty(&lane.borrowed)?.as_bytes())?;
+    write_spelled(lane, dir, &render_outline)
+}
+
+/// [`write`], each key spelled by `spell` (`build`: the short notation, as the other dictionary
+/// files are: `crate::notation::Notation::key_with`). A key that is not raw notation is kept as
+/// it is.
+pub fn write_spelled(lane: &Lane, dir: &Path, spell: &dyn Fn(&[Stroke]) -> String) -> Result<(bool, bool)> {
+    let spelled = |map: &BTreeMap<String, String>| -> BTreeMap<String, String> {
+        map.iter()
+            .map(|(key, word)| (crate::stroke::parse_raw_outline(key).map_or_else(|| key.clone(), |strokes| spell(&strokes)), word.clone()))
+            .collect()
+    };
+    let own = crate::output::write_if_different(&dir.join(FILE), serde_json::to_string_pretty(&spelled(&lane.own))?.as_bytes())?;
+    let borrowed =
+        crate::output::write_if_different(&dir.join(BORROWED_FILE), serde_json::to_string_pretty(&spelled(&lane.borrowed))?.as_bytes())?;
     Ok((own, borrowed))
 }
 

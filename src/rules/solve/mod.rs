@@ -1129,7 +1129,11 @@ mod tests {
         // A vowel chord is a group (`AOEU`, Ī)
         let groups = model.groups_after("TPHAOEUT/+-L", "", false).expect("groups");
         assert!(groups[0].contains(&keys("AOEU")) && groups[0].contains(&keys("TPH")), "{groups:?}");
-        // Nothing the solver reads close enough: nothing known, the keys stay raw
+        // A stroke the reading took whole with keys a table could group (a known outline, a
+        // two-key suffix chord): no report, so keymux writes the run as the table reads it
+        let whole = model.groups_after("TPHAOEUT/+-PLT", "", false);
+        assert_eq!(whole, None, "`-PLT` taken whole");
+        // Nothing the solver reads close enough: nothing known, written as the table reads the keys
         assert_eq!(model.groups_after("STKPWHRAO*EUFRPBLGTSDZ", "", false), None);
         // keymux's bits: one lower, `S` its bit 0
         assert_eq!(super::core::to_host(keys("S")), 1);

@@ -1,6 +1,7 @@
 // lyk's short notation on the site: how an outline is written for people (`TPHRAOEUT` is `FLĪT`),
-// and read back. Only an outline whose split is known (lyk wrote it from its sounds, or lists it
-// written its own way) is short; any other (a brief, a stroke no entry has) is raw, a key each. The same table keymux and the `lyk` CLI use, written by
+// and read back. An outline whose split is known is written as it splits (the data lists those
+// the table would write another way); any other (a brief, a stroke no entry has) as the table reads its keys (`TPHAEPL` is
+// `NAEM`), raw only where that would read back as other keys. The same table keymux and the `lyk` CLI use, written by
 // `lyk build` (`out/lyk/.keymux-notation.json`) and copied to `data/notation.json` by
 // `tools/site_data.py`; the rules mirror `src/notation.rs` (and keymux's `steno/notation.rs`).
 // Page sources and data files stay in raw notation: only what is shown is short. Pure, no DOM.
@@ -102,7 +103,7 @@ export function rawPieces(bits) {
   return [...rawText(bits)].map((c) => ({ text: c, keys: c === '-' ? 0 : c === '+' ? JOIN : c === '~' ? SPELL : keys.shift() ?? 0 }));
 }
 
-/** Whether a raw outline's split is known: written its own way, or split by its sounds as the table writes it. */
+/** Whether a raw outline is listed: written its own way, or split by its sounds as the table writes it. */
 export const known = (raw) => !!table && (table.outlines.has(raw) || table.agree.has(raw));
 
 /** One stroke (bits) as the pieces the table writes it in: `{text, keys}`, keys 0 for the `-` that only parts the hands. */
@@ -127,18 +128,24 @@ export function strokePieces(bits) {
   return out;
 }
 
-/** An outline (raw text) as each stroke's pieces: one written its own way as its own text reads, one whose split
- *  agrees with the table by the table, any other raw, a key a piece. */
+/** One stroke (bits) as the table writes it where that reads back as the same keys, else raw, a key a piece. */
+function checkedPieces(bits) {
+  const pieces = strokePieces(bits);
+  return parseStrokeBits(pieces.map((p) => p.text).join('')) === bits ? pieces : rawPieces(bits);
+}
+
+/** An outline (raw text) as each stroke's pieces: one written its own way as its own text reads, any other stroke by
+ *  stroke as the table writes it (raw only where that reads back as other keys). */
 export function outlinePieces(raw) {
   const strokes = raw.split('/').map(rawBits);
   if (strokes.some((s) => s === null)) return null;
-  if (!known(raw)) return strokes.map(rawPieces);
+  if (!table) return strokes.map(rawPieces);
   const own = table.outlines.get(raw);
   if (own) {
     const parts = own.split('/').map(readShort);
     if (parts.length === strokes.length && parts.every((p, i) => p && p.reduce((a, x) => a | x.keys, 0) === strokes[i])) return parts;
   }
-  return strokes.map(strokePieces);
+  return strokes.map(checkedPieces);
 }
 
 /** A raw outline as people read it; text that is no outline comes back as it is. */

@@ -127,7 +127,7 @@ pub fn run(setup: &Setup, options: &Options) -> Result<()> {
         let groups = model.groups_after(text, options.after, options.name);
         let took = t.elapsed();
         let shown = groups.as_ref().map_or_else(
-            || "none known: the keys stay raw".to_owned(),
+            || "none known: written as the table reads the keys".to_owned(),
             |strokes| strokes.iter().map(|g| g.iter().map(|&k| crate::stroke::Stroke(k).to_string()).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join(" / "),
         );
         println!("groups: {shown}  ({took:.1?})");

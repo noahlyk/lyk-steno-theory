@@ -3564,3 +3564,23 @@ moved two every-`n`th samples of the solver contract tests onto known cases (the
 capitalized entries (the full run still counts them) and a fixed point that begins a longer entry is
 not tried between runs. What regresses if undone: a family's *-s* member drifts back to a respelled
 or lighter outline unrelated to its root, and a brief root's members go their own way.
+
+## Every outline written with the aliases, the table's reading where the split is not known
+
+The short notation wrote a group of keys as its symbol only where the split was known; every other
+outline (a brief, a phrasing stroke, the name lane, a solver read keymux had no report for, a
+misstroke) was raw, a key each, on the grounds that a guess at its split could be wrong. The typist:
+"lyk has aliases, that's the theme", and "extreme coverage of our dictionary with our key aliases".
+Now every outline is written with them: its known split first, else **the table's reading of its
+keys** (`TPHAEPL` *enemy* is `NAEM`, `+TKU` is `+DU`), else the shortest other grouping of the
+aliases that reads back (where the table's reading would read back as other keys; none in the
+current build), raw only where nothing reads back. This is a reading of the keys, not a claim about
+the sounds. Two things keep it exact: a known split that is a key each where the table would group
+the keys (`ORB` *orb*, not `OŠ`) is listed in the notation file's `outlines`, since a raw key cannot
+say so; and keymux got a generic `"unknown": "table"` option so a stroke no key spells (a misstroke,
+a solver read with no report) is written by the table too instead of a key each. The solver's
+`groups` report now says nothing for a run with a stroke it took whole whose keys a table could
+group (`TKPWR-P` read as *group*): it used to report no groups for it, which keymux wrote raw.
+Checked by building before and after: 0 of 5,298,517 entries changed meaning (every key read back
+to raw); shipped keys with an alias 40% to 93% (106,730 to 246,877 of 264,743). What regresses if
+undone: briefs, phrasing strokes, names and solver reads go back to raw keys.

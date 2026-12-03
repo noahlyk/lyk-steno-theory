@@ -2552,7 +2552,10 @@ impl Model {
     /// How the reading [`Self::answer_after`] gives `outline` split each stroke's keys into sounds:
     /// for each stroke, the key groups (two keys or more) that wrote one sound, and the vowel keys.
     /// A stroke the reading took whole (a known outline, a suffix chord, a misstroke of one) has
-    /// none. `None` when nothing is known: no reading close enough (the keys read back), a name, a
+    /// none of its own: where it has two keys or more of a hand or of the vowels, which keymux would
+    /// otherwise write a key each, nothing is reported for the run, so keymux writes it as an
+    /// outline nothing splits (lyk's notation file: as the table reads its keys, `TKPWR-P` read
+    /// as *group* is `GR-P`). `None` too when nothing is known: no reading close enough (the keys read back), a name, a
     /// spelled run, a run with a lock or a late star in it. The run is read again, tracing which
     /// reading of each stroke the winner came through, so it costs nothing unless asked.
     pub fn groups_after(&self, outline: &str, context: &str, lane: bool) -> Option<Vec<Vec<u32>>> {
@@ -2565,12 +2568,19 @@ impl Model {
         let limit = THRESHOLD + THRESHOLD_PER_STROKE * run.len() as u32;
         let best = self.solve_locked(&mut sc, &run, 1, None, self.context_word(context)).into_iter().next().filter(|r| r.cost <= limit)?;
         let mut groups = vec![Vec::new(); run.len()];
+        let mut traced = vec![false; run.len()];
         let mut at = best.trail;
         while at != NO_BACK {
             let (back, stroke, alt) = sc.trail[at as usize];
             let toks = &sc.alts[stroke as usize][alt as usize].0;
             groups[stroke as usize] = self.groups_of(run[stroke as usize], stroke == 0, toks)?;
+            traced[stroke as usize] = true;
             at = back;
+        }
+        // A stroke taken whole whose keys a table could group: its split is not known
+        let groupable = |s: u32| [LEFT, VOWELS, RIGHT].iter().any(|&part| (s & part).count_ones() >= 2);
+        if run.iter().zip(&traced).any(|(&s, &t)| !t && groupable(s)) {
+            return None;
         }
         Some(groups)
     }

@@ -174,30 +174,27 @@ def write_engine(files, pick, rank):
 
 def write_notation(words, lessons):
     """site/data/notation.json: lyk's short notation (`out/lyk/.keymux-notation.json`, as keymux gets it), for the
-    site to show outlines in (site/js/notation.js). Its outlines whose split is known (`agree`, `outlines`) are cut to
-    the outlines the site shows: the lookup's and every [[word|OUTLINE]] of a page. Any other outline is shown raw."""
+    site to show outlines in (site/js/notation.js), with `outlines`: the outlines the site shows (the lookup's and
+    every [[word|OUTLINE]] of a page) whose dictionary key is not how the table writes them. Every other outline is
+    written as the table reads its keys."""
     table = json.load(open(os.path.join(default_out_dir(), '.keymux-notation.json'), encoding='utf-8'))
     shown = {o for outs in words.values() for o in outs}
     for lesson in lessons:
         shown.update(outline for _, outline, _ in lesson_claims(lesson))
-    # The dictionary keys spell each known split (`role_files` read them back to raw); the site's
-    # own data stays raw, so the spellings of the outlines it shows go beside the table
-    # (in `agree` where the table writes them so, as the site reads it, else in `outlines`)
+    # The dictionary keys spell every outline (`role_files` read them back to raw); the site's own
+    # data stays raw, so the spellings of the outlines it shows that the table would write another
+    # way go beside the table, with the file's own (`ORB`: a key each where the table groups)
     import notation
     reader = notation.Notation(table)
-    agree, own = [], {}
+    own = {raw: short for raw, short in table.get('outlines', {}).items() if raw in shown}
     for raw, key in SPELLED.items():
-        if raw not in shown:
-            continue
-        if '/'.join(reader.table_text(notation.raw_bits(part)) for part in raw.split('/')) == key:
-            agree.append(raw)
-        else:
+        if raw in shown and '/'.join(reader.table_text(notation.raw_bits(part)) for part in raw.split('/')) != key:
             own[raw] = key
-    table['agree'] = sorted(agree)
+    table.pop('agree', None)
     table['outlines'] = own
     with open(os.path.join(SITE, 'data', 'notation.json'), 'w', encoding='utf-8') as f:
         json.dump(table, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-    print(f"notation.json: {len(agree) + len(own)} outlines shown short as their keys spell them ({len(own)} not as the table writes them)")
+    print(f"notation.json: {len(own)} shown outlines written another way than the table writes them; every other one as the table does")
 
 
 def main():

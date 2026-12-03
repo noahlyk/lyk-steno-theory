@@ -138,14 +138,18 @@ const mine = normalise({ v: 1, items: [{ p: 'late', o: ['HRAET'], w: 'late', n: 
 expect('my drills: kept items', JSON.stringify(mine?.items), JSON.stringify([{ p: 'late', o: ['HRAET'], w: 'late', n: 'you often add -T' }]));
 expect('my drills: wrong version', normalise({ v: 2, items: [] }), null);
 
-// lyk's notation (js/notation.js) with the real table: short only where the split is known
+// lyk's notation (js/notation.js) with the real table: a known split as it splits, any other as the table reads it
 setNotation(read('data/notation.json'));
 expect('notation: a sound-built outline is short', shortOutline('TPHRAOEUT'), 'FLĪT');
-expect('notation: a brief stays raw', shortOutline('TPHAEPL'), 'TPHAEPL');
+expect('notation: a brief is written as the table reads it', shortOutline('TPHAEPL'), 'NAEM');
+expect('notation: a stroke no entry has, as the table reads it', shortOutline('TKPWR-P'), 'GR-P');
+expect('notation: a join stroke, as the table reads it', shortOutline('+TKU'), '+DU');
 expect('notation: a short form split by its sounds', shortOutline('TPHRA*EUTS'), 'NRĀ*TS');
 expect('notation: a T struck inside the -GS it comes before is written with it', shortOutline('TPHAEUGTS'), 'NĀTŠN');
 expect('notation: a key whose letter is not its sound stays its key', shortOutline('SAOEPLS'), 'SĒMS');
-expect('notation: an outline written its own way', shortOutline('ORB'), 'ORB');
+// a known split that is a key each where the table would group the keys (`ORB`, not `OŠ`): listed as itself
+const plain = Object.entries(read('data/notation.json').outlines).find(([raw, short]) => raw === short)?.[0];
+expect('notation: a known split that is a key each stays raw', plain && shortOutline(plain), plain);
 expect('notation: a join, each stroke short', shortOutline('A/+KHAOEF'), 'A/+ČĒF');
 expect('notation: a number-key stroke by the table', strokePieces(rawBits('#TPH-PB')).map((p) => p.text).join(''), '#N-N');
 expect('notation: the table names a brief NAEM', strokePieces(rawBits('TPHAEPL')).map((p) => p.text).join(''), 'NAEM');

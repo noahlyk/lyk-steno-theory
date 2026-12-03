@@ -337,8 +337,8 @@ impl View {
     }
 
     /// The outline column of a row for theory `t` and its width on screen: lyk's in the short
-    /// notation where its split is known, else raw ([`crate::notation`]); Plover's and Lapwing's
-    /// raw (their own theories' keys).
+    /// notation, its known split where there is one, else as the table reads its keys
+    /// ([`crate::notation`]); Plover's and Lapwing's raw (their own theories' keys).
     fn outline_cell(self, row: &Row, t: usize) -> (String, usize) {
         let missing = |text: &str, codes: &str| (paint(text, codes, self.color), text.len());
         match &row.cells[t] {
@@ -450,7 +450,7 @@ mod tests {
     }
 
     #[test]
-    fn plain_text_spells_lyks_known_outlines_short_and_the_rest_raw() {
+    fn plain_text_spells_lyks_outlines_short_and_other_theories_raw() {
         let lines = lines("KAT", ALL, false, false);
         assert!(lines[0].starts_with("word") && lines[0].contains("lyk") && !lines[0].contains("plover"));
         assert!(lines[1].starts_with("\"cat\"") && lines[1].contains("KAT"), "{lines:?}");
@@ -461,17 +461,17 @@ mod tests {
         for query in ["FLĪT", "TPHRAOEUT"] {
             assert!(self::lines(query, ALL, false, false)[1].contains("\"flight\""), "{query}");
         }
-        // `nature`: an outline attributed to its sounds, `TPHAEURT` not (raw); its first line is
-        // the memorized `TPHAUR` (`rules/memorized.toml`)
+        // `nature`: an outline attributed to its sounds, `TPHAEURT` not (the table's reading,
+        // `NĀRT`); its first line is the memorized `TPHAUR` (`rules/memorized.toml`)
         let nature = self::lines("nature", ALL, false, false);
         assert!(nature.iter().any(|l| l.split_whitespace().any(|t| t == "NĀČ")), "known from its sounds: {nature:?}");
-        assert!(nature.iter().any(|l| l.split_whitespace().next() == Some("TPHAEURT")), "{nature:?}");
-        // A brief stays raw, and so does a stroke no entry has, though both read as input short
+        assert!(nature.iter().any(|l| l.split_whitespace().next() == Some("NĀRT")), "{nature:?}");
+        // A brief, and a stroke no entry has, are written as the table reads their keys too
         let enemy = self::lines("enemy", ALL, false, false);
-        assert_eq!(enemy[1].split_whitespace().nth(1), Some("TPHAEPL"), "{enemy:?}");
-        assert!(self::lines("NAEM", ALL, false, false)[1].contains("TPHAEPL"));
+        assert_eq!(enemy[1].split_whitespace().nth(1), Some("NAEM"), "{enemy:?}");
+        assert!(self::lines("TPHAEPL", ALL, false, false)[1].contains("NAEM"));
         let miss = self::lines("TPHAOEUTS/TKPWAOEUT", ALL, false, false);
-        assert!(miss[1].contains("TPHAOEUTS/TKPWAOEUT"), "{miss:?}");
+        assert!(miss[1].contains("NĪTS/GĪT"), "{miss:?}");
     }
 
     #[test]
@@ -488,9 +488,9 @@ mod tests {
         assert!(text.contains("\x1b[32mFL\x1b[0m"), "FL (TPHR) green, one piece: {text:?}");
         assert!(text.contains("\x1b[33mĪ\x1b[0m"), "Ī (AOEU) yellow, one piece: {text:?}");
         assert!(text.contains("\x1b[31mT\x1b[0m"), "-T red: {text:?}");
-        // A stroke no entry has: raw, a key a piece
+        // A stroke no entry has: as the table reads it
         let plain = View { show_keys: false, color: false };
-        assert_eq!(plain.outline_cell(&cell("TPHAOEUTS/TKPWAOEUT"), 0).0, "TPHAOEUTS/TKPWAOEUT");
+        assert_eq!(plain.outline_cell(&cell("TPHAOEUTS/TKPWAOEUT"), 0).0, "NĪTS/GĪT");
         assert_eq!(plain.outline_cell(&cell("ORB"), 0).0, "ORB");
     }
 
@@ -541,7 +541,7 @@ mod tests {
             ),
             "{lines:?}"
         );
-        assert!(lines[1].contains("EFB/+-PBTS") && lines[1].contains(" - "), "{lines:?}");
+        assert!(lines[1].contains("EFB/+-NTS") && lines[1].contains(" - "), "{lines:?}");
     }
 
     #[test]
