@@ -222,12 +222,12 @@ describe = "plover"       # 5 keys, SKREU
 # at all, just a different onset shape Plover already lists. (Scores are src/ergonomics.rs's
 # post-keyboard-geometry-revision scale, `cargo run -- ergonomics <outline>` - not the smaller
 # numbers an earlier revision of this comment cited.)
-against = "GEPBS"
+against = "GENS"
 
 # "protect": deployed PREBGT (score 365, a sandwiched-finger gap on the left hand). Plover's own
 # "PHREBGT" (score 302) adds an "H" (7 keys instead of 6) that lets the left index cover both its own
 # rows instead of leaving the ring finger gapped between two mismatched neighbors.
-protect = "PHREBGT"
+protect = "PHREKT"
 
 # "perhaps": deployed PRAPS (score 433, the same STR/SPR-family onset cost as the structural cases
 # below, compounded by its own coda). "PRAPTS" (score 375, 6 keys instead of 5) beats it for the
@@ -290,7 +290,7 @@ found = "-FBD"        # was TPOUPBD, 7 keys -> 3
 believed = "-BLD"     # was PWHREFD, 7 keys -> 3
 believe = "-BL"       # was PHREF, 5 keys -> 2
 "can't" = "*K"       # was KAPBTS, 6 keys -> 3
-means = "-PLS"        # was PHAOES, 6 keys -> 3
+means = "-MS"        # was PHAOES, 6 keys -> 3
 bring = "BR"         # was PWREU, 5 keys -> 3
 thing = "-FRLG"       # was THEUPG, 6 keys -> 4
 thought = "-LGT"      # was THAUT, 5 keys -> 3
@@ -308,15 +308,14 @@ thats = "TAZ"         # the informal spelling, no apostrophe: TA "that" plus -Z;
 # about the word, so these are pinned and nothing generated can move them.
 they = "ÞE"
 their = "ÞAER"
-theirs = "THAERS"
+theirs = "ÞAERS"
 these = "ÞEZ"
 those = "ÞOZ"
 
-# These two also bump another word off the stroke they're pinned to; checked that the bumped
-# word has other legal candidates of its own and doesn't go unresolved - see `docs/decisions.md`
-# for the real before/after of both.
+# This one also bumps another word off its stroke; checked that the bumped word has other legal
+# candidates of its own and doesn't go unresolved - see `docs/decisions.md`. (*has* was set to `HA`
+# here too; it is memorized as `HAZ` now, rules/memorized.toml.)
 keep = "KP"  # was KAOEP, 5 keys -> 2; bumps "examine" off this stroke
-has = "HA"   # was HAZ, 3 keys -> 2; bumps "ha" off this stroke
 
 # Two words the live steno tape (keymux's own log) shows being reached for by their plain
 # phonetic stroke and getting something else: `AOEU` came out as the bare letter "i" or "aye",
@@ -338,9 +337,9 @@ find = "FĪD"
 # join outline (first stroke, then `+` strokes), so it types the word and is easy to learn.
 # `supercalifragilisticexpialidocious` and `pneumonoultramicroscopicsilicovolcanoconiosis`
 # already have entries; these three had none (the first two are outside the frequency list).
-esophagogastroduodenoscopy = "EUS/+AF/+TKPWOE/+TKPWA/+STROE/+TKAOU/+OED/+TPHAFBG/+PEU"
-onchocerciasis = "O*PBG/SERBG/AOEUS/EUS"  # Plover's own
-hippopotomonstrosesquipedaliophobia = "H*EUP/H*EUP"  # the Stan theory's own: the hippo stroke twice
+esophagogastroduodenoscopy = "IS/+AF/+GŌ/+GA/+STRŌ/+DŪ/+ŌD/+NAFK/+PI"
+onchocerciasis = "O*Ŋ/SERK/ĪS/IS"  # Plover's own
+hippopotomonstrosesquipedaliophobia = "HI*P/HI*P"  # the Stan theory's own: the hippo stroke twice
 
 # Vanity outlines for a band's name, as one stroke: `KP`+`SR` is X and V, then A, L, G
 # (`xavleg`'s sounds, ZAV-lehg). The long name takes the full sounds with the E, its short name the

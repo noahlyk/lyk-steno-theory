@@ -3511,3 +3511,18 @@ to short notation (the typist's own spellings for the ones named by hand, else t
 spelling); 12 memorized words that only a measured compound shortens stay raw. Checked by building
 before and after: every dictionary file byte-identical. What regresses if undone: the files the
 typist edits by hand go back to raw keys he does not think in.
+
+## One memorized outline per word, every rules outline in alias letters
+
+A memorized outline is a stroke no other word can ever have, so the list keeps exactly one per
+word (806 words): the typist's named pick, else the one used most in the last five days; his
+others (*where* `*R`, *keep* `KĒP`, *form* `HORPL`) are spares the solver may give away. Hand
+picks in the same pass: *we're* `W-R`, *keep* `KP`, *begin* `GIN` (be- dropped, taken from *gyn*),
+*friend* `FREN`; *tash* removed (a drill misstroke the mining kept). Every outline in
+`rules/memorized.toml` and the set briefs is spelled with the base aliases wherever they apply
+(*fast* `FAFT`: F for `TP`, the measured `ST` cluster left as its keys), the split that best matches
+the word's spelling chosen where several read the same keys; `Ʊ` and a real `X` are kept as written.
+Checked by building before and after the respelling: every memorized and set-brief outline types the
+same keys (only *friend* changed, by hand). Cost of one per word: the quote benchmarks' share of words
+costing more keys than Plover's went 6.2% -> 7.1% (hand-picked) and 7.9% -> 8.3% (Gutenberg); bars
+7.2% and 8.4%. *has*'s set brief `HA` is dropped (memorized `HAZ`).

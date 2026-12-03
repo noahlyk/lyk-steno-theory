@@ -40,13 +40,13 @@
   },
   {
    "t": "pre",
-   "x": "[word]\nthan = [\"ÞAN\"]\nchild = [\"ČĪLD\"]\nsearch = [\"SR-Č\"]"
+   "x": "[word]\nthan = [\"ÞAN\"]\nchild = [\"ČĪLD\"]\nkeep = [\"KP\"]"
   },
   {
    "t": "list",
    "items": [
     "Per word, a list of outlines in [short notation](#/ref/notation) (`ÞEN`), or raw keys (`THEPB`) where the split is not known or only a measured cluster would shorten it (see [in the rules files](#/ref/notation)). The cheapest of them (strokes, then keys) is the word's outline: `lookup` lists it first and the site shows it as the way to write the word.",
-    "Every outline listed types the word, so a second habit for the same word (*general* `JERL` and `EPBL`) keeps working.",
+    "**One outline per word.** The file takes a list, but the rule is one: every memorized outline is a stroke no other word can ever have, so the list stays small, and a word's other ways in are left to the solver, as spares any word can take.",
     "The comment after an entry gives the counts it was mined with. It is for reading only.",
     "The file is built into `lyk`: after editing it, rebuild the binary (`cargo build --release`), then `lyk build` and `lyk deploy`."
    ],
@@ -95,7 +95,7 @@
    "items": [
     "Whole tape: struck 20+ times with at most 15% misses, typing that word at least 80% of the time, and still in use (5+ uses in the most recent stretch of the tape, or 100+ overall).",
     "Last five days: kept 8+ times on 2+ days with at most 15% misses.",
-    "For a word already listed: every other outline kept for it in the last five days (10+ overall or 3+ recently, typing that word at least 60% of the time there).",
+    "Then one outline kept per word: the one named by hand, else the one used most in the last five days (a habit being dropped, such as *keep* `KĒP` for `KP`, is replaced by hand).",
     "Never: punctuation, commands, single letters, a reserved stroke or a suffix.",
     "By hand: *than* `ÞAN`, *then* `ÞEN`, *lie* `LĪ`, *child* `ČĪLD`, *consider* `KHR`. A shorter outline you dropped on purpose (*child* `ĪLD`) is left out, so another word can have it."
    ],
