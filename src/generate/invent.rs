@@ -51,7 +51,19 @@ pub fn invent(setup: &mut Setup, entries: &[Entry], reserved: &HashMap<String, S
     match &words[..] {
         [] => {}
         [word] => single(setup, word, sounds, &mut found),
-        _ => phrase(setup, entries, &words, &mut found),
+        _ => {
+            phrase(setup, entries, &words, &mut found);
+            // The phrase written as one word: its words' sounds run together, through the same
+            // pool a word gets (every brevity step, the skeleton, the star ladder), so a one-stroke
+            // brief is offered even where the words' own strokes cannot fold (`sea lion`).
+            let sounds: Option<Vec<String>> =
+                words.iter().map(|w| setup.pron.get(w.as_str()).and_then(|p| p.first()).cloned()).collect::<Option<Vec<_>>>().map(|p| p.concat());
+            if let Some(sounds) = sounds {
+                let mut as_one = Vec::new();
+                single(setup, &words.join(" "), Some(sounds), &mut as_one);
+                found.extend(as_one.into_iter().map(|(o, from)| (o, format!("as one word, {from}"))));
+            }
+        }
     }
     let holders = holders(entries, reserved);
     let mut seen: HashSet<String> = HashSet::new();
@@ -76,11 +88,57 @@ pub fn invent(setup: &mut Setup, entries: &[Entry], reserved: &HashMap<String, S
         };
         out.push(Invented { cost: candidate_cost(&outline), outline, from, variant, holder });
     }
+    let free_one = |c: &Invented| c.outline.len() == 1 && !matches!(c.holder, Holder::Taken(_));
+    if !out.iter().any(free_one) {
+        let nearest = nearest_free(&out, &holders, &mut seen);
+        out.extend(nearest);
+    }
     // Strokes first, then the generator's own before the hand forms, then a free stroke before
     // another word's spare, then cost
     let spare = |c: &Invented| matches!(c.holder, Holder::Spare(_));
     out.sort_by(|a, b| (a.outline.len(), a.variant, spare(a), a.cost).cmp(&(b.outline.len(), b.variant, spare(b), b.cost)).then_with(|| render_outline(&a.outline).cmp(&render_outline(&b.outline))));
     out
+}
+
+/// Most one-stroke options [`nearest_free`] offers.
+const NEAREST: usize = 5;
+
+/// When no candidate gives a free stroke: the cheapest free strokes one key away from a candidate's
+/// one-stroke form (or the first stroke of a longer one), else two keys away, so every output gets
+/// a one-stroke brief. A key added or dropped, never the join key or the number bar.
+fn nearest_free(found: &[Invented], holders: &HashMap<String, Holder>, seen: &mut HashSet<String>) -> Vec<Invented> {
+    let seeds: Vec<(u32, String)> = found
+        .iter()
+        .filter_map(|c| c.outline.first().map(|s| (s.keys().0, c.from.clone())))
+        .filter(|(k, _)| *k != 0)
+        .collect();
+    let keys: Vec<u32> = (1..=22).map(|i| 1u32 << i).collect();
+    for away in 1..=2 {
+        let mut near: Vec<Invented> = Vec::new();
+        for (seed, from) in &seeds {
+            let flips: Vec<u32> = if away == 1 {
+                keys.clone()
+            } else {
+                keys.iter().enumerate().flat_map(|(i, &a)| keys[i + 1..].iter().map(move |&b| a | b)).collect()
+            };
+            for flip in flips {
+                let outline = vec![Stroke(seed ^ flip)];
+                let key = render_outline(&outline);
+                if outline[0].0 == 0 || !typable(&outline) || uses_suffix_chord(&outline) || seen.contains(&key) || holders.contains_key(&key) {
+                    continue;
+                }
+                seen.insert(key);
+                let how = if away == 1 { "one key changed" } else { "two keys changed" };
+                near.push(Invented { cost: candidate_cost(&outline), outline, from: format!("{from}, {how}"), variant: true, holder: Holder::Free });
+            }
+        }
+        if !near.is_empty() {
+            near.sort_by_key(|c| c.cost);
+            near.truncate(NEAREST);
+            return near;
+        }
+    }
+    Vec::new()
 }
 
 /// The one-stroke forms the hand briefs of `rules/briefs.toml` are made of, from every candidate:
@@ -183,6 +241,24 @@ fn phrase(setup: &Setup, entries: &[Entry], words: &[String], found: &mut Vec<(V
             }
         }
     }
+    // One stroke from the words' own outlines: the other words' onsets folded onto the last
+    // word's first stroke (`sea lion` S + `lion`), and the first word's stroke with the last's coda
+    let primary = |word: &str| outlines(word).into_iter().min_by_key(|o| candidate_cost(o)).map(|o| o[0].keys().0);
+    let strokes: Option<Vec<u32>> = words.iter().map(|w| primary(w)).collect();
+    if let Some(strokes) = strokes
+        && let (Some(&first), Some(&last)) = (strokes.first(), strokes.last())
+    {
+        let onsets = |ws: &[u32]| ws.iter().fold(0, |a, s| a | (s & Stroke::LEFT));
+        let folds = [
+            (onsets(&strokes[..1]) | last, "first word's onset on the last word"),
+            (onsets(&strokes[..strokes.len() - 1]) | last, "each word's onset on the last word"),
+            ((first & !Stroke::RIGHT) | (last & Stroke::RIGHT), "first word, last word's coda"),
+        ];
+        for (keys, how) in folds {
+            found.push((vec![Stroke(keys)], format!("folded: {how}")));
+            found.push((vec![Stroke(keys ^ Stroke::STAR)], format!("folded: {how}, star")));
+        }
+    }
     // The words one after another, the fallback any phrase has
     let firsts: Option<Vec<Stroke>> = words.iter().map(|w| outlines(w).into_iter().min_by_key(|o| candidate_cost(o)).map(<[Stroke]>::to_vec)).collect::<Option<Vec<_>>>().map(|parts| parts.concat());
     if let Some(outline) = firsts {
@@ -245,6 +321,20 @@ mod tests {
         let map = holders(&entries, &reserved);
         assert_eq!(map["KAT"], Holder::Taken("kat".into()));
         assert_eq!(map["TKOG"], Holder::Taken("reserved (punctuation)".into()));
+    }
+
+    #[test]
+    fn every_output_gets_a_free_one_stroke_option() {
+        let mut setup = crate::analysis::Setup::load(std::path::Path::new("data"), None, Some(100_000)).expect("setup loads");
+        let entries = &crate::dictionary_fixture::generated().entries;
+        let reserved = crate::generate::reserved_outlines().unwrap();
+        for text in ["sea lion", "good morning everyone", "supercalifragilistic", "the"] {
+            let found = invent(&mut setup, entries, &reserved, text, None);
+            assert!(
+                found.iter().any(|c| c.outline.len() == 1 && !matches!(c.holder, Holder::Taken(_))),
+                "{text}: no free one-stroke option"
+            );
+        }
     }
 
     #[test]
