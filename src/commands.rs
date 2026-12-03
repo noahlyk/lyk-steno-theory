@@ -784,12 +784,20 @@ pub fn run_invent_brief(setup: &mut analysis::Setup, entries: &[generate::Entry]
         (None, ..) => println!("{text:?} has no entry now"),
     }
     let free = |h: &Holder| !matches!(h, Holder::Taken(_));
-    let listed: Vec<_> = found.iter().filter(|c| all || free(&c.holder)).take(limit).collect();
+    // The best one-stroke options, then the best of two strokes or more (half as many, at least 3)
+    let shown_ok = |c: &&generate::invent::Invented| all || free(&c.holder);
+    let listed: Vec<_> = found
+        .iter()
+        .filter(shown_ok)
+        .filter(|c| c.outline.len() == 1)
+        .take(limit)
+        .chain(found.iter().filter(shown_ok).filter(|c| c.outline.len() > 1).take(limit.div_ceil(2).max(3)))
+        .collect();
     if listed.is_empty() {
         println!("no outline found{}", if all { "" } else { " free (--all lists the taken ones)" });
         return Ok(());
     }
-    let width = listed.iter().map(|c| shown.outline(&c.outline).chars().count()).max().unwrap_or(0);
+    let width = listed.iter().map(|c| c.spelled.chars().count()).max().unwrap_or(0);
     for c in &listed {
         let holder = match &c.holder {
             Holder::Free => "free".to_owned(),
@@ -798,15 +806,15 @@ pub fn run_invent_brief(setup: &mut analysis::Setup, entries: &[generate::Entry]
         };
         let strokes = c.outline.len();
         let keys = generate::keys(&c.outline);
-        let outline = shown.outline(&c.outline);
+        let outline = &c.spelled;
         println!("  {outline:<width$}  {strokes} stroke{} {keys:>2} keys  {holder:<24} {}", if strokes == 1 { " " } else { "s" }, c.from);
     }
     if let Some(best) = found.iter().find(|c| free(&c.holder)) {
         let raw = stroke::render_outline(&best.outline);
+        let spelled = &best.spelled;
         let key = if lower.chars().all(|c| c.is_ascii_lowercase() || c == '\'') { lower } else { format!("{lower:?}") };
-        let short = shown.outline(&best.outline);
-        let note = if short == raw { String::new() } else { format!("  # = {short}") };
-        println!("\nrules/briefs.toml:  {key} = \"{raw}\"{note}");
+        let note = if *spelled == raw { String::new() } else { format!("  # keys {raw}") };
+        println!("\nrules/briefs.toml:  {key} = \"{spelled}\"{note}");
     }
     Ok(())
 }

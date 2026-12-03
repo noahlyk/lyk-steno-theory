@@ -41,6 +41,20 @@ pub struct Invented {
     /// listed after the generator's own of as many strokes
     pub variant: bool,
     pub holder: Holder,
+    /// The outline in alias letters, as a rules file writes it ([`crate::notation::alias_spelling`])
+    pub spelled: String,
+    /// How much the spelling's letters follow the output's, in thousandths: the more, the easier
+    /// it is to recall
+    pub likeness: usize,
+}
+
+/// `outline`'s alias spelling for `text` and how closely its letters follow `text`'s.
+fn spelled(setup: &Setup, outline: &[Stroke], text: &str) -> (String, usize) {
+    use crate::notation::{alias_spelling, common_letters, folded};
+    let spelled = alias_spelling(&setup.rules, outline, text);
+    let (a, b) = (folded(&spelled), folded(text));
+    let likeness = common_letters(&a, &b) * 1000 / a.len().max(b.len()).max(1);
+    (spelled, likeness)
 }
 
 /// Every candidate outline for `text`, cheapest first (strokes, then keys, then comfort), each
@@ -86,17 +100,22 @@ pub fn invent(setup: &mut Setup, entries: &[Entry], reserved: &HashMap<String, S
             Holder::Taken(w) | Holder::Spare(w) if w == words.join(" ") => Holder::Free,
             other => other,
         };
-        out.push(Invented { cost: candidate_cost(&outline), outline, from, variant, holder });
+        out.push(Invented { cost: candidate_cost(&outline), outline, from, variant, holder, spelled: String::new(), likeness: 0 });
     }
     let free_one = |c: &Invented| c.outline.len() == 1 && !matches!(c.holder, Holder::Taken(_));
     if !out.iter().any(free_one) {
         let nearest = nearest_free(&out, &holders, &mut seen);
         out.extend(nearest);
     }
-    // Strokes first, then the generator's own before the hand forms, then a free stroke before
-    // another word's spare, then cost
+    for c in &mut out {
+        (c.spelled, c.likeness) = spelled(setup, &c.outline, text);
+    }
+    // Strokes first, then a free stroke before another word's spare, then the one whose letters
+    // follow the output's most (easiest to recall: `sea lion` `SLOIN` before `*N`), then the
+    // generator's own before the hand forms, then cost
     let spare = |c: &Invented| matches!(c.holder, Holder::Spare(_));
-    out.sort_by(|a, b| (a.outline.len(), a.variant, spare(a), a.cost).cmp(&(b.outline.len(), b.variant, spare(b), b.cost)).then_with(|| render_outline(&a.outline).cmp(&render_outline(&b.outline))));
+    let rank = |c: &Invented| (c.outline.len(), spare(c), std::cmp::Reverse(c.likeness), c.variant, c.cost);
+    out.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| render_outline(&a.outline).cmp(&render_outline(&b.outline))));
     out
 }
 
@@ -129,7 +148,15 @@ fn nearest_free(found: &[Invented], holders: &HashMap<String, Holder>, seen: &mu
                 }
                 seen.insert(key);
                 let how = if away == 1 { "one key changed" } else { "two keys changed" };
-                near.push(Invented { cost: candidate_cost(&outline), outline, from: format!("{from}, {how}"), variant: true, holder: Holder::Free });
+                near.push(Invented {
+                    cost: candidate_cost(&outline),
+                    outline,
+                    from: format!("{from}, {how}"),
+                    variant: true,
+                    holder: Holder::Free,
+                    spelled: String::new(),
+                    likeness: 0,
+                });
             }
         }
         if !near.is_empty() {

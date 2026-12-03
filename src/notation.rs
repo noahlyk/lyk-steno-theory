@@ -201,6 +201,107 @@ pub fn parse_rules_outline(rules: &Rules, text: &str) -> Option<Vec<Stroke>> {
     text.split('/').map(|part| table.parse_stroke_with(&reader, part.trim())).collect()
 }
 
+/// `outline` spelled as a rules file writes it ([`parse_rules_outline`] reads it back to the same
+/// keys): every chord a base alias of `rules` names written as its letter, the vowel marks, the
+/// other keys as themselves. Where several splits read the same keys (`PHR`: M + R, or P + L), the
+/// one whose letters best follow `text`'s spelling; `X` only for a text with an x. A stroke no
+/// split reads back the same way (the number bar, a spelling stroke) stays raw.
+#[must_use]
+pub fn alias_spelling(rules: &Rules, outline: &[Stroke], text: &str) -> String {
+    let wants_x = text.to_lowercase().contains('x');
+    let (left, right) = base(rules);
+    let keep = |aliases: Vec<Alias>| -> Vec<Alias> { aliases.into_iter().filter(|(_, t)| wants_x || t != "X").collect() };
+    let (left, right, marks) = (keep(left), keep(right), vowel_marks());
+    let target = folded(text);
+    outline
+        .iter()
+        .map(|stroke| {
+            let raw = stroke.to_string();
+            let keys = stroke.0 & (Stroke::LEFT | Stroke::VOWELS | Stroke::STAR | Stroke::RIGHT);
+            if keys == 0 || stroke.0 & !(keys | Stroke::JOIN) != 0 {
+                return raw;
+            }
+            let join = if stroke.0 & Stroke::JOIN != 0 { "+" } else { "" };
+            let vowels = keys & Stroke::VOWELS;
+            let star = if keys & Stroke::STAR != 0 { "*" } else { "" };
+            let middle = if let Some((_, mark)) = marks.iter().find(|(bits, _)| *bits == vowels && vowels != 0) {
+                format!("{mark}{star}")
+            } else {
+                let letter = |key: &'static str| -> &'static str { Stroke::parse(key).filter(|k| vowels & k.0 != 0).map_or("", |_| key) };
+                format!("{}{}{star}{}{}", letter("A"), letter("O"), letter("E"), letter("U"))
+            };
+            let mut best: Option<((usize, std::cmp::Reverse<usize>), String)> = None;
+            for l in splits(keys & Stroke::LEFT, &left) {
+                for r in splits(keys & Stroke::RIGHT, &right) {
+                    let dash = if middle.is_empty() && !r.is_empty() { "-" } else { "" };
+                    let text = format!("{l}{middle}{dash}{r}");
+                    if parse_rules_outline(rules, &text) != Some(vec![Stroke(keys)]) {
+                        continue;
+                    }
+                    let score = (common_letters(&folded(&text), &target), std::cmp::Reverse(text.chars().count()));
+                    if best.as_ref().is_none_or(|(b, _)| score > *b) {
+                        best = Some((score, text));
+                    }
+                }
+            }
+            best.map_or(raw, |(_, text)| format!("{join}{text}"))
+        })
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// Every way to write the keys `bits` of one hand, from its lowest key: an alias of `aliases` whose
+/// lowest key it is and whose keys are all down, or the key's own letter.
+fn splits(bits: u32, aliases: &[Alias]) -> Vec<String> {
+    if bits == 0 {
+        return vec![String::new()];
+    }
+    let low = bits.isolate_lowest_one();
+    let letter = Stroke(low).to_string().trim_start_matches('-').to_owned();
+    let mut out: Vec<String> = splits(bits & !low, aliases).into_iter().map(|rest| format!("{letter}{rest}")).collect();
+    for (keys, text) in aliases.iter().filter(|(keys, _)| keys & bits == *keys && keys.isolate_lowest_one() == low) {
+        out.extend(splits(bits & !keys, aliases).into_iter().map(|rest| format!("{text}{rest}")));
+    }
+    out
+}
+
+/// `text` as plain lowercase letters, a mark written as the letters it stands for (`Ī` i, `Č`
+/// ch), for comparing a spelling with a word's.
+pub fn folded(text: &str) -> Vec<char> {
+    let mut out = String::new();
+    for c in text.chars() {
+        match c {
+            'Ī' | 'I' => out.push('i'),
+            'Ē' => out.push('e'),
+            'Ā' => out.push('a'),
+            'Ō' | 'Ô' => out.push('o'),
+            'Ū' | 'Ü' | 'Ʊ' => out.push('u'),
+            'Č' => out.push_str("ch"),
+            'Š' => out.push_str("sh"),
+            'Þ' => out.push_str("th"),
+            'Ŋ' => out.push_str("ng"),
+            'Ž' => out.push_str("zh"),
+            c if c.is_alphabetic() => out.extend(c.to_lowercase()),
+            _ => {}
+        }
+    }
+    out.chars().collect()
+}
+
+/// How many letters of `a` appear in `b` in the same order (their longest common subsequence).
+pub fn common_letters(a: &[char], b: &[char]) -> usize {
+    let mut row = vec![0usize; b.len() + 1];
+    for x in a {
+        let mut diagonal = 0;
+        for (j, y) in b.iter().enumerate() {
+            let above = row[j + 1];
+            row[j + 1] = if x == y { diagonal + 1 } else { above.max(row[j]) };
+            diagonal = above;
+        }
+    }
+    row[b.len()]
+}
+
 /// The vowel marks as aliases.
 #[must_use]
 pub fn vowel_marks() -> Vec<Alias> {
