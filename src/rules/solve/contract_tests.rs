@@ -282,8 +282,9 @@ fn contract_full_1_a_defined_entry_always_wins() {
 /// contradicts the dictionary.
 ///
 /// `allowed` per 100,000 entries read otherwise: a rare word's own outline the beam drops, a capital
-/// the solver lowercases (`I'd`); the sample has none.
-fn solver_agrees_with_entries(every_nth: usize, allowed: usize) {
+/// the solver lowercases (`I'd`). With `capitals` false the sample leaves out entries with a
+/// capital, that known case, so which entries an every-`n`th sample lands on cannot fail it.
+fn solver_agrees_with_entries(every_nth: usize, allowed: usize, capitals: bool) {
     let fx = &*FIXTURE;
     let mut sc = fx.model.scratch();
     let chords: Vec<String> = hard_suffixes(fx).into_iter().map(|(chord, _)| chord).collect();
@@ -297,7 +298,8 @@ fn solver_agrees_with_entries(every_nth: usize, allowed: usize) {
                 map.iter()
                     .filter(|(o, t)| {
                         let padded = format!("/{o}/");
-                        !t.contains('{') && !t.contains(' ') && !padded.contains("/+*/") && !padded.contains("/+/") && !chords.iter().any(|c| padded.contains(&format!("/{c}/")))
+                        (capitals || !t.chars().any(char::is_uppercase))
+                            && !t.contains('{') && !t.contains(' ') && !padded.contains("/+*/") && !padded.contains("/+/") && !chords.iter().any(|c| padded.contains(&format!("/{c}/")))
                     })
                     .map(|(o, t)| (o.as_str(), t.as_str())),
             );
@@ -323,13 +325,13 @@ fn solver_agrees_with_entries(every_nth: usize, allowed: usize) {
 
 #[test]
 fn contract_1_the_solver_never_contradicts_an_entry() {
-    solver_agrees_with_entries(ENTRY_EVERY * 4, 0);
+    solver_agrees_with_entries(ENTRY_EVERY * 4, 0, false);
 }
 
 #[test]
 #[ignore = "the full run: every word entry"]
 fn contract_full_1_the_solver_never_contradicts_an_entry() {
-    solver_agrees_with_entries(FULL_ENTRY_EVERY, 20);
+    solver_agrees_with_entries(FULL_ENTRY_EVERY, 20, true);
 }
 
 // --- Guarantee 2: the solver reads only what has no entry ---
@@ -482,13 +484,23 @@ fn fixed_points_between_runs(every_nth: usize) {
     let run_b = format!("{}/+-G", stems[17].0);
     let alone_a = fx.layer(&run_a, &mut sc).expect("a reading").text;
     let alone_b = fx.layer(&run_b, &mut sc).expect("a reading").text;
+    let begins_longer: std::collections::HashSet<&str> = fx
+        .files
+        .in_order
+        .iter()
+        .flat_map(|(_, map)| map.keys())
+        .filter_map(|o| o.split_once('/').map(|(first, _)| first))
+        .collect();
     let mut checked = 0;
     for (name, map) in &fx.files.in_order {
         // Fingerspelled letters, literals, punctuation, controls, modifier chords; not words
         if !["commands", "punctuation", "emilys"].iter().any(|k| name.contains(k)) {
             continue;
         }
-        let mut outlines: Vec<&String> = map.keys().filter(|o| !o.starts_with('+')).collect();
+        // One that begins a longer entry is no fixed point: the run after it may complete that
+        // entry (`#` then `R*EUFR` is the name *River*).
+        let mut outlines: Vec<&String> =
+            map.keys().filter(|o| !o.starts_with('+') && !begins_longer.contains(o.as_str())).collect();
         outlines.sort();
         for outline in every(&outlines, every_nth.max(1)) {
             let mut strokes: Vec<&str> = run_a.split('/').collect();
