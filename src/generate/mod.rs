@@ -613,8 +613,8 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
 }
 
 /// `candidates` without their `-S` respellings ([`Origin::Voicing`]) when `word`'s final s is its
-/// "-s" ending: that ending is written by its sound, `-Z` after a voiced one (see `crate::family`),
-/// so *feels* is *feel* + `-Z`, never `FĒLS`. A word whose own s is no ending keeps them (*always*,
+/// "-s" ending: that ending is always `-Z` (see `crate::family`), so *feels* is *feel* + `-Z`,
+/// never `FĒLS`. A word whose own s is no ending keeps them (*always*,
 /// *his*).
 fn suffix_voicing_dropped(links: &HashMap<String, crate::family::Link>, word: &str, mut candidates: Vec<Candidate>) -> Vec<Candidate> {
     if links.get(word).is_some_and(|l| l.suffix == "s") {

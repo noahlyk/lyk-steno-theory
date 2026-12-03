@@ -15,7 +15,7 @@
       ["sh", "[[-RB]]", "[[cash|KARB]]", "ch", "[[-FP]]", "[[catch|KAFP]]"],
       ["j", "[[-PBLG]]", "[[bridge|PWREUPBLG]]", "r", "[[-R]]", "see lesson 6"]
     ] },
-    { "t": "p", "x": "Two sounds share a key because a word never needs both: **f and v** are `-F`; the two *th* sounds are `*T`. `-S` is the *s* of *bus*; `-Z` is the *z* of *buzz*, also the plural in *dogs*." },
+    { "t": "p", "x": "Two sounds share a key because a word never needs both: **f and v** are `-F`; the two *th* sounds are `*T`. `-S` is the *s* of *bus*; `-Z` is the *z* of *buzz*, and also every added *-s* ending, whatever it sounds like: *dogs*, *cats*, *thinks*." },
     { "t": "explore" },
     { "t": "h", "x": "Spelling beats sound for two endings" },
     { "t": "table", "head": ["Ending", "Keys", "Example"], "rows": [

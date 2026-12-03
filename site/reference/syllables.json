@@ -93,10 +93,10 @@
       "The word is not listed in `not_family` in `rules/families.toml`. That list holds words that pass every check by coincidence: an ending that is part of the word (*better*, *letter*, *moment*, *forest*, *feed*) or a name (*walter*, *peter*). Add a word there if `!family` links it to something it is not built from."
     ] },
     { "t": "h3", "x": "What a family member gets" },
-    { "t": "p", "x": "Every linked word gets its stem's outline (a brief, a rules reading or a star form) plus the ending's standalone stroke from [the suffix table](#/ref/suffixes). The ending is `+-S` when the word ends in an s sound, `+-Z` otherwise." },
+    { "t": "p", "x": "Every linked word gets its stem's outline (a brief, a rules reading or a star form) plus the ending's standalone stroke from [the suffix table](#/ref/suffixes). The *-s* ending is always `+-Z`, whatever it sounds like." },
     { "t": "table", "head": ["Word", "Outline", "Stem + ending"], "rows": [
       ["[[called|KAUL/+-D]]", "[[KAUL/+-D]]", "*call* + `-D`"],
-      ["[[looks|HRAOBG/+-S]]", "[[HRAOBG/+-S]]", "*look* + `-S`"],
+      ["[[looks|HRAOBG/+-Z]]", "[[HRAOBG/+-Z]]", "*look* + `-Z`"],
       ["[[fighting|TPAOEUT/+-G]]", "[[TPAOEUT/+-G]]", "*fight* + `-G`"],
       ["[[happiness|HAEP/+-PBS]]", "[[HAEP/+-PBS]]", "*happy* + `-PBS`"]
     ] },
@@ -239,12 +239,12 @@
     { "t": "list", "ordered": true, "items": [
       "**Add the ending's key.** [[build|PWHR]] gives [[builds|PWHR-Z]], [[buildings|PWHR-GZ]], [[builder|PWHR-R]], [[builders|PWHR-RZ]], [[building|PWHR-G]]; [[play|PHRAEU]] gives [[plays|PHRAEUZ]], [[played|PHRAEUD]]; [[start|ST-RT]] gives [[started|ST-RTD]], [[starting|ST-RGT]].",
       "**If the root already holds that key, add the star too.** [[need|TPHAED]] gives [[needed|TPHA*ED]]; [[do|-D]] gives [[did|*D]].",
-      "**\"-s\" adds the key of its sound**: `-Z` after a voiced sound, `-S` after a voiceless one, as its [standalone stroke](#/ref/suffixes) does. [[girl|TKPWEURL]] gives [[girls|TKPWEURLZ]], [[think|-PBG]] gives [[thinks|-PBGS]].",
+      "**\"-s\" always adds `-Z`**, whatever it sounds like, as its [standalone stroke](#/ref/suffixes) does; `-S` is a word's own *s* sound, never the ending. After a root ending in `-T` the shape `-TZ` cannot be struck (a diagonal, see [typable](#/ref/typable)), so that member keeps its own reading ([[cats|KATS]]). [[girl|TKPWEURL]] gives [[girls|TKPWEURLZ]], [[think|-PBG]] gives [[thinks|-PBGZ]].",
       "**\"-ing\" on a root ending in the K chord `-BG` swaps it for a bare `-G`** (Plover's convention): [[talk|TAUBG]] gives [[talking|TAUG]], [[look|HRAOBG]] gives [[looking|HRAOG]], [[speak|SPAEBG]] gives [[speaking|SPAEG]]. Rule 2 offers the star form as well; cost picks."
     ] },
     { "t": "p", "x": "Only one-stroke, right-hand-only endings take part: `-S`, `-Z`, `-D`, `-G`, `-R`, `-L`, `-FT`, `-PBS` and so on." },
-    { "t": "p", "x": "**A regular member takes its root's outline whatever that outline keys.** A word that is its root plus regular endings only is offered the shape even past rank 550, where a gold brief must key the word's onset ([faithful outlines](#/ref/collisions)): [[thinks|-PBGS]] is [[think|-PBG]] plus `-S`, [[gives|EUFZ]] is [[give|EUF]] plus `-Z`. An irregular form or a prefixed word past rank 550 is offered only a shape that keys its own onset." },
-    { "t": "p", "x": "**An \"-s\" ending gets no `-S` respelling.** A word whose final *s* is its *-s* ending is never offered its `-Z` coda respelled `-S` (the [S-for-Z candidate](#/ref/how-candidates-cost)): `-Z` is the ending after a voiced sound, so [[girls|TKPWEURLZ]] is *girl* + `-Z`. A word whose own *s* is no ending keeps the respelling: [[always|AULS]]. A respelling that is a gold brief (Plover's `TKPWEURLS` for *girls*) still competes as a brief." },
+    { "t": "p", "x": "**A regular member takes its root's outline whatever that outline keys.** A word that is its root plus regular endings only is offered the shape even past rank 550, where a gold brief must key the word's onset ([faithful outlines](#/ref/collisions)): [[thinks|-PBGZ]] is [[think|-PBG]] plus `-S`, [[gives|EUFZ]] is [[give|EUF]] plus `-Z`. An irregular form or a prefixed word past rank 550 is offered only a shape that keys its own onset." },
+    { "t": "p", "x": "**An \"-s\" ending gets no `-S` respelling.** A word whose final *s* is its *-s* ending is never offered its `-Z` coda respelled `-S` (the [S-for-Z candidate](#/ref/how-candidates-cost)): the ending is `-Z`, so [[girls|TKPWEURLZ]] is *girl* + `-Z`. A word whose own *s* is no ending keeps the respelling: [[always|AULS]]. A respelling that is a gold brief (Plover's `TKPWEURLS` for *girls*) still competes as a brief." },
     { "t": "h3", "x": "Irregular forms follow the same rules" },
     { "t": "p", "x": "The `[past]` table in `rules/families.toml` ties about 150 irregular past tenses and participles to their stem as if they ended in *-ed*; `[plural]` ties irregular plurals to theirs as if they ended in *-s*. So a past tense is its stem plus `D` however it is spelled, and an irregular plural is its stem plus `Z`. Examples:" },
     { "t": "table", "head": ["Word", "Stem", "Rule"], "rows": [

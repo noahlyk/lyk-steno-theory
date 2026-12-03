@@ -5,7 +5,7 @@
  "blocks": [
   {
    "t": "p",
-   "x": "Source of truth: `rules/suffixes.toml`. A **standalone suffix stroke** is a continuation stroke (join key held) standing for an ending alone. Strike a stem, then the ending's stroke with `+` held: [[looks|HRAOBG/+-S]] is *look* then [[+-S]]. Usage: [lesson 10](#/lesson/10-endings), [The join key](#/ref/join-key)."
+   "x": "Source of truth: `rules/suffixes.toml`. A **standalone suffix stroke** is a continuation stroke (join key held) standing for an ending alone. Strike a stem, then the ending's stroke with `+` held: [[looks|HRAOBG/+-Z]] is *look* then [[+-Z]]. Usage: [lesson 10](#/lesson/10-endings), [The join key](#/ref/join-key)."
   },
   {
    "t": "h",
@@ -68,16 +68,16 @@
      "[[played|PHRAEU/+-D]]"
     ],
     [
-     "[[+-S]]",
-     "-s",
-     "S (unvoiced)",
-     "[[looks|HRAOBG/+-S]]"
-    ],
-    [
      "[[+-Z]]",
      "-s",
-     "Z (voiced; the same written suffix as `+-S`, a second stroke for whichever sound the word ends in)",
-     "[[dogs|TKOG/+-Z]]"
+     "the *-s* ending, whatever it sounds like (*looks* ends in s, *dogs* in z); every family shape and backup writes *-s* this way",
+     "[[looks|HRAOBG/+-Z]], [[dogs|TKOG/+-Z]]"
+    ],
+    [
+     "[[+-S]]",
+     "-s",
+     "also types *-s*, kept so it still works; lyk's own outlines keep `-S` for a word's own *s* sound (*race*, *always*)",
+     "`HRAOBG/+-S`"
     ],
     [
      "[[+-L]]",
@@ -407,7 +407,7 @@
   {
    "t": "list",
    "items": [
-    "Exhaustive, run to a fixed point: every safe split is kept, and a backup can chain through another (*building* reaching *buildings* by adding [[+-S]] once *building* has an entry).",
+    "Exhaustive, run to a fixed point: every safe split is kept, and a backup can chain through another (*building* reaching *buildings* by adding [[+-Z]] once *building* has an entry).",
     "Two-syllable suffixes take part too, found by **spelling**, not sound: a word ending in the suffix's spelling (*cubism* ending in \"ism\") has its stem looked up by spelling and the suffix's two-stroke chord reused exactly. The second syllable's onset sometimes migrates onto the first suffix stroke, which sound cannot reproduce reliably.",
     "Results: *cubism* [[KUB/+EUZ/+-PL]], `trilogy` is `TRAOEU/+OL/+SKWREU`, [[ethical|*ET/+-BG/+UL]], `quantify` is `KWAPBT/+U/+TPAOEU`."
    ]

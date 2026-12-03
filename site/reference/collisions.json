@@ -33,7 +33,7 @@
  },
  {
   "t": "p",
-  "x": "Where the respelling is offered, the letter is decided by cost per word: *always* is [[always|AULS]]. An *-s* ending takes the key of its sound, never the respelling, so the family shape stands: *girls* is [[girls|TKPWEURLZ]], *girl* + `-Z` (see [families](#/ref/how-solver))."
+  "x": "Where the respelling is offered, the letter is decided by cost per word: *always* is [[always|AULS]]. An *-s* ending is always `-Z`, never the respelling, so the family shape stands: *girls* is [[girls|TKPWEURLZ]], *girl* + `-Z` (see [families](#/ref/how-solver))."
  },
  {
   "t": "p",
@@ -94,7 +94,7 @@
   "t": "list",
   "items": [
    "**It saves a whole stroke.** It takes fewer strokes than every other candidate the word has. Cost ranks strokes first, then keys, so a drop that saves only keys within one stroke never pays: `TPWRAF` and the faithful `TKPWRAF` are both one stroke, so the faithful one wins. A long word whose faithful reading takes two or more strokes may drop a sound for one: [[request|KW]], [[describe|SKREU]].",
-   "**The word is among the commonest.** Its rank is below `faithful_exempt_rank` in `rules/plover.toml` (550). The commonest words keep their short briefs (*the*, *of*, *you*, also *make* `AEUBG`, *day* `AEU`, *give* `EUF`). An irregular form or a prefixed word past that rank follows its root only if the root's shape keys the onset too; a regular member (root plus regular endings) takes its root's shape whatever it keys: [[thinks|-PBGS]], [[gives|EUFZ]]. Several common words that drop a whole onset therefore stay: *great* `RAET`, *guy* `TKPAOEU`, *gone* `OPB`, *give* `EUF`, *gave* `EUFD`. Pinning *great* to `TKPWRAET` was measured and fails the Gutenberg guard (7.3% of words cost more than Plover) at ranks 550 and 650.",
+   "**The word is among the commonest.** Its rank is below `faithful_exempt_rank` in `rules/plover.toml` (550). The commonest words keep their short briefs (*the*, *of*, *you*, also *make* `AEUBG`, *day* `AEU`, *give* `EUF`). An irregular form or a prefixed word past that rank follows its root only if the root's shape keys the onset too; a regular member (root plus regular endings) takes its root's shape whatever it keys: [[thinks|-PBGZ]], [[gives|EUFZ]]. Several common words that drop a whole onset therefore stay: *great* `RAET`, *guy* `TKPAOEU`, *gone* `OPB`, *give* `EUF`, *gave* `EUFD`. Pinning *great* to `TKPWRAET` was measured and fails the Gutenberg guard (7.3% of words cost more than Plover) at ranks 550 and 650.",
    "**A human pinned it.** A literal `[word]` outline in `rules/briefs.toml` (see [briefs](#/ref/briefs)), or a source named there, is always allowed. [[got|TKPWOT]] and [[find|TPAOEUD]] are pinned."
   ],
   "ordered": true

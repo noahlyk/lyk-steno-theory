@@ -25,6 +25,7 @@ should = ["ŠO"]
 now = ["NOU"]
 search = ["SR-Č"]
 "we're" = ["W-R"]
+feels = ["FĒLZ"]  # was the tape-mined FĒLS: the -s ending is -Z
 
 # From the steno tape: struck 20+ times, at most 15% real misses, still in use
 the = ["-T"]  # 1029
@@ -693,7 +694,6 @@ quotient = ["KWŌŠT"]  # 28
 plant = ["PLANLT"]  # 28
 hear = ["HAER"]  # 27
 push = ["PUŠ"]  # 27
-feels = ["FĒLS"]  # 27
 stroke = ["STROK"]  # 27
 chair = ["ČĀR"]  # 27
 war = ["WAR"]  # 27

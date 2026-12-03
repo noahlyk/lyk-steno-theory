@@ -6,10 +6,10 @@
     { "t": "h", "x": "The rule" },
     { "t": "p", "x": "Strike the stem as usual, then the ending's stroke **with `+`**. An ending is a syllable with its vowel dropped when that stays unique, so the chords are the same consonant keys." },
     { "t": "join", "stems": [["walk", "WAUBG"], ["play", "PHRAEU"], ["look", "HRAOBG"], ["dog", "TKOG"], ["rain", "RAEUPB"], ["pay", "PAEU"]],
-      "ends": [["-ing", "+-G"], ["-ed", "+-D"], ["-s", "+-S"], ["-z (dogs)", "+-Z"], ["-er", "+-R"], ["-ly", "+-L"], ["-y", "+AOE"], ["-ment", "+-PLT"], ["-ness", "+-PBS"]] },
+      "ends": [["-ing", "+-G"], ["-ed", "+-D"], ["-s", "+-Z"], ["-er", "+-R"], ["-ly", "+-L"], ["-y", "+AOE"], ["-ment", "+-PLT"], ["-ness", "+-PBS"]] },
     { "t": "h", "x": "The common endings" },
     { "t": "table", "head": ["Ending", "Stroke", "Example"], "rows": [
-      ["-s", "[[+-S]] / [[+-Z]]", "[[looks|HRAOBG/+-S]], [[dogs|TKOG/+-Z]]  (`-Z` when it sounds like z)"],
+      ["-s", "[[+-Z]]", "[[looks|HRAOBG/+-Z]], [[dogs|TKOG/+-Z]]  (`-Z` is the *-s* ending, whatever it sounds like; `-S` is a word's own *s*)"],
       ["-ed", "[[+-D]]", "[[played|PHRAEU/+-D]]"],
       ["-ing", "[[+-G]]", "[[walking|WAUBG/+-G]]"],
       ["-er, -or", "[[+-R]]", "[[sailor|SAEUL/+-R]]"],
@@ -56,7 +56,7 @@
     "pass": 90,
     "repeat": 2,
     "items": [
-      ["looks", "HRAOBG/+-S"], ["dogs", "TKOG/+-Z"], ["played", "PHRAEU/+-D"], ["walking", "WAUBG/+-G"], ["sailor", "SAEUL/+-R"],
+      ["looks", "HRAOBG/+-Z"], ["dogs", "TKOG/+-Z"], ["played", "PHRAEU/+-D"], ["walking", "WAUBG/+-G"], ["sailor", "SAEUL/+-R"],
       ["fastest", "TPAS/+T-FT"], ["kindly", "KAOEUPBD/+-L"], ["rainy", "RAEUPB/+AOE"], ["golden", "TKPWOELD/+-PB"],
       ["goodness", "TKPWAOD/+-PBS"], ["payment", "PAEU/+-PLT"], ["readable", "RAOED/+-BL"], ["careful", "KAEUR/+-FL"],
       ["careless", "KAEUR/+-LS"], ["nation", "TPHAEU/+-GS"], ["foolish", "TPAOL/+-RB"], ["artist", "ART/+EUFT"], ["famous", "TPAEUPL/+US"],

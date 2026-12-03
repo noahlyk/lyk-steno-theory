@@ -28,7 +28,7 @@
       ["(a) extend", "Placed stem's outline plus a reduced trailing syllable as one joined stroke (build + -ing)."],
       ["(a2) two-stroke suffix", "Stem found by spelling plus a known two-stroke suffix (`-ism`, `-ary`, `-ical`, ...)."],
       ["(b) fold", "OR a leading consonant cluster into a placed stem's first stroke when the keys are disjoint. No stroke added; later strokes carried through untouched."],
-      ["(d) family", "A family member's stem outline, whatever it is, plus the ending's standalone stroke: call + -ed is [[KAUL/+-D]], look + -s is [[HRAOBG/+-S]]. Covers endings that are not a syllable, which (a) cannot."],
+      ["(d) family", "A family member's stem outline, whatever it is, plus the ending's standalone stroke: call + -ed is [[KAUL/+-D]], look + -s is [[HRAOBG/+-Z]]. Covers endings that are not a syllable, which (a) cannot."],
       ["(e) syllables", "The word, one syllable per stroke, from each pronunciation: its folded outline; a reduced last syllable struck like a suffix ([[TAEU/+-BL]]); every vowel written ([[TAEU/+PWUL]]); both syllable splits ([[HREPL/+UPB]], [[HRE/+PHUPB]]); a fixed prefix folded or alone. A kept schwa is always `U`. Needs no other word; runs in round 0 only."],
       ["(f) prefix", "A prefix's stroke, then the placed stem's whole outline joined: [[UPB/+KHRAOER]] (unclear), [[TKE/+KOED]] (decode), [[TPHOPB/+STOP]] (nonstop). The word's sound must end in the stem's."],
       ["(c) compound", "Two placed words back to back, when the spelling is the two words joined (myself = my + self)."],

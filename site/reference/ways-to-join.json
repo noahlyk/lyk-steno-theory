@@ -7,7 +7,7 @@
     { "t": "h", "x": "1. A word you know, then its ending" },
     { "t": "p", "x": "Stem as usual, then the ending's stroke." },
     { "t": "table", "head": ["Ending", "Stroke", "Example"], "rows": [
-      ["-s", "[[+-S]] / [[+-Z]] (`-Z` when it sounds like z)", "[[looks|HRAOBG/+-S]], [[dogs|TKOG/+-Z]]"],
+      ["-s", "[[+-Z]] (every *-s* ending, whatever it sounds like; `-S` is a word's own *s*)", "[[looks|HRAOBG/+-Z]], [[dogs|TKOG/+-Z]]"],
       ["-ed", "[[+-D]]", "[[played|PHRAEU/+-D]]"],
       ["-ing", "[[+-G]]", "[[walking|WAUBG/+-G]]"],
       ["-er, -or", "[[+-R]]", "[[sailor|SAEUL/+-R]]"],

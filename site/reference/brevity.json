@@ -130,7 +130,7 @@
    "items": [
     "Once its primary is settled, every word keeps every still-free short form beside its rule outline. The dictionary holds both; the cheapest counts toward `!cheapest` regardless.",
     "This pass runs after every primary outline is final, so a bonus short form never takes text a rarer word needed as its primary.",
-    "It runs after the alternate-pronunciation and [backup](#/ref/syllables) passes, so a stem-plus-ending join ([[looks|HRAOBG/+-S]]) or another pronunciation's reading is never blocked by a short form wanting the same text. When the predictable and memorised forms collide, the predictable one holds it.",
+    "It runs after the alternate-pronunciation and [backup](#/ref/syllables) passes, so a stem-plus-ending join ([[looks|HRAOBG/+-Z]]) or another pronunciation's reading is never blocked by a short form wanting the same text. When the predictable and memorised forms collide, the predictable one holds it.",
     "A word pinned to a literal `[word]` override (see [briefs](#/ref/briefs)) is the exception: its single entry is a human decision a bonus short form does not reopen."
    ],
    "ordered": false

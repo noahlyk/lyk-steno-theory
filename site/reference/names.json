@@ -8,7 +8,7 @@
   { "t": "list", "ordered": false, "items": [
    "**The lane stroke is `#` alone**: the number bar, nothing else down, as its own stroke. Built-in entry that **types nothing** (`{}`, in `01-lyk-commands.json`); a `#` with nothing after it types nothing. `#` held with other keys (`#KAT`) is the number-key form, digits as ever.",
    "**What follows is a name, for every run the dictionaries do not list.** Read from the names alone (below), never ordinary words: `#` then `KOPL/+PU/+TER` is not *Computer* but the likeliest-sounding name. Applies to the run right after the `#` only; the next word is ordinary again. For a literal `#`, give it a stroke in your own dictionary (`#/#` is free).",
-   "**The first stroke after `#` has no `+`**, as for any word; each later stroke carries `+`: `#`, then `AER/+O/+SPHEUT` is *Aerosmith*. A lone `+` locks, `+*` stars the stroke before, and the endings of the [suffix table](#/ref/suffixes) apply: `AER/+O/+SPHEUT/+-S` after the `#` is *Aerosmiths*.",
+   "**The first stroke after `#` has no `+`**, as for any word; each later stroke carries `+`: `#`, then `AER/+O/+SPHEUT` is *Aerosmith*. A lone `+` locks, `+*` stars the stroke before, and the endings of the [suffix table](#/ref/suffixes) apply: `AER/+O/+SPHEUT/+-Z` after the `#` is *Aerosmiths*.",
    "**Lowercase: omit the `#` stroke.** `HRO*ERD` lowercases the name just typed, as it does a capital from `KPA`. A name not capitalized on its first letter is written as the list has it (*McDonald*, *iPad*).",
    "**The lane costs one stroke**, the `#`. A name that is also a word keeps the one-stroke policy: the word is one stroke, the name is that stroke after a `#`."
   ] },
@@ -41,7 +41,7 @@
   { "t": "table", "head": ["Name", "Strike", "Types"], "rows": [
    ["one the dictionary has", "`#`, `TKAPBL`", "*Daniel*"],
    ["one the dictionary does not list (the sounds, a syllable a stroke)", "`#`, `AER/+O/+SPHEUT`", "*Aerosmith*"],
-   ["the same with an ending", "`#`, `AER/+O/+SPHEUT/+-S`", "*Aerosmiths*"],
+   ["the same with an ending", "`#`, `AER/+O/+SPHEUT/+-Z`", "*Aerosmiths*"],
    ["a name with no pronunciation (its spelling, in chunks)", "`#`, then the chunks, a vowel as it is spelled", "the name"]
   ] },
   { "t": "h", "x": "What the lane covers, and what it does not" },

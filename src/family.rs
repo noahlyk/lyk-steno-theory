@@ -259,18 +259,17 @@ pub fn all_links<'a>(
                 .into_iter()
                 .filter(|stem| known.contains(stem.as_str()))
                 .filter(|stem| said(stem).saturating_mul(STEM_RARITY_LIMIT) >= said(word))
-                .filter_map(|stem| sound_split(pron, &stem, word, ending).map(|last| (stem, last)))
-                .max_by(|(a, _), (b, _)| said(a).cmp(&said(b)).then_with(|| b.cmp(a)));
-            let Some((stem, last_sound)) = best else { continue };
-            // "s" has two strokes: `+-S` for a word that really ends in "s", `+-Z` otherwise.
-            let chosen = if ending == "s" { ending_stroke(options, last_sound == "S") } else { options.first() };
+                .filter(|stem| sound_split(pron, stem, word, ending).is_some())
+                .max_by(|a, b| said(a).cmp(&said(b)).then_with(|| b.cmp(a)));
+            let Some(stem) = best else { continue };
+            let chosen = if ending == "s" { suffix_s_stroke(options) } else { options.first() };
             if let Some(chosen) = chosen {
                 out.entry(word.to_owned()).or_default().push(Link { stem, suffix: ending, strokes: chosen.clone() });
             }
         }
     }
     // Irregular forms from `rules/families.toml`, by rule rather than by spelling or sound: a past
-    // form is its stem plus -ed's stroke, a plural its stem plus -s's (`+-S` after an "s" sound).
+    // form is its stem plus -ed's stroke, a plural its stem plus -s's `+-Z`.
     let families = families();
     for (table, ending) in [(&families.past, "ed"), (&families.plural, "s")] {
         let Some(options) = strokes.get(ending) else { continue };
@@ -279,8 +278,7 @@ pub fn all_links<'a>(
                 continue;
             }
             let chosen = if ending == "s" {
-                let ends_in_s = pron.get(word.as_str()).and_then(|p| p.first()).and_then(|p| p.last()).is_some_and(|s| s == "S");
-                ending_stroke(options, ends_in_s)
+                suffix_s_stroke(options)
             } else {
                 options.iter().find(|o| render_outline(o).ends_with('D'))
             };
@@ -294,10 +292,12 @@ pub fn all_links<'a>(
     out
 }
 
-/// The "-s" stroke for a word: `+-S` when it really ends in an "s" sound, `+-Z` otherwise.
-fn ending_stroke(options: &[Vec<Stroke>], ends_in_s: bool) -> Option<&Vec<Stroke>> {
-    let want = if ends_in_s { 'S' } else { 'Z' };
-    options.iter().find(|o| render_outline(o).ends_with(want))
+/// The "-s" ending's stroke: always `+-Z`, whatever it sounds like (`feels` `FĒL` + `-Z`, `thinks`
+/// `-Ŋ` + `-Z`, `girls` `GIRL` + `-Z`). `-S` is a word's own final s sound (`race`, `always`), never
+/// the added ending. (After a final `-T` the folded `-TZ` cannot be struck, so that family shape is
+/// never offered: `cats` keeps its own `KATS`; its backup is still `KAT/+-Z`.)
+fn suffix_s_stroke(options: &[Vec<Stroke>]) -> Option<&Vec<Stroke>> {
+    options.iter().find(|o| render_outline(o).ends_with('Z'))
 }
 
 /// The prefixes a word can be a family member through, longest first, each with how it is
@@ -565,8 +565,8 @@ mod tests {
         assert_eq!(stem("robber"), Some(("rob", "er")), "the commoner rob, not the name robb");
         assert_eq!(stem("better"), None, "listed in rules/families.toml");
         let s = |w: &str| render_outline(&links[w].strokes);
-        assert_eq!(s("cats"), "+-S", "really ends in an s sound");
-        assert_eq!(s("boxes"), "+-Z", "ends in a z sound");
+        assert_eq!(s("cats"), "+-Z", "the -s ending is -Z, even said s");
+        assert_eq!(s("boxes"), "+-Z", "the -s ending is -Z");
     }
 
     #[test]

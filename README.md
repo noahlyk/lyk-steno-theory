@@ -127,7 +127,7 @@ said:
 | 1 | 2.89 | 3.19 | 3.59 |
 | 2 | 4.78 | 4.70 | 5.00 |
 | 3 | 4.78 | 4.92 | 5.25 |
-| 4+ | 5.28 | 5.22 | 5.48 |
+| 4+ | 5.29 | 5.22 | 5.48 |
 <!-- lyk:usage-table:end -->
 
 One-syllable figures drop for every theory under this weighting: a few common short words (*the*,

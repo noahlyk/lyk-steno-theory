@@ -417,9 +417,9 @@ const HAND_PICKED: Bar = Bar {
     // 6.2 until memorized outlines went to one per word, the typist's own pick (*has* `HAZ` over
     // `HA`): 7.1% measured. A cost of his choice, not of the theory (see `docs/decisions.md`).
     // 7.2 until a regular family member kept its family's shape over a lighter outline of its own
-    // (see `docs/decisions.md`): 7.3% measured, a few words a key over Plover's for one shape per
-    // family.
-    word_more_keys_max: [7.4, 2.8],
+    // (see `docs/decisions.md`) and the -s ending became `-Z`: 7.4% measured, a few words a key over
+    // Plover's for one shape per family.
+    word_more_keys_max: [7.5, 2.8],
     // How much cheaper lyk's aggregate key total must be, as a percentage of the other theory's
     // own total - the single hardest number to fake, since it is not swayed by lots of tiny common
     // words tying (`a`, `the`, `is` cost the same everywhere) the way a per-word percentage is.

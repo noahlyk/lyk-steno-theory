@@ -203,7 +203,9 @@ const OVERRIDDEN_WORDS: &[(&str, &str)] = &[
     ("bottle", "PWOLT"),
     ("public", "PUBLG"),
     ("hiding", "HAOEUGD"),
-    ("gasps", "TKPWAFPS"),
+    // The -s ending is `-Z` (`docs/decisions.md`): *gasp* + `-Z`, the override's `TKPWAFPS` with the
+    // ending's own key.
+    ("gasps", "TKPWAFPZ"),
     ("flowers", "TPHROURZ"),
     ("grunting", "TKPWRUPBGT"),
     ("honey", "HOPB/EU"),

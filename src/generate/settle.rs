@@ -150,7 +150,7 @@ pub fn settle(setup: &Setup, pools: &Pools, families: &Families, book: &mut Book
             // A member past the exempt ranks does not inherit a root's dropped onset sound through
             // an irregular form or a prefix (`give` `EUF` is exempt, `gave` is not): the faithful
             // rule applies to those shapes. A regular ending's shape is the root's outline plus
-            // the ending's keys, whatever the root's outline is (`think` `-Ŋ`, `thinks` `-ŊS`).
+            // the ending's keys, whatever the root's outline is (`think` `-Ŋ`, `thinks` `-ŊZ`).
             let next = family_offers(families, &book.entries, |word, shape, regular| {
                 regular
                     || rank_of.get(word).is_none_or(|&r| r < setup.rules.faithful_exempt_rank())

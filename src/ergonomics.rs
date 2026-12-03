@@ -586,14 +586,15 @@ mod tests {
         let bands = [
             Band { name: "top 1,000", max_rank: 999, avg_ceiling: 150.0, bad_pct_ceiling: 5.0 },
             // 250 until a regular family member kept its family's shape over a lighter outline of
-            // its own (`drugs` `TKRUGZ` over Plover's `TKRUGS`): the band's average rose from 248.3
-            // to 256.8 for one shape per family. Deliberate; see `docs/decisions.md`.
-            Band { name: "1,000-10,000", max_rank: 9_999, avg_ceiling: 260.0, bad_pct_ceiling: 12.0 },
+            // its own (`drugs` `TKRUGZ` over Plover's `TKRUGS`) and the -s ending became `-Z`: the
+            // band's average rose from 248.3 to 260.0 for one shape per family. Deliberate; see
+            // `docs/decisions.md`.
+            Band { name: "1,000-10,000", max_rank: 9_999, avg_ceiling: 265.0, bad_pct_ceiling: 12.0 },
             // 290 until every word past rank 8,000 got its one-stroke skeleton (see
             // `site/reference/brevity.json`): a consonant skeleton is a denser chord than two syllable strokes,
             // and the band's average rose from 269 to 301 as its one-stroke share rose from 47% to
             // 62%. That trade is deliberate; the ceiling moved with it.
-            // 320 until the family shapes above: 314.2 to 320.0.
+            // 320 until the family shapes above: 314.2 to 321.3.
             Band { name: "10,000+", max_rank: usize::MAX, avg_ceiling: 325.0, bad_pct_ceiling: 20.0 },
         ];
 

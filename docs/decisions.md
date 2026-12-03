@@ -3527,36 +3527,38 @@ same keys (only *friend* changed, by hand). Cost of one per word: the quote benc
 costing more keys than Plover's went 6.2% -> 7.1% (hand-picked) and 7.9% -> 8.3% (Gutenberg); bars
 7.2% and 8.4%. *has*'s set brief `HA` is dropped (memorized `HAZ`).
 
-## Families: an "-s" ending takes its sound's key, regular members hold their shape
+## Families: the "-s" ending is `-Z`, regular members hold their shape
 
 The typist's complaints: *feels* had `FĒLS` while `FĒLZ` typed *feelings*, and *thinks* was its
-own `THEUZ` though *think* is `-Ŋ`. Four causes, each fixed by rule, not per word. (1) The S-for-Z
-respelling (`Origin::Voicing`) gave every word spelled with a final *s* a `-S` twin of its `-Z`
-coda, so an *-s* ending said *z* competed as `-S`; it is no longer offered when the *s* is the word's
-*-s* ending (the ending is written by its sound, as the lessons teach: `-Z` voiced, `-S` voiceless).
-(2) `unstrand` compared raw costs, so after settling it moved a family member off its discounted
-shape onto any free candidate of its own that was a little lighter (*drugs* to Plover's `TKRUGS`,
-*building* to Plover's `PW-LG`): a regular member's shape now counts at the family discount there too;
-irregular forms still move (*held* stays `HELD`). (3) The faithful-onset rule stripped every
+own `THEUZ` though *think* is `-Ŋ`. His rule, now the theory's: **`-Z` is the added *-s* ending,
+whatever it sounds like; `-S` is a word's own final *s* sound** (*race*, *always*). Before, the
+ending took the key of its sound (`+-S` after a voiceless sound), and every word spelled with a
+final *s* also got a `-S` copy of its `-Z` coda. Changes: (1) the *-s* family link and its backup
+are always `+-Z` (irregular plurals too); (2) a word whose final *s* is its *-s* ending gets no `-S`
+copy (`Origin::Voicing`); (3) `unstrand` compared raw costs, so after settling it moved a family
+member off its discounted shape onto any lighter free candidate of its own (*drugs* to Plover's
+`TKRUGS`, *building* to `PW-LG`): a regular member's shape now counts at the family discount there
+too; irregular forms still move (*held* stays `HELD`); (4) the faithful-onset rule stripped every
 family shape that dropped an onset past rank 550, so a brief root's regular members never got its
-shape (*think* `-Ŋ`, *thinks* `-ŊS`; *give* `EUF`, *gives* `EUFZ`); it now applies only to irregular
-forms and prefixed words. (4) `release` treats a memorized word as rare (its weight is divided), so
-memorized *feels* gave its family shape `FĒLZ` up to *feelings*' extra; a memorized word's family
-shape is no longer released. *feels* keeps its memorized `FĒLS` (only the typist edits
-`rules/memorized.toml`); `FĒLZ` now types *feels* too. Tried and rejected: the *-s* ending always
-`-Z` (the typist's words could read that way): it contradicts the lessons' `-S`/`-Z` by sound, left
-fewer members on their shape (1,880 against 2,623 of 3,471 non-memorized members in the top 10,000,
-since the phonetic `-S` reading stayed cheaper), and changed 81 of the typist's kept outlines
-against 52. A four-key discount: 210 more members on their shape, but 74 kept outlines changed
-(*finger* `TPEUPBG` among them). Measured on a fresh build against `main`: members on their exact
-family shape 2,042 to 2,632 of 3,505 (605 moved onto it, 15 off); 5,158 of 63,063 words changed
-primary; 52 outlines kept on the tape in the last five days changed meaning (107 kept strokes of
-58,375), most of them the `-S` respellings of plurals the rule retires (*rays* `RAEUS` is now *race*).
-`02-lyk-memorized.json` byte-identical. Cost: frequency-weighted keys per stroke 3.285 to 3.288
-(`score`, top 20,000); the ergonomic average of ranks 1,000-10,000 248.3 to 256.8 (6.1 of it the
-`unstrand` hold, 0.4 the dropped respelling) and past 10,000 314.2 to 320.0, ceilings 250 and 320
-raised to 260 and 325; words costing more keys than Plover's in the quote benchmarks 7.1% to 7.3%
-(bar 7.2 to 7.4) and 8.3% to 8.42% (Gutenberg, bar 8.4 to 8.5). The larger dictionary shift also
+shape: it now applies only to irregular forms and prefixed words (*thinks* `-ŊZ`, *gives* `EUFZ`);
+(5) `release` treats a memorized word as rare (its weight is divided), so a memorized word could
+give its family shape up to a commoner word's extra: it no longer does. After a final `-T` the
+shape `-TZ` cannot be struck (a diagonal), so those members (290 of 1,534 in the top 10,000:
+*cats*, *hearts*) keep their own `-TS` reading; their backup is `+-Z`. `+-S` still types *-s* as a
+standalone stroke, so old habits work; the docs teach `+-Z`. By hand, at the typist's request:
+*feels* is memorized `FĒLZ` (was the tape-mined `FĒLS`, which he called backwards); `FĒLS` is now
+an extra of *feelings*. Tried and rejected: the ending by its sound (`-S` voiceless, `-Z` voiced),
+measured first; it changed fewer of his outlines (52 against 71) but is not his rule. A four-key
+family discount: more members on their shape, more of his outlines changed (*finger* among them).
+Measured on a fresh build against `main`: members on their exact family shape 2,042 to 2,432 of
+3,505 in the top 10,000 (611 onto it, 221 off: 193 of those are `-T` roots, whose `-TS` was the shape
+under the old rule and whose `-TZ` cannot be struck); "follows the family" (`family --report`) 2,591 to 2,849; 7,010 words changed
+primary; 71 outlines kept on the tape in the last five days changed meaning (171 kept strokes of
+59,279). `02-lyk-memorized.json` changes only *feels*. Cost: frequency-weighted keys per stroke
+3.285 to 3.289 (`score`, top 20,000); the ergonomic average of ranks 1,000-10,000 248.3 to 260.0
+and past 10,000 314.2 to 321.3, ceilings 250 and 320 raised to 265 and 325; words costing more keys
+than Plover's in the quote benchmarks 7.1% to 7.4% (bar 7.2 to 7.5) and 8.3% to 8.42% (Gutenberg,
+bar 8.4 to 8.5); the acceptance gate's *gasps* is now `TKPWAFPZ`. The larger dictionary shift also
 moved two every-`n`th samples of the solver contract tests onto known cases (the solver lowercases
 *I'd*; `#` then `R*EUFR` is the name *River*), the same on `main`: the entry sample leaves out
 capitalized entries (the full run still counts them) and a fixed point that begins a longer entry is
