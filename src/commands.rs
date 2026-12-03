@@ -760,3 +760,53 @@ mod typable_tests {
         assert!(bad.is_empty(), "untypable strokes: {bad:#?}");
     }
 }
+
+/// `inventbrief`: the cheapest outlines for `text` that the built dictionary leaves free (see
+/// [`generate::invent`]), and the line that adds the best one to `rules/briefs.toml`.
+pub fn run_invent_brief(setup: &mut analysis::Setup, entries: &[generate::Entry], text: &str, sounds: Option<&str>, limit: usize, all: bool) -> Result<()> {
+    use generate::invent::{Holder, invent};
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    anyhow::ensure!(!text.is_empty(), "give the output to invent a brief for: `lyk inventbrief <output>`");
+    let one_word = !text.contains(' ');
+    let sounds: Option<Vec<String>> = sounds.map(|s| s.split_whitespace().map(str::to_uppercase).collect());
+    if sounds.is_some() && !one_word {
+        anyhow::bail!("--sounds is for one word; a phrase is written from its words' own outlines");
+    }
+    let lower = text.to_lowercase();
+    let had_pron = setup.pron.contains_key(&lower);
+    let reserved = generate::reserved_outlines()?;
+    let found = invent(setup, entries, &reserved, &text, sounds.clone());
+    let shown = crate::notation::shown();
+    let now = generate::cheapest(entries).get(lower.as_str()).map(|o| shown.outline(o));
+    match (&now, one_word, had_pron, &sounds) {
+        (Some(now), ..) => println!("{text:?} is {now} now"),
+        (None, true, false, None) => println!("{text:?} has no pronunciation on record: written by its spelling (`--sounds \"L IH1 K\"` sounds it out)"),
+        (None, ..) => println!("{text:?} has no entry now"),
+    }
+    let free = |h: &Holder| !matches!(h, Holder::Taken(_));
+    let listed: Vec<_> = found.iter().filter(|c| all || free(&c.holder)).take(limit).collect();
+    if listed.is_empty() {
+        println!("no outline found{}", if all { "" } else { " free (--all lists the taken ones)" });
+        return Ok(());
+    }
+    let width = listed.iter().map(|c| shown.outline(&c.outline).chars().count()).max().unwrap_or(0);
+    for c in &listed {
+        let holder = match &c.holder {
+            Holder::Free => "free".to_owned(),
+            Holder::Spare(w) => format!("free (a spare of {w:?})"),
+            Holder::Taken(w) => format!("taken by {w:?}"),
+        };
+        let strokes = c.outline.len();
+        let keys = generate::keys(&c.outline);
+        let outline = shown.outline(&c.outline);
+        println!("  {outline:<width$}  {strokes} stroke{} {keys:>2} keys  {holder:<24} {}", if strokes == 1 { " " } else { "s" }, c.from);
+    }
+    if let Some(best) = found.iter().find(|c| free(&c.holder)) {
+        let raw = stroke::render_outline(&best.outline);
+        let key = if lower.chars().all(|c| c.is_ascii_lowercase() || c == '\'') { lower } else { format!("{lower:?}") };
+        let short = shown.outline(&best.outline);
+        let note = if short == raw { String::new() } else { format!("  # = {short}") };
+        println!("\nrules/briefs.toml:  {key} = \"{raw}\"{note}");
+    }
+    Ok(())
+}

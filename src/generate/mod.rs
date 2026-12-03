@@ -5,6 +5,7 @@
 mod backup;
 mod candidates;
 mod fill;
+pub mod invent;
 mod report;
 mod settle;
 mod solver;
@@ -123,6 +124,11 @@ impl Briefs {
         let mut briefs: Self = toml::from_str(BUILT_IN_BRIEFS)?;
         briefs.memorized = Memorized::built_in()?;
         Ok(briefs)
+    }
+
+    /// No briefs at all: every word's candidates compete as if `rules/briefs.toml` were empty.
+    pub fn none() -> Self {
+        toml::from_str("").expect("an empty briefs file parses")
     }
 
     pub fn load(path: &Path) -> Result<Self> {

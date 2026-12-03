@@ -61,6 +61,7 @@ Everyday:
   lookup      Look up a word, phrase or stroke in lyk, Plover and Lapwing
   translate   Turn English text or a file into strokes (any theory, any dictionary)
   explain     Show which rules wrote a word
+  inventbrief Invent a brief for a word, name or phrase
   build       Build the dictionary into out/lyk
   deploy      Build, then install the dictionary into keymux and typeladder
   fetch       Download the word and dictionary data
@@ -395,6 +396,31 @@ enum Command {
         /// wrote to `out/lyk`: only for a change to the rules or briefs not built yet.
         #[arg(long)]
         rebuild: bool,
+    },
+    /// Invent a brief for any output: a word, a name or a phrase
+    ///
+    /// The ways the generator would write it (Plover's and Lapwing's briefs, the rules' reading,
+    /// every brevity step, the star ladder; a phrase folds its words' strokes; a word with no
+    /// pronunciation is written by its spelling), cheapest first, keeping those the built
+    /// dictionary leaves free. A spare (another word's extra, backup or alternate) counts as free:
+    /// a brief takes it. Prints the line to add to `rules/briefs.toml`.
+    #[command(name = "inventbrief", visible_alias = "invent-brief")]
+    Inventbrief {
+        /// What the brief types: a word or a phrase
+        output: Vec<String>,
+        /// The word's sounds as `CMUdict` writes them (`"L IH1 K"`), for a word with none on record or a
+        /// pronunciation of your own
+        #[arg(long)]
+        sounds: Option<String>,
+        /// How many outlines to list
+        #[arg(long, default_value_t = 8)]
+        limit: usize,
+        /// Also list the outlines something already holds, and what
+        #[arg(long)]
+        all: bool,
+        /// Words in the dictionary, most common first (`build`'s own default)
+        #[arg(long, default_value_t = 100_000)]
+        common: usize,
     },
     /// Translate English text to strokes
     ///
@@ -750,6 +776,11 @@ fn main() -> Result<()> {
             let query = (!query.is_empty()).then(|| query.join(" "));
             let options = commands::LookupOptions { show_keys: *show_keys, fast: *fast, all: *all, stroke_mode: false };
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), query.as_deref(), options, *common, briefs.as_deref(), *rebuild)
+        }
+        Command::Inventbrief { output, sounds, limit, all, common } => {
+            let mut setup = setup(Some(*common))?;
+            let entries = commands::dictionary_entries(&setup, None, *common, false)?;
+            commands::run_invent_brief(&mut setup, &entries, &output.join(" "), sounds.as_deref(), *limit, *all)
         }
         Command::Translate { text, files, theory, strokes, pretty, tsv, common, spell } => {
             let mode = translate::Mode::pick(*tsv, *strokes, *pretty, std::io::IsTerminal::is_terminal(&std::io::stdout()));
