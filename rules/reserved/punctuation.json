@@ -11,7 +11,6 @@
   "#TPR-BGT": "{:surround:next:\\{:\\}}",
   "#TR*RL": "{:surround:last:`}",
   "#TR-RL": "{:surround:next:`}",
-  "#TR-RLZ": "{:transparent}{:surround:each:`}",
   "*E": "{:firstup:except=*}{>}{&e}",
   "*EP": "{:firstup:except=*}{&E}",
   "*EU": "{:firstup:except=*}{>}{&i}",

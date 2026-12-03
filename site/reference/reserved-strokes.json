@@ -23,13 +23,13 @@
     [
      "`commands.json`",
      "`01-lyk-commands.json`",
-     "94 strokes: the silent `#` that opens the [name lane](#/ref/names), cursor, editing, shortcuts, case and spacing commands, F-keys, engine control (suspend, toggle, unload), overlay and lookup controls, undo and history helpers (including `{:back}`)",
+     "100 strokes: the silent `#` that opens the [name lane](#/ref/names), cursor, editing, shortcuts, case and spacing commands, F-keys, engine control (suspend, toggle, unload), overlay and lookup controls, undo and history helpers (including `{:back}`)",
      "[Punctuation and commands](#/ref/punctuation/commands)"
     ],
     [
      "`punctuation.json`",
      "`03-lyk-punctuation.json`",
-     "131 strokes: 79 marks and symbols (13 of them the `#` [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)), and the 52 glued fingerspelling letters (first-up, `*` exempt: `{:firstup:except=*}`)",
+     "130 strokes: 78 marks and symbols (12 of them the `#` [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)), and the 52 glued fingerspelling letters (first-up, `*` exempt: `{:firstup:except=*}`)",
      "[Punctuation and commands](#/ref/punctuation), [Fingerspelling](#/ref/fingerspelling/fingerspelling-in-running-text)"
     ],
     [

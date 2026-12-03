@@ -351,6 +351,12 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         ("PHRO*RS", "{:firstup:except=PHRO*}{:transparent}{:outline:raw:keys}"),
         ("PHRO*", "{:transparent}{:normal}"),
         ("PHRO*Z", "{:transparent}{:normal:next}"),
+        ("#PHRO*PBT", "{:transparent}{:outline:next:each}{:surround:each:`}"),
+        ("#PHRO*PBTS", "{:transparent}{:outline:next:keys:each}{:surround:each:`}"),
+        ("#PHRO*EPBT", "{:transparent}{:outline:explain:each}{:surround:each:`}"),
+        ("#PHRO*EPBTS", "{:transparent}{:outline:explain:keys:each}{:surround:each:`}"),
+        ("#PHRO*R", "{:transparent}{:outline:raw}{:surround:each:`}"),
+        ("#PHRO*RS", "{:transparent}{:outline:raw:keys}{:surround:each:`}"),
         ("PHRO*PLZ", "{:transparent}{:engine:unload}"),
     ];
     for (outline, value) in expected {
@@ -364,8 +370,21 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         let Some(rest) = value.strip_prefix("{:transparent}") else { continue };
         assert!(seen.insert(outline.clone()), "duplicate {outline}");
         assert!(!rest.contains("{:transparent}"), "{outline}: marker twice");
+        // The modal outline strokes carry the backtick wrap mode after their control
+        let (rest, wrapped) = rest
+            .strip_suffix("{:surround:each:`}")
+            .map_or((rest, false), |control| (control, true));
         let body = rest.trim_start_matches(['{', ':']).trim_end_matches('}');
-        let valid = matches!(
+        assert!(
+            !wrapped
+                || matches!(
+                    body,
+                    "outline:next:each" | "outline:next:keys:each" | "outline:explain:each"
+                        | "outline:explain:keys:each" | "outline:raw" | "outline:raw:keys"
+                ),
+            "{outline}: only a modal outline stroke takes the wrap mode"
+        );
+        let valid = wrapped || matches!(
             body,
             "overlay:show" | "overlay:hide" | "overlay:toggle"
                 | "tape:show" | "tape:hide" | "tape:toggle" | "tape:clear"
@@ -377,7 +396,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         );
         assert!(valid && rest.matches('{').count() == 1, "{outline}: {value:?} is not a Keymux control");
     }
-    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented twenty");
+    assert_eq!(seen.len(), expected.len(), "transparent entries beyond the documented twenty-six");
     for (outline, value) in [
         ("R*EUD", "{:redo}"),
         ("TK*UP", "{:undo_word}"),
@@ -399,7 +418,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
     for freed in ["PHRO*PB", "TKUPT"] {
         assert!(!reserved.contains_key(freed), "{freed} should be free");
     }
-    assert_eq!(commands.len(), 94, "commands.json entry count changed: update the Reference (94 strokes)");
+    assert_eq!(commands.len(), 100, "commands.json entry count changed: update the Reference (100 strokes)");
 }
 
 /// `Setup::load` fills in a translated MFA/WikiPron pronunciation (see `crate::ipa` and
