@@ -3584,3 +3584,12 @@ group (`TKPWR-P` read as *group*): it used to report no groups for it, which key
 Checked by building before and after: 0 of 5,298,517 entries changed meaning (every key read back
 to raw); shipped keys with an alias 40% to 93% (106,730 to 246,877 of 264,743). What regresses if
 undone: briefs, phrasing strokes, names and solver reads go back to raw keys.
+
+## `SP-LS` takes out the space on screen, not between two entries
+
+`SP-LS` was Plover's `{*!}`, which joins the last two translations: after two fingerspelled
+letters (already glued) it changed nothing, and it could not be struck twice. It is now keymux's
+generic `{:retro_join}`: the nearest space behind the cursor, repeatable. Because it rewrites
+text that may have been typed by hand, keymux limits it to what it can still rely on (no new
+line, key press, click, held key, or more than 100 characters). What regresses if undone:
+`proton` then fingerspelled `db` cannot be joined.

@@ -1007,10 +1007,10 @@
      "[[how|HOU]] `SP-S` [[ever|-FR]] types `however`"
     ],
     [
-     "Remove the last space",
+     "Remove the space behind you",
      "[[SP-LS]]",
-     "`{*!}`",
-     "[[more|PHOR]] [[over|AUFR]] `SP-LS` types `moreover`"
+     "`{:retro_join}`",
+     "takes out the nearest space before the cursor, whatever wrote the text (words, fingerspelled letters, hand typing), and each further stroke the next one back: [[more|PHOR]] [[over|AUFR]] `SP-LS` types `moreover`; `*` puts a space back. It never reaches past a new line or Tab, an arrow or shortcut, a window switch, a mouse click or a held key, nor more than 100 characters"
     ]
    ]
   },
