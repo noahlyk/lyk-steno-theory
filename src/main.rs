@@ -333,16 +333,18 @@ enum Command {
         #[arg(long)]
         name: bool,
     },
-    /// Same as lookup, but forces stroke notation
+    /// Read strokes: one outline, or a pasted stream as the text it types
     ///
     /// `lookup` already reads an all-caps query as a stroke; `resolve` reads every query as
-    /// stroke notation (lowercase is read as capitals), as keymux's `steno stroke`. With no
-    /// outline, opens the interactive lookup.
+    /// stroke notation (lowercase is read as capitals), as keymux's `steno stroke`. More than
+    /// one word is a stroke stream, a pasted sentence: it prints the text it types (keymux's
+    /// `steno read`). With no outline, opens the interactive lookup.
     #[command(hide = true, visible_alias = "stroke")]
     Resolve {
-        /// A stroke outline, such as `KAT` or `TPAEU/+HR`
+        /// An outline such as `KAT` or `TPAEU/+HR`, or a stream such as `KAT TKOG`
         ///
-        /// Several, split on spaces, are struck one after another (`KAT TKOG` is `KAT/TKOG`).
+        /// One word (its strokes joined with `/`) is looked up; several are typed one after
+        /// another and the text printed (`KAT TKOG` types *cat dog*).
         outline: Vec<String>,
         /// Words to cover, most common first
         ///
@@ -768,6 +770,9 @@ fn main() -> Result<()> {
             })
         }
         Command::Resolve { outline, common, briefs, rebuild } => {
+            if let Some(stream) = commands::stroke_stream(outline) {
+                return commands::run_read_stream(&stream);
+            }
             let outline = (!outline.is_empty()).then(|| outline.join(" "));
             let options = commands::LookupOptions { stroke_mode: true, ..Default::default() };
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), outline.as_deref(), options, *common, briefs.as_deref(), *rebuild)

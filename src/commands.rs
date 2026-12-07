@@ -278,6 +278,33 @@ pub fn run_lookup(
     Ok(())
 }
 
+/// The stream a `resolve` argument holds, if it is more than one outline: strokes written one
+/// after another (a pasted sentence), split on spaces or lines.
+#[must_use]
+pub fn stroke_stream(outline: &[String]) -> Option<String> {
+    let text = outline.join(" ");
+    (text.split_whitespace().nth(1).is_some()).then_some(text)
+}
+
+/// `resolve` of a stroke stream: the text it types. The reading is keymux's (`steno read`), so it
+/// is the deployed dictionary, solver, joins and undo, exactly as if struck.
+pub fn run_read_stream(stream: &str) -> Result<()> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let path_var = std::env::var_os("PATH").unwrap_or_default();
+    let keymux = crate::deploy::find_on_path("keymux", &path_var)
+        .context("reading a stroke stream needs keymux on PATH (it types the strokes)")?;
+    let mut child = Command::new(keymux)
+        .args(["steno", "read"])
+        .stdin(Stdio::piped())
+        .spawn()
+        .context("running keymux steno read")?;
+    child.stdin.take().context("keymux's stdin")?.write_all(stream.as_bytes())?;
+    let status = child.wait()?;
+    anyhow::ensure!(status.success(), "keymux steno read failed ({status}); a keymux without `steno read` needs updating");
+    Ok(())
+}
+
 /// The text `translate` was given: the arguments, else the files (`-` is stdin), else stdin when
 /// it is not a terminal.
 fn translate_input(text: &[String], files: &[PathBuf]) -> Result<String> {
@@ -723,6 +750,16 @@ mod outline_join_tests {
 
 #[cfg(test)]
 mod typable_tests {
+    #[test]
+    fn only_more_than_one_outline_is_a_stream() {
+        let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        assert_eq!(super::stroke_stream(&args(&["KAT/TKOG"])), None);
+        assert_eq!(super::stroke_stream(&args(&[" KAT "])), None);
+        assert_eq!(super::stroke_stream(&args(&[])), None);
+        assert_eq!(super::stroke_stream(&args(&["KAT", "TKOG"])), Some("KAT TKOG".to_owned()));
+        assert_eq!(super::stroke_stream(&args(&["KAT\n\nTKOG"])), Some("KAT\n\nTKOG".to_owned()));
+    }
+
     use crate::stroke::Stroke;
 
     /// Every stroke of every dictionary file `build` writes and `deploy` ships can be pressed: no
