@@ -1,5 +1,5 @@
 import { el } from './dom.js';
-import { BAR_H, BAR_Y, HEIGHT, KEYS, STEP, WIDTH, radius } from './boardgeom.js';
+import { HEIGHT, KEYS, STEP, WIDTH, radius } from './boardgeom.js';
 import { cover, labelFits } from './merge.js';
 
 // The on-screen steno board (layout in boardgeom.js, the same as Keymux's overlay). Keys are grey;
@@ -33,8 +33,8 @@ const svg = (name, attrs = {}) => {
  *   press(keys)       mark these as held down (the learner's stroke)
  *   diff(want, got)   mark missing and extra keys after a miss
  *   clear()
- * The board is a display, not an input: there is nothing to click. The `#` bar is drawn as on the
- * keyboard but is not a lyk key, so it never lights. `merge: false` lights every key on its own.
+ * The board is a display, not an input: there is nothing to click. `#` is the top of the left pinky's column.
+ * `merge: false` lights every key on its own.
  */
 export function createBoard(host, { compact = false, merge = true } = {}) {
   host.classList.add('board');
@@ -60,7 +60,6 @@ export function createBoard(host, { compact = false, merge = true } = {}) {
     return e;
   };
   for (const [id, col, y, h, group, top, bottom] of KEYS) make(id, LABEL(id), group, col * STEP, y, 1, h, top, bottom);
-  make('#', '#', 'misc', 0, BAR_Y, WIDTH, BAR_H, 'soft', 'soft').classList.add('key--bar');
 
   const state = new Map(); // key id -> Set of is-target / is-down / is-miss / is-extra
   const flag = (id, c, on) => {

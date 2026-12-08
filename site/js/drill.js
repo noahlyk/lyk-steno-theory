@@ -5,7 +5,7 @@ import { el, shuffle } from './dom.js';
 import { outlineEl } from './outline.js';
 import { loadEngine } from './engine.js';
 import { whenActive } from './input.js';
-import { formatStroke, parseOutline, sameKeys } from './steno.js';
+import { formatStroke, parseBarOutline, sameKeys } from './steno.js';
 import { store } from './store.js';
 
 const RESTART_GUARD_MS = 700; // strokes this soon after the results appear are still the last word's typing
@@ -108,7 +108,7 @@ export function createDrill(host, rawItems, opts = {}) {
 
   function itemOutlines() {
     const [, ...outs] = queue[at];
-    return outs.map((o) => ({ text: o, strokes: parseOutline(o) })).filter((o) => o.strokes);
+    return outs.map((o) => ({ text: o, strokes: parseBarOutline(o) })).filter((o) => o.strokes);
   }
 
   function nextItem(first = false) {

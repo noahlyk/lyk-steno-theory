@@ -105,20 +105,12 @@ def question_words(subject, person, aux, past, negative, verb, spec):
     return around(do, subject) + f' {verb}'
 
 
-# the finger of each key (QWERTY steno, the star on the right index), for the number bar
-LEFT_FINGER = {'S': 'pinky', 'T': 'ring', 'K': 'ring', 'P': 'middle', 'W': 'middle', 'H': 'index', 'R': 'index'}
-RIGHT_FINGER = {'F': 'index', 'R': 'index', 'P': 'middle', 'B': 'middle', 'L': 'ring', 'G': 'ring',
-                'T': 'pinky', 'S': 'pinky', 'D': 'pinky', 'Z': 'pinky'}
-
-
 def bar_comfortable(outline):
-    """Whether the number bar of a question stroke has a finger that reaches it comfortably: an index or
-    middle finger the stroke leaves free (a ring or a pinky two rows up is not worth teaching)."""
+    """Whether a question stroke is worth teaching. The number bar is on Q (the left pinky), so only the
+    right index holding `*` and `F` or `R` at once leaves a stroke out."""
     m = re.match(r'^([STKPWHR]*)([AO]*)(\*?)(-?)([EU]*)([FRPBLGTSDZ]*)$', outline.lstrip('#'))
-    left, _, star, _, _, right = m.groups()
-    busy_left = {LEFT_FINGER[k] for k in left}
-    busy_right = {RIGHT_FINGER[k] for k in right} | ({'index'} if star else set())
-    return any(f not in busy_left or f not in busy_right for f in ('index', 'middle'))
+    _, _, star, _, _, right = m.groups()
+    return not (star and ('F' in right or 'R' in right))
 
 
 def entries(questions=False):

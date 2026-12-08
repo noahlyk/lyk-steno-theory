@@ -134,10 +134,10 @@ export function keyCount(outline) {
 }
 
 // The Plover QWERTY mapping, by physical key (`KeyboardEvent.code`), so it works on any layout.
-// `S-` is a tall key pressed by `A` and `Q`; the join key `+` is the left index finger's inner
+// `S-` is `A` and the number bar `#` is `Q` above it; the join key `+` is the left index finger's inner
 // column (`T` and `G`) and the star is the right index finger's (`Y` and `H`).
 export const QWERTY = {
-  KeyQ: 'S-', KeyA: 'S-',
+  KeyQ: '#', KeyA: 'S-',
   KeyW: 'T-', KeyS: 'K-',
   KeyE: 'P-', KeyD: 'W-',
   KeyR: 'H-', KeyF: 'R-',

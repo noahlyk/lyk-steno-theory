@@ -3362,6 +3362,21 @@ idle index finger, 1,197 an idle middle finger, 550 only a ring, 429 only a pink
 - Not changed: the scorer's total for a stroke still ignores `#`; the bar is judged by whether a
   finger can reach it, not priced. Any new phrase that carries `#` should be checked the same way.
 
+## The number bar is Q; only a split right index leaves a question out (2026-12-07)
+
+The number row was still hard to hit in use, and the finger rule of 2026-11-30 let through strokes
+awkward for another reason (`#KPWRA*F`, *can't you have*: the right middle was free, but the right
+index held `*` and `F`). The author never presses `S-` with `Q`, so:
+
+- **`#` is `Q`** (`"#|Q": Key(KC_Q)` in the layer's `layout_overrides`; `S-` is `A`; the number row
+  still works). The board on the site draws `#` over `S-` and its practice input reads `Q` as `#`.
+- **The finger-for-`#` rule is gone** (`number_bar_finger`, `BarFinger`): one row up under the left
+  pinky is reachable on every stroke, a column double with `A` on the `S-` starters.
+- **Left out instead: `*` with `F` or `R`** (`ergonomics::right_index_split`), two keys side by side
+  under the right index with the bar down too. 3,342 questions placed (682 more than before,
+  *isn't it* and *have you been* among them), 396 left out, 7,100 grammar strokes.
+- The statements keep their `*F`/`*R` strokes: they are the grammar's core and were not asked to move.
+
 ## Native engine command names; `{:back}` on `PW*FP` (2026-11-22)
 
 keymux now spells its engine commands natively, so `commands.json` writes `PHRO*F` as

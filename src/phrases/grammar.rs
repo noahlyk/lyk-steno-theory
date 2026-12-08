@@ -8,7 +8,6 @@
 //! ([`Grammar::explain`]) to say what a stroke is made of.
 
 use crate::analysis::Setup;
-use crate::ergonomics::BarFinger;
 use crate::generate::{Book, Entry, Origin, typable};
 use crate::rules::Syllable;
 use crate::stroke::{Stroke, parse_outline, render_outline};
@@ -515,8 +514,8 @@ pub struct Placed {
     /// Questions the dictionary already writes as an entry (a merged pair): the text and the
     /// outline it keeps
     pub kept: Vec<(String, String)>,
-    /// Questions left out because the number bar has no comfortable finger (no index or middle
-    /// finger free): the text and the stroke it would have had
+    /// Questions left out as awkward to press (see [`comfortable`]): the text and the stroke it
+    /// would have had
     pub awkward: Vec<(String, String)>,
 }
 
@@ -547,19 +546,19 @@ pub fn fix(setup: &Setup, book: &mut Book) -> Result<Placed, String> {
     Ok(placed)
 }
 
-/// Whether the number bar of a question stroke has a finger that reaches it comfortably: an index
-/// or middle finger the stroke leaves free. A ring or pinky reaching two rows up while the rest of
-/// the stroke is held is not a stroke worth teaching, so a question that needs one is left out and
-/// is written as the words (see `crate::ergonomics::number_bar_finger`).
-pub fn comfortable(stroke: Stroke) -> bool {
-    matches!(crate::ergonomics::number_bar_finger(stroke), Some(BarFinger::Index | BarFinger::Middle))
+/// Whether a statement stroke is worth teaching as a question. The number bar itself is no
+/// trouble: it is on `Q`, one row above `S-`, under the left pinky. What is left out is a stroke
+/// whose right index must hold `*` and `F`/`R` together (see `crate::ergonomics::right_index_split`):
+/// `can't you have` is written as `can't you`, then `have`.
+pub const fn comfortable(stroke: Stroke) -> bool {
+    !crate::ergonomics::right_index_split(stroke)
 }
 
 /// Fix the question forms in the book, after the merged pairs and every word have settled. A
 /// question stroke is a statement's with the number bar down, which nothing else uses, so it never
 /// takes a stroke from anything; a question whose text the dictionary already has (a merged pair
-/// such as `do you`, `are you`) is left alone and keeps its outline, and one whose number bar has
-/// no comfortable finger (see [`comfortable`]) is left out.
+/// such as `do you`, `are you`) is left alone and keeps its outline, and an awkward one (see
+/// [`comfortable`]) is left out.
 pub fn place_questions(setup: &Setup, book: &mut Book) -> Result<Placed, String> {
     let grammar = Grammar::built_in().map_err(|e| e.to_string())?;
     let codes = grammar.derive_codes(setup)?;

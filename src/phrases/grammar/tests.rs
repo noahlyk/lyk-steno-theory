@@ -169,24 +169,19 @@ fn the_questions_read_in_question_order() {
 }
 
 #[test]
-fn the_number_bar_needs_a_comfortable_finger() {
-    use crate::ergonomics::{number_bar_finger, BarFinger};
-    // can you: the right hand is free, so the right index presses the bar
-    assert_eq!(number_bar_finger(stroke_of("KPWRA")), Some(BarFinger::Index));
-    assert!(comfortable(stroke_of("KPWRA")));
-    // do you have: the right index holds -F, the right middle is the best free finger
-    assert_eq!(number_bar_finger(stroke_of("KPWR-F")), Some(BarFinger::Middle));
-    assert!(comfortable(stroke_of("KPWR-F")));
-    // isn't it: both indexes and both middles are busy, a ring is the best left
-    assert_eq!(number_bar_finger(stroke_of("KPWH*B")), Some(BarFinger::Ring));
-    assert!(!comfortable(stroke_of("KPWH*B")));
-    // doesn't she take: every finger is on a key of the stroke
-    assert_eq!(number_bar_finger(stroke_of("SKWH*BGT")), None);
-    assert!(!comfortable(stroke_of("SKWH*BGT")));
+fn only_a_split_right_index_makes_a_question_awkward() {
+    // can you, isn't it, have you been: whatever fingers are busy, the bar is on Q
+    for stroke in ["KPWRA", "KPWH*B", "KPWR-FB", "SKWH*BGT"] {
+        assert!(comfortable(stroke_of(stroke)), "{stroke}");
+    }
+    // can't you have, don't you hear: the right index would hold `*` and `F` or `R`
+    for stroke in ["KPWRA*F", "KPWR*R"] {
+        assert!(!comfortable(stroke_of(stroke)), "{stroke}");
+    }
 }
 
 #[test]
-fn a_question_is_placed_exactly_when_its_number_bar_is_comfortable() {
+fn a_question_is_placed_exactly_when_it_is_comfortable() {
     let generated = dictionary_fixture::generated();
     let questions = grammar().questions(&codes());
     let own: HashMap<&str, Stroke> =
@@ -200,7 +195,7 @@ fn a_question_is_placed_exactly_when_its_number_bar_is_comfortable() {
         if kept.contains(&q.text.as_str()) {
             continue;
         }
-        // placed if and only if a finger the stroke leaves free reaches the bar comfortably
+        // placed if and only if the stroke is one worth teaching
         assert_eq!(own.contains_key(q.text.as_str()), comfortable(statement), "{}", q.text);
         assert_eq!(awkward.contains(&q.text.as_str()), !comfortable(statement), "{}", q.text);
     }

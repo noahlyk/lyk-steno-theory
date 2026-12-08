@@ -25,7 +25,7 @@ export function initDock() {
   };
   const panel = el('section', { class: 'dock__panel', hidden: true, 'aria-label': 'Try it' },
     el('div', { class: 'dock__head' }, el('strong', {}, 'Try it'),
-      el('span', { class: 'boardbox__hint' }, 'Plover QWERTY; T and G are the join key, Y and H the star.'),
+      el('span', { class: 'boardbox__hint' }, 'Plover QWERTY, but Q is the number bar # (S- is A); T and G are the join key, Y and H the star.'),
       el('button', { class: 'btn', type: 'button', onclick: () => { strokes = []; paint(); } }, 'Clear'),
       el('button', { class: 'btn', type: 'button', 'aria-label': 'close', onclick: () => toggle(false) }, '×')),
     host, live, out, tape);

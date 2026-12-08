@@ -120,7 +120,7 @@
       "A same-finger double press is charged +1 in total and nothing else.",
       "Squaring the per-axis difference makes transitions convex: two poorly coupled fingers each reaching further costs much more than twice a small reach.",
       "The join key is excluded from every term: it appears in nearly every continuation stroke, so costing it would penalize \"more than one stroke\", not a real word choice. It sits on the left index finger's inner column (`T` and `G`), so its position changes no cost.",
-      "The star is the right index only (`Y` or `H`). `S-` is a tall key pressed by `A` (home) or `Q` (top); the model always prices it at `A`, where it is typed, and offers no cheaper `Q` alternative as it does for the star.",
+      "The star is the right index only (`Y` or `H`). `S-` is `A` (home); `Q` above it is the number bar `#` (`\"#|Q\": Key(KC_Q)` in the keymux layer's `layout_overrides`), which the model does not price.",
       "`PINKY_TAX` is a judgment call, not a measurement. It is below every other nonzero term (the smallest nonzero engagement cost is 56), so it only breaks ties between candidates differing in pinky presses."
     ] },
     { "t": "h3", "x": "Four strokes, scored in full" },

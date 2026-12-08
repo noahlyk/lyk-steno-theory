@@ -1,22 +1,21 @@
 // The board's layout, pure data (no DOM) so the merge module and its tests can use it. Laid out
 // exactly like Keymux's overlay (src/overlay/geometry.rs and render.rs) with the lyk config's
-// `overlay_overrides: { "+": ColumnBefore("*") }`: `S-` is one tall key, and the join key `+` is
+// `overlay_overrides: { "+": ColumnBefore("*"), "#": SplitKey(slot: "S-", half: Top) }`: the left pinky's column is
+// `#` (on Q) over `S-` (on A), and the join key `+` is
 // its own tall column (two finger rows high, like `*`) between the `H-`/`R-` column and the star;
-// the `#` bar across every column, two finger rows with a half-size gap inside a column, and the
+// there is no number bar; two finger rows with a half-size gap inside a column, and the
 // thumbs at half columns under the inner fingers.
 
 // All sizes in key widths (`--u`), as in Keymux.
 const GAP = 0.16;
 const PAIR_GAP = GAP * 0.5; // between the two keys of one column
 export const KEY_H = 1.75;
-export const BAR_H = 0.5;
 const THUMB_H = 1.35;
 const THUMB_DROP = 0.35;
 export const SOFT = 0.1; // the small corner radius
 export const STEP = 1 + GAP;
 
-export const BAR_Y = 0;
-const TOP_Y = BAR_Y + BAR_H + GAP;
+const TOP_Y = 0;
 const BOTTOM_Y = TOP_Y + KEY_H + PAIR_GAP;
 const THUMB_Y = BOTTOM_Y + KEY_H + GAP + THUMB_DROP;
 const TALL_H = KEY_H * 2 + PAIR_GAP;
@@ -28,7 +27,8 @@ const finger = (id, col, row, group) => [id, col, row === 'top' ? TOP_Y : BOTTOM
   row === 'top' ? 'soft' : 'square', row === 'top' ? 'square' : 'round'];
 export const KEYS = [
   ['+', 4, TOP_Y, TALL_H, 'misc', 'soft', 'round'],
-  ['S-', 0, TOP_Y, TALL_H, 'left', 'soft', 'round'],
+  ['#', 0, TOP_Y, KEY_H, 'misc', 'soft', 'square'],
+  finger('S-', 0, 'bottom', 'left'),
   finger('T-', 1, 'top', 'left'), finger('K-', 1, 'bottom', 'left'),
   finger('P-', 2, 'top', 'left'), finger('W-', 2, 'bottom', 'left'),
   finger('H-', 3, 'top', 'left'), finger('R-', 3, 'bottom', 'left'),

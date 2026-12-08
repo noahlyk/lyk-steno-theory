@@ -43,7 +43,7 @@
     { "t": "h", "x": "Setup" },
     { "t": "p", "x": "This site reads an ordinary keyboard like Plover's QWERTY mode: hold a stroke's keys together, then release. The home row and the row above are the consonants, `C V` and `N M` the vowels, `Y H` the star, and **`T G` is the join key** (the `+`, the left index finger's inner column; `Q` and `A` both press the tall `S-`)." },
     { "t": "table", "head": ["Keys", "Steno"], "rows": [
-      ["`T G`", "+ (join)"], ["`Q` `A`", "S-"], ["`W` `S`", "T- K-"], ["`E` `D`", "P- W-"], ["`R` `F`", "H- R-"],
+      ["`T G`", "+ (join)"], ["`A`", "S-"], ["`Q`", "# (number bar)"], ["`W` `S`", "T- K-"], ["`E` `D`", "P- W-"], ["`R` `F`", "H- R-"],
       ["`C` `V`", "A O"], ["`Y H`", "*"], ["`N` `M`", "E U"],
       ["`U` `J`", "-F -R"], ["`I` `K`", "-P -B"], ["`O` `L`", "-L -G"], ["`P` `;`", "-T -S"], ["`[` `'`", "-D -Z"]
     ] },

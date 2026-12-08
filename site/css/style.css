@@ -150,7 +150,6 @@ button.key { cursor: pointer; }
 .key--vowel { --kc: var(--c-vowel); }
 .key--right { --kc: var(--c-right); }
 .key--misc { --kc: var(--c-misc); }
-.key--bar { font-size: calc(var(--u) * 0.36); }
 /* key states, one look each (the legend under a drill's board shows them):
    hint     tinted fill, solid coloured outline, coloured label, no glow: "press this"
    held     solid colour with a glow: a key you are holding (a tick on it when it is a hinted key)

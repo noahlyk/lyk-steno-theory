@@ -74,10 +74,10 @@ export function mergeTests() {
   near('N area is the whole rectangle, gaps filled', area(N.corners), N.bounds.w * N.bounds.h);
   expect('N top corners soft, bottom square', N.corners.map((c) => c.radius), [0.1, 0.1, 0, 0]);
   const Z = sh('Z', 'S-,T-,K-,P-,W-');
-  expect('Z is a plain rectangle: S- is tall, so S T K P W fill two rows with no fold', Z.corners.length, 4);
-  expect('Z has no inner corner', Z.corners.filter((c) => !c.convex).length, 0);
-  // J (S K W R): the tall S- beside K- W- R- is an L with one filleted inner corner
-  expect('J is an L with a filleted inner corner', sh('J', 'S-,K-,W-,R-').corners.filter((c) => !c.convex).length, 1);
+  expect('Z is an L: # is over S-, so S T K P W leave that corner open', Z.corners.length, 6);
+  expect('Z has one inner corner', Z.corners.filter((c) => !c.convex).length, 1);
+  // J (S K W R): all four on the bottom row
+  expect('J is a plain bar along the bottom row', sh('J', 'S-,K-,W-,R-').corners.filter((c) => !c.convex).length, 0);
   const L2 = outline([member({ x: 0, y: 0, w: 10, h: 42 }, 0, 0), member({ x: 12, y: 0, w: 10, h: 20 }, 0, 0)], 5, 2);
   expect('L has six corners', L2.length, 6);
   const [cx, cy] = labelCenter(L2);
@@ -91,15 +91,15 @@ export function mergeTests() {
     const l = links(rects(keys), NEIGHBOUR_GAP);
     expect(`${keys} one connector`, l.length, 1);
     near(`${keys} connector is a third of a key`, l[0].h, 1 / 3, 0.001);
-    const row = box(keys[1]); // R-: the height the tall S- and R- share is R-'s row
+    const row = box(keys[1]); // R-: S- and R- are both on the bottom row
     near(`${keys} connector is centred on the row`, l[0].y + l[0].h / 2, row.y + row.h / 2);
   }
   const V = sh('V', 'S-,R-');
   expect('V outline has the connector in it', V.corners.length >= 8, true);
   expect('V label is on the first piece (S-)', V.center, [box('S-').x + 0.5, box('S-').y + box('S-').h / 2]);
   expect('a group in one piece has no connector', links(rects(['T-', 'P-', 'H-']), NEIGHBOUR_GAP), []);
-  expect('S- is tall: as high as the star', box('S-').h, box('*').h);
-  expect('S- and T- are neighbours (S- is tall)', adjacent(box('S-'), box('T-'), NEIGHBOUR_GAP), true);
+  expect('S- is a bottom-row key, as high as K-', box('S-').h, box('K-').h);
+  expect('S- and T- are not neighbours (# is above S-)', adjacent(box('S-'), box('T-'), NEIGHBOUR_GAP), false);
   expect('S- and K- are', adjacent(box('S-'), box('K-'), NEIGHBOUR_GAP), true);
 
   // the join key + is its own tall column between H-/R- and the star, and is in no group
