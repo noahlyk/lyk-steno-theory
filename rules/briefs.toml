@@ -350,3 +350,4 @@ xavleg = "SKPRALG"
 # The theory's own name: `KWHR*G` (`*G` is the K, as the typist writes it). Its author's surname,
 # *Lykins*, is that stroke in the name lane: `#/KWHR*G` (rules/names.toml).
 lyk = "KWHR*G"
+"sea lion" = "SLOIN"  # keys SHROEUPB
