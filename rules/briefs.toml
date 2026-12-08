@@ -351,3 +351,4 @@ xavleg = "SKPRALG"
 # *Lykins*, is that stroke in the name lane: `#/KWHR*G` (rules/names.toml).
 lyk = "KWHR*G"
 "sea lion" = "SLOIN"  # keys SHROEUPB
+"sea lions" = "SLOINZ"  # keys SHROEUPBZ
