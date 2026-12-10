@@ -366,6 +366,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         ("PHRO*", "{:transparent}{:normal}"),
         ("PHRO*Z", "{:transparent}{:normal:next}"),
         ("PHRO*PLZ", "{:transparent}{:engine:unload}"),
+        ("PHRO*D", "{:transparent}{:add_translation}"),
     ];
     for (outline, value) in expected {
         assert_eq!(commands.get(outline).map(String::as_str), Some(value), "{outline}");
@@ -401,7 +402,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
                 | "lookup:open" | "lookup:close" | "lookup:toggle"
                 | "outline:last" | "outline:next" | "outline:explain"
                 | "outline:last:keys" | "outline:next:keys" | "outline:explain:keys"
-                | "engine:unload" | "normal" | "normal:next"
+                | "engine:unload" | "normal" | "normal:next" | "add_translation"
         );
         assert!(valid && rest.matches('{').count() == 1, "{outline}: {value:?} is not a Keymux control");
     }
@@ -421,13 +422,13 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         assert!(!punctuation.contains_key(outline), "{outline} is also a punctuation stroke");
         assert!(reserved.contains_key(outline), "{outline} is not reserved");
     }
-    // keymux's own command names only: no legacy `{PLOVER:...}` spelling, and the strokes of the
-    // two legacy commands keymux ignores (resume, add translation) are free again.
+    // keymux's own command names only: no legacy `{PLOVER:...}` spelling, and Plover's strokes
+    // for them (resume, add translation) stay free.
     assert!(commands.values().all(|v| !v.to_ascii_uppercase().contains("{PLOVER:")), "legacy engine command");
     for freed in ["PHRO*PB", "TKUPT"] {
         assert!(!reserved.contains_key(freed), "{freed} should be free");
     }
-    assert_eq!(commands.len(), 106, "commands.json entry count changed: update the Reference (106 strokes)");
+    assert_eq!(commands.len(), 107, "commands.json entry count changed: update the Reference (107 strokes)");
 }
 
 /// `Setup::load` fills in a translated MFA/WikiPron pronunciation (see `crate::ipa` and

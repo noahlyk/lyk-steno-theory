@@ -96,6 +96,7 @@
 "PHRO*URPBS": "{:firstup:except=PHRO*}{:transparent}{:surround:once:`}{:outline:last:keys}",
 "PHRO*": "{:transparent}{:normal}",
 "PHRO*Z": "{:transparent}{:normal:next}",
+"PHRO*D": "{:transparent}{:add_translation}",
 "PHRO*PS": "{:run:screenshot}",
 "R*EUD": "{:redo}",
 "*": "{:undo_or:Control_L(BackSpace)}",

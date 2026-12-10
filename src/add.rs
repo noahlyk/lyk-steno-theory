@@ -350,21 +350,41 @@ pub fn push_now() -> Result<()> {
     Ok(())
 }
 
+/// A command that can reach the user's systemd: keymux's daemon runs the save hook with no
+/// `XDG_RUNTIME_DIR`.
+fn user_command(program: &str) -> Command {
+    use std::os::unix::fs::MetadataExt;
+    let mut command = Command::new(program);
+    if std::env::var_os("XDG_RUNTIME_DIR").is_none()
+        && let Some(uid) = std::env::var_os("HOME").and_then(|h| std::fs::metadata(h).ok()).map(|m| m.uid())
+    {
+        command.env("XDG_RUNTIME_DIR", format!("/run/user/{uid}"));
+    }
+    command
+}
+
+/// The ssh agent's socket: this environment's, else the user session's.
+fn ssh_agent() -> Option<String> {
+    std::env::var("SSH_AUTH_SOCK").ok().or_else(|| {
+        let output = user_command("systemctl").args(["--user", "show-environment"]).output().ok()?;
+        String::from_utf8_lossy(&output.stdout).lines().find_map(|l| l.strip_prefix("SSH_AUTH_SOCK=")).map(str::to_owned)
+    })
+}
+
 /// (Re)start the quiet-hour timer. `LYK_NO_PUSH=1` turns it off.
 fn schedule_push(repo: &Path) -> &'static str {
     if std::env::var_os("LYK_NO_PUSH").is_some_and(|v| !v.is_empty() && v != "0") {
         return "not pushing (LYK_NO_PUSH)";
     }
-    let quiet = Command::new("systemctl").args(["--user", "stop", &format!("{PUSH_UNIT}.timer")]).output();
-    drop(quiet);
-    let _ = Command::new("systemctl").args(["--user", "reset-failed", &format!("{PUSH_UNIT}.service")]).output();
+    let _ = user_command("systemctl").args(["--user", "stop", &format!("{PUSH_UNIT}.timer")]).output();
+    let _ = user_command("systemctl").args(["--user", "reset-failed", &format!("{PUSH_UNIT}.service")]).output();
     let Ok(exe) = std::env::current_exe() else { return "push not scheduled" };
-    let mut command = Command::new("systemd-run");
+    let mut command = user_command("systemd-run");
     command.args(["--user", "--quiet", "--collect", &format!("--unit={PUSH_UNIT}"), &format!("--on-active={QUIET}")]);
     // A failed push (no ssh key loaded, offline) tries again an hour later
     command.args(["--property=Restart=on-failure", "--property=RestartSec=3600"]);
     command.arg(format!("--setenv=LYK_REPO={}", repo.display()));
-    if let Ok(sock) = std::env::var("SSH_AUTH_SOCK") {
+    if let Some(sock) = ssh_agent() {
         command.arg(format!("--setenv=SSH_AUTH_SOCK={sock}"));
     }
     command.arg(exe).args(["add", "--push-now"]);
