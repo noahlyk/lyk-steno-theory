@@ -92,6 +92,9 @@ lyk quote                          # a random quote stroked in all three theorie
 and `family` open an interactive session. `--rules FILE` and `--briefs FILE` use your own rules and briefs. [`tools/`](tools/README.md)
 has scripts for measuring what a change did to the built dictionary.
 
+A word with no entry? `lyk add vias` suggests free outlines and saves your pick at once (kept in
+`rules/added.json`; `--private` keeps it on your machine).
+
 ## Practice
 
 The typing test moved to its own package, [typeladder](https://github.com/noahlyk/typeladder): an

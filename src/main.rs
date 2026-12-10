@@ -3,6 +3,7 @@
 //! The rules (`rules/plover.toml`) say where each sound goes on the keyboard, in Plover theory.
 //! They are judged by how many of the words Plover and Lapwing write they reproduce.
 
+mod add;
 mod analysis;
 mod answer;
 mod built;
@@ -63,6 +64,7 @@ Everyday:
   explain     Show which rules wrote a word
   inventbrief Invent a brief for a word, name or phrase
   build       Build the dictionary into out/lyk
+  add         Add an entry on the fly: works at once, kept in the repository
   deploy      Build, then install the dictionary into keymux and typeladder
   fetch       Download the word and dictionary data
   where       Show the folders lyk uses and why
@@ -621,6 +623,41 @@ enum Command {
         #[arg(long, default_value_t = 150)]
         words: usize,
     },
+    /// Add an entry on the fly: it works at once and is kept in the repository
+    ///
+    /// `lyk add vias` suggests free outlines and asks; `lyk add vias VÔ*Z` saves that one.
+    /// Outlines are alias or raw notation. Entries go to `rules/added.json` (committed, and
+    /// pushed after a quiet hour) and into keymux's lyk folder.
+    Add {
+        /// What the outline should type (quote it if it has spaces)
+        text: Option<String>,
+        /// The outline; left out, free ones are suggested
+        outline: Option<String>,
+        /// Keep it on this machine: keymux's 00-user.json, never the repository
+        #[arg(long)]
+        private: bool,
+        /// Replace what the outline types now without asking
+        #[arg(long)]
+        force: bool,
+        /// Take back the added entry on this outline
+        #[arg(long, value_name = "OUTLINE", conflicts_with_all = ["text", "private", "force", "list"])]
+        remove: Option<String>,
+        /// List the added entries
+        #[arg(long, conflicts_with_all = ["text", "private", "force"])]
+        list: bool,
+        /// keymux's `steno_add_suggest` hook
+        #[arg(long, hide = true)]
+        suggest_hook: bool,
+        /// keymux's `steno_add_save` hook
+        #[arg(long, hide = true)]
+        save_hook: bool,
+        /// Push the entry commits (the quiet-hour timer runs this)
+        #[arg(long, hide = true)]
+        push_now: bool,
+        /// Where keymux's lyk config lives
+        #[arg(long, default_value = "~/.config/keymux/steno/lyk")]
+        to: PathBuf,
+    },
     /// Build, then install the dictionary into keymux and typeladder
     ///
     /// Builds the dictionary, then hands it to every installed target: copy it into the live keymux
@@ -684,7 +721,7 @@ fn main() -> Result<()> {
     let data_dir = paths::data_dir();
     let needs_data = !matches!(
         cli.command,
-        Command::Version | Command::Where | Command::Fetch | Command::Mistakes { .. } | Command::Practice { .. } | Command::Vocab { .. } | Command::Deploy { rollback: true, .. }
+        Command::Version | Command::Where | Command::Fetch | Command::Mistakes { .. } | Command::Practice { .. } | Command::Vocab { .. } | Command::Add { .. } | Command::Deploy { rollback: true, .. }
     );
     if needs_data {
         paths::require_data(&data_dir)?;
@@ -701,6 +738,23 @@ fn main() -> Result<()> {
             Ok(())
         }
         Command::Fetch => fetch::run(&data_dir),
+        Command::Add { text, outline, private, force, remove, list, suggest_hook, save_hook, push_now, to } => {
+            let to = std::env::var_os("LYK_KEYMUX_DIR").map_or_else(|| expand_home(to), PathBuf::from);
+            if *push_now {
+                add::push_now()
+            } else if *suggest_hook {
+                add::suggest_hook(&to)
+            } else if *save_hook {
+                add::save_hook(&to)
+            } else if *list {
+                add::list()
+            } else if let Some(outline) = remove {
+                add::remove(outline, &to)
+            } else {
+                let request = add::Request { text: text.clone(), outline: outline.clone(), private: *private, force: *force };
+                add::run(request, &to)
+            }
+        }
         Command::Report => data::report(&data_dir),
         Command::Score {
             common,
@@ -780,6 +834,9 @@ fn main() -> Result<()> {
         Command::Lookup { query, show_keys, fast, all, common, briefs, rebuild } => {
             let query = (!query.is_empty()).then(|| query.join(" "));
             let options = commands::LookupOptions { show_keys: *show_keys, fast: *fast, all: *all, stroke_mode: false };
+            for (outline, text) in query.as_deref().map_or_else(Vec::new, add::matching) {
+                println!("added: {outline} → {text:?}");
+            }
             commands::run_lookup(&setup, (&data_dir, cli.rules.as_deref()), query.as_deref(), options, *common, briefs.as_deref(), *rebuild)
         }
         Command::Inventbrief { output, sounds, limit, all, common } => {

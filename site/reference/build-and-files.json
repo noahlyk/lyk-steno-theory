@@ -27,11 +27,58 @@
   },
   {
    "t": "h",
+   "x": "Adding an entry on the fly"
+  },
+  {
+   "t": "p",
+   "x": "`lyk add` defines a word the moment you need it. The entry works at once (written into keymux's lyk folder as `00-lyk-added.json`, which ranks before every generated dictionary), is kept in the repository (`rules/added.json`, which `lyk deploy` ships) and never needs a rebuild."
+  },
+  {
+   "t": "table",
+   "head": [
+    "Command",
+    "What it does"
+   ],
+   "rows": [
+    [
+     "`lyk add vias`",
+     "Suggests free outlines made from the base word's (`VÔ*Z` from `VÔ`), then asks: a number, or your own outline"
+    ],
+    [
+     "`lyk add vias 'VÔ*Z'`",
+     "Saves that outline (alias or raw notation; quote it)"
+    ],
+    [
+     "`lyk add --private 'text' <outline>`",
+     "Saves to keymux's `00-user.json` only: nothing in the repository, which is public. Use it for names"
+    ],
+    [
+     "`lyk add --list`",
+     "The added entries"
+    ],
+    [
+     "`lyk add --remove <outline>`",
+     "Takes one back"
+    ]
+   ]
+  },
+  {
+   "t": "list",
+   "ordered": false,
+   "items": [
+    "**A taken outline asks first.** If it already types something, `lyk add` says what, and replaces it only on `y` (or `--force`).",
+    "**One commit per run of adds.** The entry file alone is committed. While the last commit is an unpushed entry commit, the next add amends it; other work in the checkout is never included. Off `main`, or mid-rebase, nothing is committed and the next add picks it up.",
+    "**Pushed after a quiet hour**, and only when every unpushed commit is an entry commit; otherwise they go with your next push. A failed push retries hourly. `LYK_NO_PUSH=1` turns it off.",
+    "**The repository** is `LYK_REPO`, else the current folder when it is a checkout, else the first checkout `lyk add` ran in (remembered in `~/.config/lyk/repo`). With none, entries are kept in `~/.local/share/lyk/added.json`."
+   ]
+  },
+  {
+   "t": "h",
    "x": "Commands"
   },
   {
    "t": "p",
-   "x": "Run each as `lyk COMMAND` once installed, or `cargo run --release -- COMMAND` in a checkout. `lyk -h` lists the everyday commands only: `lookup`, `explain`, `build`, `deploy`, `fetch`, `where` and `mistakes`, one short line each; `lyk COMMAND --help` gives a command's details. The rest of this table (`report`, `score`, `mismatches`, `learn`, `quote`, `solve`, `resolve`, `verify-lookup`, `paths`, `family`, `ergonomics`) are maintainer tools: hidden from that list, named at the bottom of `lyk --help`, and working as before. `lyk` with nothing after it prints the help."
+   "x": "Run each as `lyk COMMAND` once installed, or `cargo run --release -- COMMAND` in a checkout. `lyk -h` lists the everyday commands only: `lookup`, `explain`, `build`, `add`, `deploy`, `fetch`, `where` and `mistakes`, one short line each; `lyk COMMAND --help` gives a command's details. The rest of this table (`report`, `score`, `mismatches`, `learn`, `quote`, `solve`, `resolve`, `verify-lookup`, `paths`, `family`, `ergonomics`) are maintainer tools: hidden from that list, named at the bottom of `lyk --help`, and working as before. `lyk` with nothing after it prints the help."
   },
   {
    "t": "table",

@@ -73,6 +73,14 @@ pub fn deploy(
         names.into_iter().map(|name| Item { source: Source::File(words_out.join(&name)), name }).collect();
     items.extend(STATIC_FILES.iter().map(|(name, content)| Item { name: (*name).to_owned(), source: Source::Text(content) }));
 
+    // The entries added on the fly (`lyk add`), from the repository as it is now, not as built
+    let repo = crate::add::repository();
+    if let Ok(path) = crate::add::entries_path(repo.as_deref())
+        && path.is_file()
+    {
+        items.push(Item { name: crate::add::LIVE_FILE.to_owned(), source: Source::File(path) });
+    }
+
     // After the swap: remove what an earlier layout left behind. The shipped backups, any other
     // generated file no role writes now, and the two files an earlier `deploy` shipped by mistake
     // (see `STATIC_FILES`'s own comment on why they never belonged in a live config).
