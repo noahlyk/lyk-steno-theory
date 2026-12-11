@@ -275,7 +275,7 @@ pub const fn right_index_split(stroke: Stroke) -> bool {
 /// shape of the keys actually held down.
 #[must_use]
 pub fn score(stroke: Stroke) -> Score {
-    let bits = stroke.0 & !(Stroke::JOIN | Stroke::SPELL);
+    let bits = stroke.0 & !Stroke::MARKERS;
     let (left, right) = hands(bits);
 
     let walk = |fingers: &[FingerState; 4], trans: &[u32; 4], gap: &[u32; 4]| -> (u32, u32, u32, u32, u32) {
@@ -353,7 +353,7 @@ const RIGHT_NAMES: [&str; 4] = ["index (F/R/*)", "middle (P/B)", "ring (L/G)", "
 pub fn explain(stroke: Stroke) -> String {
     use std::fmt::Write as _;
 
-    let bits = stroke.0 & !(Stroke::JOIN | Stroke::SPELL);
+    let bits = stroke.0 & !Stroke::MARKERS;
     let (left, right) = hands(bits);
     let mut out = String::new();
     let mut total = 0u32;

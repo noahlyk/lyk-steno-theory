@@ -85,6 +85,19 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
         let listed = briefs.iter().filter(|e| measured.notation.known(&render_outline(&e.outline))).count();
         println!("  briefs: {listed} of {} with a known split (their keys attributed to their word's sounds one way only); the rest as the table reads their keys", briefs.len());
     }
+    let weak = &generated.weak;
+    println!(
+        "  the weak-vowel key `'`: {} words' own outline (replacing a `*` dodge), {} beside their own, {} left out as collisions{}",
+        weak.main,
+        weak.alternate,
+        weak.collisions.len(),
+        if weak.collisions.is_empty() || report { String::new() } else { " (build --report lists them)".to_owned() }
+    );
+    if report {
+        for (word, outline, holder) in &weak.collisions {
+            println!("    {word}: {outline} is {holder}'s");
+        }
+    }
     if !generated.stranded.is_empty() {
         println!(
             "warning: {} words are stranded on a worse outline than their own plain reading: {} (build --report for the rest)",

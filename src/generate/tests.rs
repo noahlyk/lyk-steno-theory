@@ -647,3 +647,30 @@ fn no_candidate_continues_with_a_starred_suffix_chord() {
         }
     }
 }
+
+/// The weak-vowel key's pass on the real dictionary: a `*` dodge gives way to the `'` outline, any
+/// other weak-vowel word keeps its own and gains the `'` one, and a memorized outline is never
+/// displaced. See `weak` and `site/reference/weak-key.json`.
+#[test]
+fn the_weak_vowel_key_replaces_a_star_dodge_and_only_adds_elsewhere() {
+    let generated = crate::dictionary_fixture::generated();
+    let cheapest = crate::dictionary_fixture::cheapest();
+    let outline = |word: &str| cheapest.get(word).map(|o| crate::stroke::render_outline(o));
+    // `attack` was `TA*K`, the star only telling it from `tack`
+    assert_eq!(outline("attack").as_deref(), Some("'TABG"));
+    assert!(generated.entries.iter().any(|e| e.word == "attack" && crate::stroke::render_outline(&e.outline) == "TA*BG"));
+    // `about` keeps its brief; its `'` outline is another way in
+    assert_eq!(outline("about").as_deref(), Some("P"));
+    assert!(generated.entries.iter().any(|e| e.word == "about" && e.origin == Origin::WeakAlternate));
+    // Every `'` outline starts with the key, on its first stroke only; a memorized word's outline
+    // is never one
+    let briefs = Briefs::built_in().unwrap();
+    for entry in generated.entries.iter().filter(|e| matches!(e.origin, Origin::Weak | Origin::WeakAlternate)) {
+        assert!(entry.outline[0].0 & Stroke::WEAK != 0, "{}", entry.word);
+        assert!(entry.outline[1..].iter().all(|s| s.0 & Stroke::WEAK == 0 && s.0 & Stroke::JOIN != 0), "{}", entry.word);
+        if entry.origin == Origin::Weak {
+            assert!(!briefs.memorized.contains(&entry.word), "{}", entry.word);
+        }
+    }
+    assert!(generated.weak.main > 0 && generated.weak.alternate > generated.weak.main);
+}

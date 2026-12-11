@@ -533,7 +533,7 @@
    "t": "list",
    "items": [
     "**Raw first.** Text that is exactly the raw notation of the keys it parses to is raw (`TPHAEPL`, `ORB`, `P-L`).",
-    "**Then short.** `+`, `~` and `#` anywhere (each once); the left hand up to the first vowel symbol, vowel key, star or `-`; the vowel part (marks, vowel keys, the star, at most one `-`, each key once, any order: `Ī*` and `*Ī` both read); then the right hand. Each part is read greedily, longest symbol first. So `NAEM` is `TPHAEPL`, `PL` is `PHR` (P and L), `FLĪT` is `TPHRAOEUT`.",
+    "**Then short.** `+`, `~`, `'` (the [weak-vowel key](#/ref/weak-key)) and `#` anywhere (each once; written in that order); the left hand up to the first vowel symbol, vowel key, star or `-`; the vowel part (marks, vowel keys, the star, at most one `-`, each key once, any order: `Ī*` and `*Ī` both read); then the right hand. Each part is read greedily, longest symbol first. So `NAEM` is `TPHAEPL`, `PL` is `PHR` (P and L), `FLĪT` is `TPHRAOEUT`.",
     "**ASCII** where it reads no other keys: `SH` for `Š`, `CH` for `Č`, `ZH` for `Ž`, `NG` for `Ŋ`, `TH` for `Þ`; and `Ʊ` reads as `AO`, as `Ü` does (`WISH` is `WEURB`, `BƱK` and `BÜK` are both `PWAOBG`).",
     "**Then raw, leniently.** Anything else that parses as keys.",
     "An outline written its own way is read back whole first; spaces around a `/` are ignored."

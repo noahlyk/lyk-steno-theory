@@ -19,7 +19,7 @@ const IDLE_MS = 3000; // a wait longer than this counts as this much
 // The Plover QWERTY key each steno key sits under (input.js has the same map by key code).
 const HINT = {
   'S-': 'A', 'T-': 'W', 'K-': 'S', 'P-': 'E', 'W-': 'D', 'H-': 'R', 'R-': 'F', A: 'C', O: 'V', '*': 'Y', E: 'N', U: 'M',
-  '-F': 'U', '-R': 'J', '-P': 'I', '-B': 'K', '-L': 'O', '-G': 'L', '-T': 'P', '-S': ';', '-D': '[', '-Z': "'", '+': 'T',
+  '-F': 'U', '-R': 'J', '-P': 'I', '-B': 'K', '-L': 'O', '-G': 'L', '-T': 'P', '-S': ';', '-D': '[', '-Z': "'", '+': 'T', "'": 'Z',
 };
 const GUIDES = [
   [P.GUIDE.FULL, 'Diagram and hints'],
@@ -196,7 +196,7 @@ export async function keysPage(app) {
     if (P.unlockIfReady(p)) {
       toast = true;
       const name = P.KEY_ORDER[p.unlocked - 1];
-      say(p.unlocked >= P.KEY_ORDER.length ? 'Every key is unlocked. Fade the guide, then show it from memory.' : `Unlocked ${sound(name)}${name === '+' ? ' (the join key)' : ''}. The guide is back: fade it again to unlock the next.`, 'good');
+      say(p.unlocked >= P.KEY_ORDER.length ? 'Every key is unlocked. Fade the guide, then show it from memory.' : `Unlocked ${sound(name)}${name === '+' ? ' (the join key)' : name === "'" ? ' (the weak-vowel key)' : ''}. The guide is back: fade it again to unlock the next.`, 'good');
       s.queue = [];
     } else if (P.completeIfReady(p)) {
       toast = true;

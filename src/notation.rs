@@ -399,6 +399,9 @@ fn assemble(stroke: Stroke, (left, right, vowel): &Runs, middle: &[Alias]) -> St
     if stroke.0 & Stroke::SPELL != 0 {
         out.push('~');
     }
+    if stroke.0 & Stroke::WEAK != 0 {
+        out.push('\'');
+    }
     if stroke.0 & NUMBER != 0 {
         out.push('#');
     }
@@ -436,6 +439,7 @@ pub fn raw_pieces(stroke: Stroke) -> Vec<Piece> {
             let keys = match c {
                 '+' => Stroke::JOIN,
                 '~' => Stroke::SPELL,
+                '\'' => Stroke::WEAK,
                 '-' => 0,
                 _ => keys.next().unwrap_or(0),
             };
@@ -491,14 +495,14 @@ impl Notation {
         self.pieces(stroke).into_iter().map(|p| p.text).collect()
     }
 
-    /// A stroke as the pieces it is written in, by the table alone: the join key, `~`, `#`, the
+    /// A stroke as the pieces it is written in, by the table alone: the join key, `~`, the weak-vowel key `'`, `#`, the
     /// left hand's tokens, each vowel and the star, a `-` when nothing else parts the hands, the
     /// right hand's tokens.
     #[must_use]
     pub fn pieces(&self, stroke: Stroke) -> Vec<Piece> {
         let bits = stroke.0;
         let mut out = Vec::new();
-        for (key, text) in [(Stroke::JOIN, "+"), (Stroke::SPELL, "~"), (NUMBER, "#")] {
+        for (key, text) in [(Stroke::JOIN, "+"), (Stroke::SPELL, "~"), (Stroke::WEAK, "'"), (NUMBER, "#")] {
             if bits & key != 0 {
                 out.push(Piece { text: text.to_owned(), keys: key });
             }
@@ -550,7 +554,7 @@ impl Notation {
         let bits = stroke.0;
         let raw = stroke.to_string();
         let mut prefix = String::new();
-        for (key, text) in [(Stroke::JOIN, '+'), (Stroke::SPELL, '~'), (NUMBER, '#')] {
+        for (key, text) in [(Stroke::JOIN, '+'), (Stroke::SPELL, '~'), (Stroke::WEAK, '\''), (NUMBER, '#')] {
             if bits & key != 0 {
                 prefix.push(text);
             }
@@ -649,7 +653,7 @@ impl Notation {
         Reader { left: hand_tokens(&self.left, Stroke::LEFT), right: hand_tokens(&self.right, Stroke::RIGHT), middle }
     }
 
-    /// The short form read back as pieces: `+`, `~` and `#` anywhere (each once), the left hand up
+    /// The short form read back as pieces: `+`, `~`, `'` and `#` anywhere (each once), the left hand up
     /// to the first vowel, star or `-`, those as they are and in steno order, then the right hand,
     /// each hand read greedily, longest token first. keymux's `parse_short`.
     fn read_short_with(reader: &Reader, text: &str) -> Option<Vec<Piece>> {
@@ -659,6 +663,7 @@ impl Notation {
             let key = match ch {
                 '+' => Stroke::JOIN,
                 '~' => Stroke::SPELL,
+                '\'' => Stroke::WEAK,
                 '#' => NUMBER,
                 _ => {
                     rest.push(ch);
@@ -673,7 +678,8 @@ impl Notation {
         out.sort_by_key(|p| match p.keys {
             Stroke::JOIN => 0,
             Stroke::SPELL => 1,
-            _ => 2,
+            Stroke::WEAK => 2,
+            _ => 3,
         });
         let middle = &reader.middle;
         let is_middle = |ch: char| middle.iter().any(|(text, _)| text.contains(ch));
@@ -1935,9 +1941,9 @@ mod tests {
             state ^= state << 13;
             state ^= state >> 17;
             state ^= state << 5;
-            let bits = state & ((1 << 25) - 1);
+            let bits = state & ((1 << 26) - 1);
             // The join key and the spelling marker never share a stroke
-            if bits & !(Stroke::JOIN | Stroke::SPELL) == 0 || bits & Stroke::JOIN != 0 && bits & Stroke::SPELL != 0 {
+            if bits & !Stroke::MARKERS == 0 || bits & Stroke::JOIN != 0 && bits & Stroke::SPELL != 0 {
                 continue;
             }
             let text = n.stroke(Stroke(bits));

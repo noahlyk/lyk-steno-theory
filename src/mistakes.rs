@@ -478,7 +478,7 @@ impl Dict {
 
     fn load(dir: &Path) -> Result<Self> {
         let mut d = Self::default();
-        for file in ["02-lyk-memorized.json", "02-lyk-words.json", "02-lyk-short.json", "02-lyk-alternates.json", "02-lyk-extras.json"] {
+        for file in ["02-lyk-memorized.json", "02-lyk-words.json", "02-lyk-short.json", "02-lyk-weak.json", "02-lyk-alternates.json", "02-lyk-extras.json"] {
             let path = dir.join(file);
             let text = std::fs::read_to_string(&path).with_context(|| format!("{} (run `build` first)", path.display()))?;
             let map: BTreeMap<String, String> = serde_json::from_str(&text).with_context(|| path.display().to_string())?;

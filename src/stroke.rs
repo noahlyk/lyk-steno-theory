@@ -30,15 +30,26 @@ impl Stroke {
     /// the first stroke of such a run — every stroke after it carries the ordinary join key
     /// instead, the same way any other multi-stroke word continues. See `site/reference/spelling-mode.json`.
     pub const SPELL: u32 = 1 << 24;
+    /// The weak-vowel key: the word starts with a weak (unstressed) vowel, and the stroke writes
+    /// the rest of it plainly (`away` `'WĀ`, `attack` `'TAK`). Written `'` before the keys, only
+    /// ever on a word's first stroke. A key of its own (keymux's second extra key, `Z`), not a
+    /// marker. See `site/reference/weak-key.json`.
+    pub const WEAK: u32 = 1 << 25;
+    /// The keys that are not steno keys of the 23: the join key, the spelling marker and the
+    /// weak-vowel key. Each is written as one character before the keys.
+    pub const MARKERS: u32 = Self::JOIN | Self::SPELL | Self::WEAK;
 
-    /// Parse notation such as `KAT`, `-T` or `STPH*`, or `+` alone (the join key, which locks in a
-    /// run's text so far). Numbers and a bare `#` are not supported.
+    /// Parse notation such as `KAT`, `-T` or `STPH*`, `'TABG` (the weak-vowel key), or `+` alone
+    /// (the join key, which locks in a run's text so far). The join key or the spelling marker
+    /// comes first, then the weak-vowel key. Numbers and a bare `#` are not supported.
     pub fn parse(text: &str) -> Option<Self> {
         let (mut bits, text) = match (text.strip_prefix('+'), text.strip_prefix('~')) {
             (Some(rest), _) => (Self::JOIN, rest),
             (None, Some(rest)) => (Self::SPELL, rest),
             (None, None) => (0, text),
         };
+        let (weak, text) = text.strip_prefix('\'').map_or((0, text), |rest| (Self::WEAK, rest));
+        bits |= weak;
         let mut cursor = 0usize;
         for c in text.bytes() {
             if c == b'-' {
@@ -49,7 +60,7 @@ impl Stroke {
             bits |= 1 << at;
             cursor = at + 1;
         }
-        (bits & !(Self::JOIN | Self::SPELL) != 0 || bits == Self::JOIN).then_some(Self(bits))
+        (bits & !Self::MARKERS != 0 || bits == Self::JOIN).then_some(Self(bits))
     }
 
     /// The right pinky's four keys are a 2x2 block (`-T`/`-S` in one column, `-D`/`-Z` in the
@@ -146,9 +157,9 @@ impl Stroke {
         self.0 == 0
     }
 
-    /// The keys alone, without the join or spelling-mode marker.
+    /// The keys alone, without the join key, the spelling-mode marker or the weak-vowel key.
     pub const fn keys(self) -> Self {
-        Self(self.0 & !(Self::JOIN | Self::SPELL))
+        Self(self.0 & !Self::MARKERS)
     }
 
     /// Whether this is the star-ladder marker: a stroke of only the star (`*`, `+*`), struck after
@@ -180,6 +191,9 @@ impl fmt::Display for Stroke {
             write!(f, "+")?;
         } else if self.0 & Self::SPELL != 0 {
             write!(f, "~")?;
+        }
+        if self.0 & Self::WEAK != 0 {
+            write!(f, "'")?;
         }
         for (index, &key) in (0u32..).zip(KEYS.iter()) {
             if self.0 & (1 << index) == 0 {
@@ -243,6 +257,9 @@ mod tests {
             "+AOE",
             "~S",
             "~TKPW",
+            "'TABG",
+            "'WAEU",
+            "'-PB",
         ] {
             assert_eq!(Stroke::parse(text).unwrap().to_string(), text, "{text}");
         }
@@ -270,6 +287,18 @@ mod tests {
         // A bare marker with no keys down means nothing; the join key alone is lock, a stroke
         assert_eq!(Stroke::parse("~"), None);
         assert_eq!(Stroke::parse("+"), Some(Stroke(Stroke::JOIN)));
+    }
+
+    #[test]
+    fn the_weak_vowel_key_is_a_key_of_its_own() {
+        let weak = Stroke::parse("'TABG").unwrap();
+        assert_eq!(weak.0 & Stroke::WEAK, Stroke::WEAK);
+        assert_eq!(weak.keys(), Stroke::parse("TABG").unwrap());
+        assert_ne!(weak, Stroke::parse("TABG").unwrap());
+        // Alone it writes nothing, and it never follows the keys
+        assert_eq!(Stroke::parse("'"), None);
+        assert_eq!(Stroke::parse("TABG'"), None);
+        assert_eq!(parse_outline("'PHER/+KA").unwrap().len(), 2);
     }
 }
 

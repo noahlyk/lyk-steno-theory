@@ -10,6 +10,9 @@
 const KEYS = '#STKPWHRAO*EUFRPBLGTSDZ';
 const JOIN = 1 << 23;
 const SPELL = 1 << 24;
+// The weak-vowel key `'`: the word starts with a weak vowel (`'TAK` attack)
+const WEAK = 1 << 25;
+const MARKERS = JOIN | SPELL | WEAK;
 const NUMBER = 1;
 const LEFT = 0b1111_1110;
 const VOWELS = (0b11 << 8) | (0b11 << 11);
@@ -17,16 +20,17 @@ const STAR = 1 << 10;
 const MIDDLE = VOWELS | STAR;
 const RIGHT = 0b11_1111_1111 << 13;
 
-const bitsOf = (mask) => [...Array(25).keys()].filter((i) => mask & (1 << i)).map((i) => 1 << i);
+const bitsOf = (mask) => [...Array(26).keys()].filter((i) => mask & (1 << i)).map((i) => 1 << i);
 const letter = (bit) => KEYS[31 - Math.clz32(bit)];
 const count = (n) => bitsOf(n).length;
 const lowest = (n) => n & -n;
 
-/** A raw stroke (`TPHAEPL`, `+-D`, `#TR-RL`) as bits; null if it is not one. */
+/** A raw stroke (`TPHAEPL`, `+-D`, `#TR-RL`, `'TABG`) as bits; null if it is not one. */
 export function rawBits(text) {
   let bits = 0;
   let rest = text;
   if (rest.startsWith('+')) { bits |= JOIN; rest = rest.slice(1); } else if (rest.startsWith('~')) { bits |= SPELL; rest = rest.slice(1); }
+  if (rest.startsWith("'")) { bits |= WEAK; rest = rest.slice(1); }
   let cursor = 0;
   for (const c of rest) {
     if (c === '-') { cursor = Math.max(cursor, 13); continue; }
@@ -35,12 +39,13 @@ export function rawBits(text) {
     bits |= 1 << at;
     cursor = at + 1;
   }
-  return (bits & ~(JOIN | SPELL)) !== 0 || bits === JOIN ? bits : null;
+  return (bits & ~MARKERS) !== 0 || bits === JOIN ? bits : null;
 }
 
 /** Bits as raw notation, as lyk and the dictionary files write them. */
 export function rawText(bits) {
   let out = bits & JOIN ? '+' : bits & SPELL ? '~' : '';
+  if (bits & WEAK) out += "'";
   let hyphen = (bits & (0b11111 << 8)) === 0;
   for (let i = 0; i < 23; i += 1) {
     if (!(bits & (1 << i))) continue;
@@ -125,7 +130,7 @@ function readRun(aliases, bits, wrap) {
 /** One stroke in raw notation as pieces, a key each. */
 export function rawPieces(bits) {
   const keys = bitsOf(bits & ((1 << 23) - 1));
-  return [...rawText(bits)].map((c) => ({ text: c, keys: c === '-' ? 0 : c === '+' ? JOIN : c === '~' ? SPELL : keys.shift() ?? 0 }));
+  return [...rawText(bits)].map((c) => ({ text: c, keys: c === '-' ? 0 : c === '+' ? JOIN : c === '~' ? SPELL : c === "'" ? WEAK : keys.shift() ?? 0 }));
 }
 
 /** Whether a raw outline is listed: written its own way, or split by its sounds as the table writes it. */
@@ -135,7 +140,7 @@ export const known = (raw) => !!table && (table.outlines.has(raw) || table.agree
 export function strokePieces(bits) {
   if (!table) return rawPieces(bits);
   const out = [];
-  for (const [key, text] of [[JOIN, '+'], [SPELL, '~'], [NUMBER, '#']]) if (bits & key) out.push({ text, keys: key });
+  for (const [key, text] of [[JOIN, '+'], [SPELL, '~'], [WEAK, "'"], [NUMBER, '#']]) if (bits & key) out.push({ text, keys: key });
   out.push(...tokens(table.left, bits & LEFT));
   if (bits & MIDDLE) {
     const vowels = bits & VOWELS;
@@ -200,14 +205,14 @@ function readTokens(text, toks, out) {
   return true;
 }
 
-// The short form read back as pieces: `+`, `~`, `#` anywhere (each once), the left hand up to the
+// The short form read back as pieces: `+`, `~`, `'`, `#` anywhere (each once), the left hand up to the
 // first character of a vowel token, the vowel part (marks, their ASCII, the vowel keys, the star,
 // one `-`, each key once, any order), then the right hand; each part greedily, longest token first.
 function readShort(text) {
   const out = [];
   let rest = '';
   for (const c of text) {
-    const key = c === '+' ? JOIN : c === '~' ? SPELL : c === '#' ? NUMBER : null;
+    const key = c === '+' ? JOIN : c === '~' ? SPELL : c === "'" ? WEAK : c === '#' ? NUMBER : null;
     if (key === null) { rest += c; continue; }
     if (out.some((p) => p.keys === key)) return null;
     out.push({ text: c, keys: key });
@@ -262,12 +267,13 @@ export function toRaw(text) {
   return bits ? bits.map(rawText).join('/') : null;
 }
 
-/** The site's key ids (`S-`, `A`, `-F`, `+`, `#`) of a piece's bits. */
+/** The site's key ids (`S-`, `A`, `-F`, `+`, `'`, `#`) of a piece's bits. */
 export function keyIds(bits) {
   return bitsOf(bits).map((b) => {
     if (b === JOIN) return '+';
     if (b === NUMBER) return '#';
     if (b === SPELL) return '~';
+    if (b === WEAK) return "'";
     const i = 31 - Math.clz32(b);
     return i < 8 ? `${KEYS[i]}-` : i < 13 ? KEYS[i] : `-${KEYS[i]}`;
   });
@@ -278,6 +284,7 @@ export function bitsOfKeys(keys) {
   let bits = 0;
   for (const k of keys) {
     if (k === '+') bits |= JOIN;
+    else if (k === "'") bits |= WEAK;
     else if (k === '#') bits |= NUMBER;
     else if (k.endsWith('-')) bits |= 1 << KEYS.indexOf(k[0]);
     else if (k.startsWith('-')) bits |= 1 << KEYS.indexOf(k[1], 13);

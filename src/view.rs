@@ -98,6 +98,8 @@ const KEY_FOR_BIT: [char; 23] = [
     '1', 'A', 'W', 'S', 'E', 'D', 'R', 'F', 'C', 'V', 'Y', 'N', 'M', 'U', 'J', 'I', 'K', 'O', 'L', 'P', ';', '[', '\'',
 ];
 const JOIN_KEY: char = 'T';
+/// The physical key that presses the weak-vowel key `'`: `Z`, under the left pinky.
+const WEAK_KEY: char = 'Z';
 
 /// The finger group of a key by bit (keys one finger plays together share one), or `None`:
 /// keymux's `Layout::plover` groups.
@@ -138,7 +140,7 @@ fn finger_groups(keys: u32) -> u16 {
 const fn piece_colour(keys: u32) -> &'static str {
     if keys == 0 {
         "2"
-    } else if keys & (Stroke::JOIN | Stroke::SPELL | Stroke::STAR | 1) != 0 {
+    } else if keys & (Stroke::MARKERS | Stroke::STAR | 1) != 0 {
         "36"
     } else if keys & Stroke::LEFT != 0 {
         "32"
@@ -181,6 +183,9 @@ pub fn keys_text(strokes: &[Stroke]) -> String {
             let mut keys = String::new();
             if stroke.0 & Stroke::JOIN != 0 {
                 keys.push(JOIN_KEY);
+            }
+            if stroke.0 & Stroke::WEAK != 0 {
+                keys.push(WEAK_KEY);
             }
             keys.extend((0..23u32).filter(|bit| stroke.0 & (1 << bit) != 0).map(|bit| KEY_FOR_BIT[bit as usize]));
             keys
@@ -415,6 +420,8 @@ mod tests {
         assert_eq!(keys_text(&crate::stroke::parse_outline("KAT/+-D").unwrap()), "SCP/T[");
         // the join key is T (the left index's inner column) and the star Y (the right index)
         assert_eq!(keys_text(&crate::stroke::parse_outline("PHA*/+*").unwrap()), "ERCY/TY");
+        // the weak-vowel key is Z (the left pinky's bottom row)
+        assert_eq!(keys_text(&crate::stroke::parse_outline("'KAT/+-D").unwrap()), "ZSCP/T[");
     }
 
     #[test]

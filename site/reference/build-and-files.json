@@ -304,9 +304,14 @@
      "33,593"
     ],
     [
+     "`02-lyk-weak.json`",
+     "the weak-vowel key's outlines that are their word's own, each replacing a `*` dodge (see [the weak-vowel key](#/ref/weak-key))",
+     "662"
+    ],
+    [
      "`02-lyk-alternates.json`",
-     "another pronunciation's outline for a word",
-     "4,476"
+     "another pronunciation's outline for a word, and every other weak-vowel word's `'` outline beside its own",
+     "5,885"
     ],
     [
      "`02-lyk-phrases.json`",
@@ -378,8 +383,8 @@
     "**A stroke** (all capitals, or anything in `resolve`/`stroke`) shows what it types in quotes in the `word` column: the dictionary's word, the rules' reading with a note when it is not an entry, or `(no translation)`. Under it, dimmed, the nearest entries (same stroke count, fewest keys different). A stroke is lyk's alone, so this table has only the `lyk` column. A stroke the phrasing grammar writes (`SWRAB`, *I can be*) also gets the lines described in the next item.",
     "**A phrase the phrasing grammar writes** (*I was*, *they wouldn't*) gets a row first, marked as the grammar's, then each word's rows, and two lines under the table naming its parts (`SWR starter (I) + E auxiliary (past) + -B verb (be)`): see [looking a phrase up](#/ref/phrases/looking-a-phrase-up).",
     "**Totals.** Under the table: `keys (best outline of each word): N in S strokes` for lyk, then `keys (shared vocabulary only, fair comparison): lyk-vs-plover ... lyk-vs-lapwing ...` as `quote` prints it, counting only words both theories write. Completions and nearby entries are not counted.",
-    "**Colour, where the terminal has it** (`NO_COLOR` and a pipe turn it off): each key is coloured by keyboard part (green left hand, yellow vowels, red right hand, cyan `*`, `#` and the `+`/`~` marks), the `/` between strokes is dim, and keys one finger plays together (`T K`, `P W`, `H R`, `A O`, `E U`, `F R`, `P B`, `L G`, `T S`, `D Z`) are underlined as one run. Colour never changes the text.",
-    "**Keys.** Any character adds to the query (the stroke test is case-sensitive: capitals with no lowercase read as a stroke). Backspace, Ctrl-W, Ctrl-U delete a character, a word, the whole query. Tab shows or hides the `keys` column: the QWERTY keys that press lyk's outline, the join key `+` on `T` (the left index finger's inner column; `G` presses it too), the star on `Y` (the right index; `H` too), `S-` on `A` (`Q` too). Ctrl-F toggles best outline of each word only. Enter leaves and keeps the answer on screen (in `explain`, `ergonomics`, `paths` and `family` it then runs that command's report for the line; `family` and `paths` generate the dictionary the first time). Esc, Ctrl-C, Ctrl-D leave and clear the screen it used.",
+    "**Colour, where the terminal has it** (`NO_COLOR` and a pipe turn it off): each key is coloured by keyboard part (green left hand, yellow vowels, red right hand, cyan `*`, `#` and the `+`/`~`/`'` marks), the `/` between strokes is dim, and keys one finger plays together (`T K`, `P W`, `H R`, `A O`, `E U`, `F R`, `P B`, `L G`, `T S`, `D Z`) are underlined as one run. Colour never changes the text.",
+    "**Keys.** Any character adds to the query (the stroke test is case-sensitive: capitals with no lowercase read as a stroke). Backspace, Ctrl-W, Ctrl-U delete a character, a word, the whole query. Tab shows or hides the `keys` column: the QWERTY keys that press lyk's outline, the join key `+` on `T` (the left index finger's inner column; `G` presses it too), the star on `Y` (the right index; `H` too), `S-` on `A` (`Q` too), the weak-vowel key `'` on `Z`. Ctrl-F toggles best outline of each word only. Enter leaves and keeps the answer on screen (in `explain`, `ergonomics`, `paths` and `family` it then runs that command's report for the line; `family` and `paths` generate the dictionary the first time). Esc, Ctrl-C, Ctrl-D leave and clear the screen it used.",
     "**Flags.** `--show-keys` starts with the keys column shown and `--fast` with only best outlines, on `lookup` and `keys`; `--all` (with a query) lists every outline of each word instead of the best and six others; `resolve`/`stroke` have none of them.",
     "**Bare or with an argument.** Bare opens the session (needs a terminal at both ends). With an argument the same table prints once, plain when piped. With input piped in and nothing after the name, one query is read per line, each answer printed followed by a blank line; an empty line or end of input stops it. A whitespace-only query prints `Nothing to look up`.",
     "**Where it differs from keymux** (lyk has three theories and no keyboard config): a column per theory; the second totals line; the composed note names the theory; one `keys` column, for lyk; the keys column uses the default QWERTY layout and the author's `+` on `T`/`G` and star on `Y`/`H` instead of reading a keymux config; a stroke query fills lyk's column alone; lookups are on lowercased words (no capitalized entries); a word the dictionary lacks can be shown as the rules' reading, which keymux does not do."

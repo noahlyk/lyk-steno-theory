@@ -30,7 +30,7 @@ REFERENCE = sorted(p for p in glob.glob(os.path.join(SITE, 'reference', '*.json'
 TOP = 12000  # words in the lookup
 JOINS_PER_WORD = 12  # backups kept per common word for the engine
 # in the order an outline's word is decided when two roles write the same outline
-ENGINE_ROLES = ['memorized', 'words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates']
+ENGINE_ROLES = ['memorized', 'weak', 'words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates']
 LETTER = re.compile(r'^(\{>\})?\{&.\}$')
 
 
@@ -126,7 +126,8 @@ def lesson_blocks_list(items):
 
 
 def typable(outline):
-    """The site's board has no number bar or spelling marker, so outlines using them cannot be struck."""
+    """The site's board has no number bar or spelling marker, so outlines using them cannot be struck. The weak-vowel
+    key `'` is on the board (under `S-`), so its outlines can."""
     return '#' not in outline and '~' not in outline
 
 
@@ -201,7 +202,7 @@ def main():
     check_only = '--check' in sys.argv
     require_fresh()
     files = role_files()
-    for role in ('memorized', 'words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates', 'backups'):
+    for role in ('memorized', 'weak', 'words', 'short', 'suffixes', 'phrases', 'phrasing', 'extras', 'alternates', 'backups'):
         if not files.get(role):
             sys.exit(f'{STALE}\n  (02-lyk-{role}.json is missing or empty)')
     by_word = defaultdict(lambda: defaultdict(set))  # word -> outline -> roles
@@ -236,13 +237,18 @@ def main():
     words = {}
     for w in pick:
         outs = by_word[w]
-        # a memorized outline (rules/memorized.toml) is the word's outline whenever it has one
+        # a memorized outline (rules/memorized.toml) is the word's outline whenever it has one, then a weak-vowel
+        # outline that replaced a star dodge (02-lyk-weak.json: `'TAK` attack)
         main = [o for o, r in outs.items() if 'memorized' in r] or \
+            [o for o, r in outs.items() if 'weak' in r] or \
             [o for o, r in outs.items() if r & {'words', 'short', 'suffixes', 'phrases', 'phrasing'}]
         first = min(main, key=cost) if main else None
         # a memorized word's other memorized outlines come before its extras
         more = sorted((o for o in main if o != first and 'memorized' in outs[o]), key=cost)
-        extra = [o for o, r in outs.items() if r & {'extras', 'alternates'} and o not in main]
+        # a word whose main is its weak-vowel outline keeps the star dodge it replaced as another way in
+        weak_main = bool(main) and all('weak' in outs[o] for o in main)
+        others = {'extras', 'alternates'} | ({'words', 'short'} if weak_main else set())
+        extra = [o for o, r in outs.items() if r & others and o not in main]
         joins = [o for o, r in outs.items() if r & {'backups'} and o not in main and o not in extra]
         row = []
         if first:

@@ -18,6 +18,8 @@ const ORDER = ['S-', 'T-', 'K-', 'P-', 'W-', 'H-', 'R-', 'A', 'O', '*', 'E', 'U'
   '-F', '-R', '-P', '-B', '-L', '-G', '-T', '-S', '-D', '-Z'];
 const BIT = new Map(ORDER.map((k, i) => [k, 1 << i]));
 const JOIN = 1 << 22;
+// The weak-vowel key `'`: the word starts with a weak vowel, the rest is the stroke's keys (`'TABG` attack)
+const WEAK = 1 << 23;
 const LEFT = 0b1111111;
 const STAR = 1 << 9;
 const VOWELS = (1 << 7) | (1 << 8) | (1 << 10) | (1 << 11);
@@ -25,7 +27,7 @@ const RIGHT = ((1 << 22) - 1) & ~(LEFT | STAR | VOWELS);
 
 const bitsOf = (keys) => {
   let b = 0;
-  for (const k of keys) b |= k === '+' ? JOIN : BIT.get(k);
+  for (const k of keys) b |= k === '+' ? JOIN : k === "'" ? WEAK : BIT.get(k);
   return b;
 };
 const bitsOfText = (text) => {
@@ -227,7 +229,8 @@ export function createEngine({ dict, joins = {}, chart }) {
     if (at > 0 && (bits & JOIN) && suffix.has(bits)) return { text: suffix.get(bits), space: false, used: 1, kind: 'suffix', exact: !!(bits & STAR) };
     const r = resolveStroke(rules, bits);
     if (!r) return null;
-    const text = [...r.onset, ...(r.vowel ? [r.vowel] : []), ...r.coda].map(spelling).join('') + (r.marker ? '*' : '');
+    // the weak-vowel key reads as the weak vowel's commonest spelling, `a` (`'TABG` a + tack)
+    const text = (bits & WEAK ? 'a' : '') + [...r.onset, ...(r.vowel ? [r.vowel] : []), ...r.coda].map(spelling).join('') + (r.marker ? '*' : '');
     return { text, space: !r.join, used: 1, kind: 'sounds' };
   }
 

@@ -26,6 +26,7 @@ const fn origin_of(role: Role) -> Origin {
         Role::Memorized => Origin::Memorized,
         Role::Words => Origin::Rules,
         Role::Short => Origin::Short(Step::Skeleton),
+        Role::Weak => Origin::Weak,
         Role::Alternates => Origin::Alternate,
         Role::Backups => Origin::Backup,
         Role::Extras => Origin::Extra,
@@ -87,8 +88,8 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>> {
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
     for role in Role::ALL.into_iter().filter(|r| *r != Role::Backups) {
-        // A dictionary built before the phrasing grammar has no file for it
-        if role == Role::Phrasing && !dir.join(role.file_name()).is_file() {
+        // A dictionary built before the phrasing grammar (or the weak-vowel key) has no file for it
+        if matches!(role, Role::Phrasing | Role::Weak) && !dir.join(role.file_name()).is_file() {
             continue;
         }
         let text = read(dir, role)?;
@@ -105,7 +106,7 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>> {
             } else {
                 word.to_lowercase()
             };
-            if matches!(role, Role::Memorized | Role::Words | Role::Short) {
+            if matches!(role, Role::Memorized | Role::Words | Role::Short | Role::Weak) {
                 let held = fewest.entry(word.clone()).or_insert(usize::MAX);
                 *held = (*held).min(strokes.len());
             }

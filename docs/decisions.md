@@ -3608,3 +3608,31 @@ generic `{:retro_join}`: the nearest space behind the cursor, repeatable. Becaus
 text that may have been typed by hand, keymux limits it to what it can still rely on (no new
 line, key press, click, held key, or more than 100 characters). What regresses if undone:
 `proton` then fingerspelled `db` cannot be joined.
+
+## The weak-vowel key `'` (2026-12-11)
+
+**What changed.** A new key, `'` (physical `Z`, the left pinky's bottom row), means "this word starts
+with a weak (unstressed) vowel": the stroke writes `'` plus the plain outline of the rest (*away*
+`'WĀ`, *attack* `'TAK`, *apart* `'PART`). Additive: no outline is removed. Where a word's own outline
+was a `*` dodge (*attack* `TA*K`, the star only there to tell it from *tack*), the `'` outline becomes
+its own (`Origin::Weak`, file `02-lyk-weak.json`, ranked right after a memorized outline) and the
+dodge stays; every other weak-vowel word gets its `'` outline as another way in
+(`Origin::WeakAlternate`, in `02-lyk-alternates.json`). A memorized outline or a set brief never gives
+way. Collisions between two weak-vowel words are settled in a fixed order (promoted words first, then
+frequency) and counted by `build`. Rules in `src/rules/brevity.rs` (`weak_lead`), placement in
+`src/generate/weak.rs`; the solver reads `'` as one unwritten vowel, any.
+
+**Why.** The `*` dodges on weak-vowel words (`TA*K`, `WA*E`, `HRO*EPB`) are arbitrary to learn: the
+star says nothing about the word. `'` says exactly what was left out, so the outline is predictable
+from the sound.
+
+**Bits.** lyk's own bit is 25 (`Stroke::WEAK`; `+` 23, `~` 24). In keymux it is the second extra key,
+bit 24 (`extra_keys: ['+', '\'']`): `+` must stay first, since the plugins read it as bit 23. The run
+reaches the solver as text, so the two layouts never meet.
+
+**Rejected.** A `'` outline from a word's second pronunciation becoming its own outline (`replace`
+has an `ER0 P L EY1 S` variant): only the first pronunciation promotes. A rest that starts with
+consonants that start no syllable (`already`, `L R`) is not written: the syllabifier would drop one.
+
+**What regresses if undone.** The `02-lyk-weak.json` file, the keymux config lines and the site's
+board key all have to go together; without the key, the promoted words fall back to their dodges.

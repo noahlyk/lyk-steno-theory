@@ -150,6 +150,34 @@ impl Rules {
         }
     }
 
+    /// The weak-vowel key's outline for a word that starts with a weak (unstressed) vowel: that
+    /// vowel is the key `'`, and the rest of the word's sounds are written plainly, as their own
+    /// syllables (`away` `'WĀ`, `apart` `'PART`). An unstressed `ER` leaves its R to the rest
+    /// (`arrest`, `ER0 EH1 S T`, is `'REFT`). `None` when the first sound is no unstressed vowel,
+    /// nothing with a vowel follows it, the rest starts with consonants that start no syllable
+    /// (`already`'s `L R`), or the rest can't be written. The join key is not yet set on the
+    /// strokes after the first. See `site/reference/weak-key.json`.
+    pub fn weak_lead(&self, word: &str, sounds: &[String]) -> Option<(Vec<Stroke>, Split)> {
+        let is_vowel = |s: &String| s.ends_with(|c: char| c.is_ascii_digit());
+        let first = sounds.first()?;
+        if !first.ends_with('0') || !sounds[1..].iter().any(is_vowel) {
+            return None;
+        }
+        let labelled = self.label(word, sounds);
+        let mut rest: Vec<String> = labelled[1..].to_vec();
+        if plain(first) == "ER" {
+            rest.insert(0, "R".to_owned());
+        }
+        let syllables = self.syllables(&rest)?;
+        let onset: Vec<&str> = syllables.first()?.onset.iter().map(|s| plain(s)).collect();
+        if !onset.is_empty() && !self.onsets.contains(&onset.join(" ")) {
+            return None;
+        }
+        let (mut strokes, split): (Vec<Stroke>, Split) = self.strokes_groups(&syllables, self.fold_any)?.into_iter().unzip();
+        strokes.first_mut()?.0 |= Stroke::WEAK;
+        Some((strokes, split))
+    }
+
     /// A skeleton's left hand, the first syllable it keeps, and whether that syllable's own onset
     /// goes on the right hand with the rest. An unstressed first syllable is not a syllable here:
     /// its consonants are the left hand (`in-` TPH, `be-` PW) and the next syllable's onset joins

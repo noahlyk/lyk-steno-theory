@@ -1562,6 +1562,22 @@ mod tests {
     }
 
     #[test]
+    fn the_weak_vowel_key_reads_as_a_weak_vowel_before_the_stroke() {
+        let model = model();
+        for (outline, word) in [("'TABG/+-S", "attacks"), ("'TABG/+-D", "attacked"), ("'HROU/+-D", "allowed")] {
+            assert_eq!(model.answer(outline).as_deref(), Some(word), "{outline}");
+        }
+        // Without the key the same strokes are not the word
+        assert_ne!(model.answer("TABG/+-D").as_deref(), Some("attacked"));
+        // The key is no group of keys: `'TABG`'s only group is `-BG`
+        let keys = |text: &str| super::core::parse_stroke(text).expect("keys");
+        let groups = model.groups_after("'TABG/+-D", "", false).expect("a reading's groups");
+        assert_eq!(groups[0], vec![keys("-BG")]);
+        assert_eq!(core::parse_stroke("'TABG"), Some(keys("TABG") | core::WEAK));
+        assert_eq!(core::parse_stroke("'"), None);
+    }
+
+    #[test]
     fn the_plugin_source_carries_the_decoder_and_the_interface() {
         let source = plugin::source(b"LYKS");
         for needle in ["pub fn solve_with", "extern \"C\" fn alloc", "extern \"C\" fn fallback", "extern \"C\" fn joins", "extern \"C\" fn init", "extern \"C\" fn context", "fn history_stroke", "in_name_lane(stroke_before())", "include_bytes!(\"05-lyk-solver.bin\")"] {

@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEngine } from './js/engine.js';
-import { parseOutline } from './js/steno.js';
-import { rawBits, setNotation, shortOutline, strokePieces, toRaw } from './js/notation.js';
+import { formatStroke, parseOutline, parseStroke } from './js/steno.js';
+import { rawBits, rawText, setNotation, shortOutline, strokePieces, toRaw } from './js/notation.js';
 import { classify, classifyList } from './js/hovermatch.js';
 import { store } from './js/store.js';
 import { normalise } from './js/mydrills.js';
@@ -54,6 +54,25 @@ for (const [word, outlines] of Object.entries(words)) {
   }
 }
 if (wrong / total > 0.02) errors.push(`${wrong} of ${total} outlines do not read back as their word`);
+
+// the weak-vowel key `'`: a key of its own on a word's first stroke, read like any other key
+{
+  const weak = parseStroke("'TABG");
+  expect("steno: 'TABG has the weak key", weak && [...weak].sort().join(' '), "' -B -G A T-");
+  expect("steno: 'TABG round-trips", weak && formatStroke(weak), "'TABG");
+  expect("steno: +'TABG keeps both keys in order", formatStroke(parseStroke("+'TABG")), "+'TABG");
+  expect("steno: ' alone is no stroke", parseStroke("'"), null);
+  expect("steno: ' after the keys is no stroke", parseStroke("TABG'"), null);
+  expect("notation: 'TABG raw round-trips", rawText(rawBits("'TABG")), "'TABG");
+  expect("notation: ' alone is no stroke", rawBits("'"), null);
+  // an engine whose dictionary has a weak-key outline reads it as its word, and as a stem a join stroke goes on from
+  const tiny = createEngine({ dict: { d: { attack: ["'TABG"] }, p: {}, s: {} }, joins: {}, chart: read('data/chart.json') });
+  const sayTiny = (o) => tiny.translate(parseOutline(o)).text;
+  expect("engine: 'TABG is the entry", sayTiny("'TABG"), 'attack');
+  expect("engine: 'TABG/+-S goes on from the entry", sayTiny("'TABG/+-S"), 'attacks');
+  expect("engine: a weak stroke no entry has reads as its weak vowel, then its keys", sayTiny("'PART"), `a${sayTiny('PART')}`);
+  expect("engine: TABG is not the weak entry", tiny.accepts('attack', parseOutline('TABG')), false);
+}
 
 // any way of writing it passes, and an unrelated stroke does not
 expect('accepts a backup', engine.accepts('walking', strokes(engine.outlinesOf('walking').at(-1))), true);
@@ -164,6 +183,12 @@ for (const [typed, raw] of [['TPHRAOEUT', 'TPHRAOEUT'], ['FLĪT', 'TPHRAOEUT'], 
   expect(`notation: ${typed} reads as ${raw}`, toRaw(typed), raw);
 }
 expect('notation: not a stroke', toRaw('NAEQ'), null);
+// the weak-vowel key `'` before the keys, raw or short
+for (const [typed, raw] of [["'TABG", "'TABG"], ["'TAK", "'TABG"], ["'WĀ", "'WAEU"], ["'PHER/+KA", "'PHER/+KA"]]) {
+  expect(`notation: ${typed} reads as ${raw}`, toRaw(typed), raw);
+}
+expect("notation: 'WAEU is written 'WĀ", shortOutline("'WAEU"), "'WĀ");
+expect("notation: the weak key is its own piece", strokePieces(rawBits("'WAEU")).map((p) => p.text).join('|'), "'|W|Ā");
 // every outline written its own way reads back as itself
 for (const [raw, short] of Object.entries(read('data/notation.json').outlines)) {
   if (toRaw(short) !== raw) { errors.push(`notation: ${short} reads as ${toRaw(short)}, not ${raw}`); break; }

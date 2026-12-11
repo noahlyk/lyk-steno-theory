@@ -727,3 +727,27 @@ fn a_w_standing_for_v_is_written_sr() {
     assert!(!Rules::w_stands_in_for_v(&parse_outline("WAOEUF").unwrap(), &sounds("W IY1 V")));
     assert!(!Rules::w_stands_in_for_v(&parse_outline("TKPWOEUF").unwrap(), &sounds("G OW1 V")));
 }
+
+fn weak(word: &str, text: &str) -> String {
+    Rules::built_in()
+        .unwrap()
+        .weak_lead(word, &sounds(text))
+        .map_or_else(|| "-".to_owned(), |(o, _)| render_outline(&o))
+}
+
+#[test]
+fn a_weak_first_vowel_is_the_weak_key_and_the_rest_is_written_plainly() {
+    assert_eq!(weak("attack", "AH0 T AE1 K"), "'TABG");
+    assert_eq!(weak("apart", "AH0 P AA1 R T"), "'PART");
+    assert_eq!(weak("away", "AH0 W EY1"), "'WAEU");
+    // The rest keeps every syllable it has (the join key is the generator's to set)
+    assert_eq!(weak("america", "AH0 M EH1 R AH0 K AH0").matches('/').count(), 1);
+    // A stressed first vowel, a consonant first, or nothing with a vowel after it: no weak key
+    assert_eq!(weak("apple", "AE1 P AH0 L"), "-");
+    assert_eq!(weak("tack", "T AE1 K"), "-");
+    assert_eq!(weak("an", "AH0 N"), "-");
+    // An unstressed ER leaves its R to the rest
+    assert_eq!(weak("arrest", "ER0 EH1 S T"), "'REFT");
+    // The rest must start the way a syllable can
+    assert_eq!(weak("already", "AO0 L R EH1 D IY0"), "-");
+}

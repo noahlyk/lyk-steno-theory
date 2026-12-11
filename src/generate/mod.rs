@@ -10,6 +10,7 @@ mod report;
 mod settle;
 mod solver;
 pub mod split;
+pub mod weak;
 #[cfg(test)]
 mod faithful_tests;
 #[cfg(test)]
@@ -197,6 +198,14 @@ pub enum Origin {
     /// stroke from anything and never becomes the outline `cheapest` reports - see
     /// `site/reference/briefs.json`.
     Extra,
+    /// The weak-vowel key's outline (`'` + the rest of the word, `attack` `'TAK`), made the word's
+    /// own outline because the one it had was a `*` dodge: outranks every origin but
+    /// [`Origin::Memorized`], and the dodge stays where it was as another way in. See
+    /// [`weak`] and `site/reference/weak-key.json`.
+    Weak,
+    /// The weak-vowel key's outline for any other word that starts with a weak vowel: another way
+    /// in beside the word's own outline, ranked like [`Origin::Alternate`].
+    WeakAlternate,
 }
 
 pub struct Entry {
@@ -233,6 +242,8 @@ pub struct Generated {
     pub questions: crate::phrases::grammar::Placed,
     /// How many [`Origin::Extra`] entries were added after everything else.
     pub extras_added: usize,
+    /// What the weak-vowel key's pass did (see [`weak::Placed`])
+    pub weak: weak::Placed,
     /// Every word that is another word plus a regular ending, by word - see `crate::family`.
     pub links: HashMap<String, crate::family::Link>,
     /// Every word that is a prefix plus another word, by word - see `crate::family`.
@@ -474,7 +485,9 @@ fn fix_literals(
 /// 3. other pronunciations, then the backup joins ([`backup`]), then bonus short forms, each only
 ///    where nobody holds the text;
 /// 4. phrases (`crate::phrases`), which may take a rarer word's stroke;
-/// 5. extra one-stroke entries, in whatever strokes nobody needed.
+/// 5. extra one-stroke entries, in whatever strokes nobody needed;
+/// 6. the weak-vowel key's outlines ([`weak`]): no other entry has the key, and every word's own
+///    outline is known by then.
 pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generated> {
     let mut book = Book { entries: Vec::new(), taken: reserved_outlines()?, unresolved: Vec::new(), splits: HashMap::new() };
 
@@ -587,10 +600,9 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     // has an entry alone, and the number bar is free on all of them. See `crate::phrases::grammar`.
     let questions = crate::phrases::grammar::place_questions(setup, &mut book).map_err(anyhow::Error::msg)?;
     let extras_added = fill::extras(setup, &pools, &settled.offers, &mut book, None);
-    let stranded: Vec<String> = fill::stranded(setup, &book, &settled.released, &noise)
-        .into_iter()
-        .filter(|w| !briefs.memorized.contains(w))
-        .collect();
+    let weak = weak::place(setup, &prose_words, &|w: &str| is_literal_override(w) || briefs.memorized.contains(w), &mut book);
+    let stranded: Vec<String> =
+        fill::stranded(setup, &book, &settled.released, &noise).into_iter().filter(|w| !briefs.memorized.contains(w)).collect();
     let splits = split::record(setup, &pools, &links, &book.entries, &book.splits);
 
     Ok(Generated {
@@ -606,6 +618,7 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
         grammar,
         questions,
         extras_added,
+        weak,
         links,
         prefix_links,
         splits,
@@ -642,7 +655,7 @@ pub fn best_entry_per_word<'a>(entries: impl Iterator<Item = &'a Entry>) -> Hash
 }
 
 /// How good an entry is as its word's outline, lowest best: a memorized outline before anything,
-/// any other origin before another
+/// then a weak-vowel outline that replaced a `*` dodge ([`Origin::Weak`]), any other origin before another
 /// pronunciation or an extra, then strokes, then keys and ergonomics as one number (a family
 /// shape's `FAMILY_DISCOUNT` applied as the solver applied it, so a bonus short form that merely
 /// ties it doesn't shadow it), then the outline itself, so the answer never depends on the order
@@ -652,8 +665,9 @@ pub fn priority(e: &Entry) -> (u8, usize, u32, &[Stroke]) {
     (
         match e.origin {
             Origin::Memorized => 0,
-            Origin::Alternate | Origin::Extra => 2,
-            _ => 1,
+            Origin::Weak => 1,
+            Origin::Alternate | Origin::Extra | Origin::WeakAlternate => 3,
+            _ => 2,
         },
         e.outline.len(),
         (KEY_WEIGHT * keys(&e.outline) + ergonomics::weighted_outline(&e.outline)).saturating_sub(discount),
@@ -713,7 +727,10 @@ pub fn index_of(entries: &[Entry]) -> HashMap<String, &str> {
 /// Whether an entry made in this way is a word's own primary outline (not a short form, backup,
 /// alternate, extra, phrase or suffix).
 const fn is_primary_origin(origin: Origin) -> bool {
-    matches!(origin, Origin::Memorized | Origin::Brief | Origin::Rules | Origin::Spelling | Origin::Voicing | Origin::Ladder(_) | Origin::Family)
+    matches!(
+        origin,
+        Origin::Memorized | Origin::Brief | Origin::Rules | Origin::Spelling | Origin::Voicing | Origin::Ladder(_) | Origin::Family | Origin::Weak
+    )
 }
 
 /// Every single-stroke word's primary outline, by its own bare stroke — what

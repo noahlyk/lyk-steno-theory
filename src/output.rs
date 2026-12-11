@@ -28,7 +28,10 @@ pub enum Role {
     Words,
     /// Long words written shorter (the shortening steps)
     Short,
-    /// Another pronunciation's outline for a word
+    /// The weak-vowel key's outlines that are their word's own (they replaced a `*` dodge); the
+    /// other weak-vowel words' `'` outlines are in [`Self::Alternates`]
+    Weak,
+    /// Another pronunciation's outline for a word, and a weak-vowel word's `'` outline beside its own
     Alternates,
     /// `+`-joined fallbacks composed from other words' own outlines
     Backups,
@@ -43,10 +46,11 @@ pub enum Role {
 }
 
 impl Role {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Memorized,
         Self::Words,
         Self::Short,
+        Self::Weak,
         Self::Alternates,
         Self::Backups,
         Self::Extras,
@@ -61,6 +65,7 @@ impl Role {
             Self::Memorized => "02-lyk-memorized.json",
             Self::Words => "02-lyk-words.json",
             Self::Short => "02-lyk-short.json",
+            Self::Weak => "02-lyk-weak.json",
             Self::Alternates => "02-lyk-alternates.json",
             Self::Backups => "02-lyk-backups.json",
             Self::Extras => "02-lyk-extras.json",
@@ -81,7 +86,8 @@ impl Role {
             | Origin::Ladder(_)
             | Origin::Family => Self::Words,
             Origin::Short(_) => Self::Short,
-            Origin::Alternate => Self::Alternates,
+            Origin::Weak => Self::Weak,
+            Origin::Alternate | Origin::WeakAlternate => Self::Alternates,
             Origin::Backup => Self::Backups,
             Origin::Extra => Self::Extras,
             Origin::Phrase => Self::Phrases,
