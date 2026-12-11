@@ -323,34 +323,63 @@ fn middle_pieces(middle: &[Alias], bits: u32) -> Vec<(u32, String)> {
     (0..32).filter(|i| bits & MIDDLE & (1 << i) != 0).map(|i| (1 << i, raw(1 << i))).collect()
 }
 
-/// A run of one hand's keys written with `aliases`, as tokens with their keys: from the lowest
-/// key left, the alias with the most keys that starts there, whose keys are all still to write
-/// and with no other key still to write between its lowest and highest (`SR` V is not read inside
-/// `STR`), else the key's own letter. Of two such aliases with as many keys, the first listed
-/// (keymux's rule, so both write a stroke the same way).
+/// A run of one hand's keys written with `aliases`, as tokens with their keys, in the order of
+/// their lowest key. The plain reading ([`read_run`] without wrapping): from the lowest key left,
+/// the alias with the most keys that starts there, whose keys are all still to write and with no
+/// other key still to write between its lowest and highest (`SR` V is not read inside `STR`),
+/// else the key's own letter; of two such aliases with as many keys, the first listed. The
+/// wrapped reading lets a one-letter alias also wrap around one-letter aliases (`SR` V around
+/// `KP` X: `SKPR` is `VX`, not `SXR`); it is written where it takes fewer letters than the plain
+/// one. keymux's rule, so both write a stroke the same way.
 fn tokens(aliases: &[Alias], bits: u32) -> Vec<(u32, String)> {
+    let plain = read_run(aliases, bits, false);
+    let wrapped = read_run(aliases, bits, true);
+    let letters = |tokens: &[(u32, String)]| tokens.iter().map(|(_, text)| text.chars().count()).sum::<usize>();
+    if letters(&wrapped) < letters(&plain) { wrapped } else { plain }
+}
+
+/// The keys between a chord's lowest and highest key, its own among them.
+const fn span(keys: u32) -> u32 {
+    if keys == 0 { 0 } else { (u32::MAX >> keys.leading_zeros()) & !((1u32 << keys.trailing_zeros()) - 1) }
+}
+
+/// One reading of a run of keys (see [`tokens`]): from the lowest key left, the alias with the
+/// most keys that starts there and whose keys are all still to write, with no other key still to
+/// write inside its span; with `wrap`, a one-letter alias may also hold such keys inside its span
+/// when they, read alone (plainly), are all one-letter aliases, written after it. A contiguous
+/// alias before a wrapping one of as many keys, then the first listed; else the key's own letter.
+fn read_run(aliases: &[Alias], bits: u32, wrap: bool) -> Vec<(u32, String)> {
     let mut left = bits;
-    let mut out = Vec::new();
+    let mut out: Vec<(u32, String)> = Vec::new();
     while left != 0 {
-        let lowest = left.trailing_zeros();
-        let best = aliases
-            .iter()
-            .filter(|(keys, _)| {
-                let span = (1u32 << (32 - keys.leading_zeros())) - (1u32 << keys.trailing_zeros());
-                keys.trailing_zeros() == lowest && keys & !left == 0 && left & span & !keys == 0
-            })
-            .fold(None::<&Alias>, |best, alias| match best {
-                Some(b) if b.0.count_ones() >= alias.0.count_ones() => Some(b),
-                _ => Some(alias),
-            });
-        if let Some((keys, text)) = best {
-            out.push((*keys, text.clone()));
+        let low = left.isolate_lowest_one();
+        // (keys, whether contiguous) and the tokens: the alias, then the aliases it wraps
+        let mut best: Option<((u32, bool), Vec<Alias>)> = None;
+        for (keys, text) in aliases.iter().filter(|(keys, _)| keys.isolate_lowest_one() == low && keys & !left == 0) {
+            let gap = left & span(*keys) & !keys;
+            let mut found = vec![(*keys, text.clone())];
+            if gap != 0 {
+                if !wrap || text.chars().count() != 1 {
+                    continue;
+                }
+                let inner = read_run(aliases, gap, false);
+                let one_letter = |(keys, text): &(u32, String)| text.chars().count() == 1 && aliases.iter().any(|(k, _)| k == keys);
+                if !inner.iter().all(one_letter) {
+                    continue;
+                }
+                found.extend(inner);
+            }
+            let rank = (keys.count_ones(), gap == 0);
+            if best.as_ref().is_none_or(|(b, _)| rank > *b) {
+                best = Some((rank, found));
+            }
+        }
+        for (keys, text) in best.map_or_else(|| vec![(low, raw(low))], |(_, found)| found) {
             left &= !keys;
-        } else {
-            out.push((1 << lowest, raw(1 << lowest)));
-            left &= !(1 << lowest);
+            out.push((keys, text));
         }
     }
+    out.sort_by_key(|(keys, _)| keys.trailing_zeros());
     out
 }
 
@@ -1701,6 +1730,19 @@ mod tests {
         assert_eq!(t.stroke(s("PHUFP")), "MUČ");
         assert_eq!(t.stroke(s("TABGS")), "TAX");
         assert_eq!(t.stroke(s("KPEBGT")), "XEKT");
+        // A one-letter alias wraps around one-letter aliases where that takes fewer letters, the
+        // letters in the order of their lowest key: `SR` V around `KP` X, never around a lone key
+        assert_eq!(t.stroke(s("SKPRAELG")), "VXAELG");
+        assert_eq!(t.stroke(s("STPRAOEUT")), "VFĪT");
+        assert_eq!(t.stroke(s("SPWRAEUT")), "VBĀT");
+        assert_eq!(t.stroke(s("STRAEUT")), "STRĀT", "T alone: SR is not read around it");
+        assert_eq!(t.stroke(s("SKWRAEUT")), "JĀT");
+        for text in ["VXAELG", "SXRAELG", "XVAELG", "SKPRAELG"] {
+            assert_eq!(t.parse_stroke(text), Some(s("SKPRAELG")), "{text}");
+        }
+        let pieces: Vec<(String, u32)> = t.pieces(s("SKPRAELG")).into_iter().map(|p| (p.text, p.keys)).collect();
+        assert_eq!(pieces[0], ("V".to_owned(), s("SR").0), "V groups S and R, keys apart");
+        assert_eq!(pieces[1], ("X".to_owned(), s("KP").0));
         for (raw, short) in [("TPHAOEUT", "NĪT"), ("TPHAO*EUT", "NĪ*T"), ("TPHAEUGTS", "NĀTŠN"), ("WEURB", "WIŠ"), ("PWOEUL", "BOIL"), ("PWAOBG", "BÜK")] {
             assert_eq!(t.parse_stroke(short), Some(s(raw)), "{short}");
             assert_eq!(t.parse_stroke(raw), Some(s(raw)), "{raw}");

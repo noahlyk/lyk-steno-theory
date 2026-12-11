@@ -78,23 +78,48 @@ export function setNotation(json) {
 /** Whether a notation file is in use. */
 export const hasNotation = () => table !== null;
 
-// One hand's keys as tokens: from the lowest key left, the alias with the most keys that starts
-// there, is all down and has no key still to write inside its span; else the key's own letter.
+// One hand's keys as tokens, in the order of their lowest key: the plain reading, or the wrapped
+// one where it takes fewer letters (`SR` V around `KP` X: `SKPR` is `VX`). `src/notation.rs`'s `tokens`.
 function tokens(aliases, bits) {
+  const plain = readRun(aliases, bits, false);
+  const wrapped = readRun(aliases, bits, true);
+  const letters = (pieces) => pieces.reduce((n, p) => n + [...p.text].length, 0);
+  return letters(wrapped) < letters(plain) ? wrapped : plain;
+}
+
+// One reading: from the lowest key left, the alias with the most keys that starts there, is all down
+// and has no key still to write inside its span; with `wrap`, a one-letter alias may also hold such
+// keys when they, read alone (plainly), are all one-letter aliases (a contiguous alias first at as
+// many keys, then the first listed); else the key's own letter.
+function readRun(aliases, bits, wrap) {
   const out = [];
   let left = bits;
   while (left) {
     const low = lowest(left);
     let best = null;
     for (const [keys, text] of aliases) {
+      if (lowest(keys) !== low || (keys & ~left) !== 0) continue;
       const span = (2 ** (32 - Math.clz32(keys))) - lowest(keys);
-      if (lowest(keys) === low && (keys & ~left) === 0 && (left & span & ~keys) === 0 && (!best || count(keys) > count(best[0]))) best = [keys, text];
+      const gap = left & span & ~keys;
+      let inner = [];
+      if (gap) {
+        if (!wrap || [...text].length !== 1) continue;
+        inner = readRun(aliases, gap, false);
+        if (!inner.every((p) => [...p.text].length === 1 && aliases.some(([k]) => k === p.keys))) continue;
+      }
+      const rank = count(keys) * 2 + (gap ? 0 : 1);
+      if (!best || rank > best.rank) best = { rank, keys, text, inner };
     }
-    const [keys, text] = best ?? [low, letter(low)];
-    out.push({ text, keys });
-    left &= ~keys;
+    if (best) {
+      out.push({ text: best.text, keys: best.keys }, ...best.inner);
+      left &= ~best.keys;
+      for (const p of best.inner) left &= ~p.keys;
+    } else {
+      out.push({ text: letter(low), keys: low });
+      left &= ~low;
+    }
   }
-  return out;
+  return out.sort((a, b) => lowest(a.keys) - lowest(b.keys));
 }
 
 /** One stroke in raw notation as pieces, a key each. */

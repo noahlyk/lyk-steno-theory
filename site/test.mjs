@@ -153,6 +153,11 @@ expect('notation: a known split that is a key each stays raw', plain && shortOut
 expect('notation: a join, each stroke short', shortOutline('A/+KHAOEF'), 'A/+ČĒF');
 expect('notation: a number-key stroke by the table', strokePieces(rawBits('#TPH-PB')).map((p) => p.text).join(''), '#N-N');
 expect('notation: the table names a brief NAEM', strokePieces(rawBits('TPHAEPL')).map((p) => p.text).join(''), 'NAEM');
+// a one-letter symbol wraps around one-letter symbols where that is fewer letters: V (S R) around X (K P)
+expect('notation: V wraps around X', strokePieces(rawBits('SKPRAELG')).map((p) => p.text).join(''), 'VXAELG');
+expect('notation: V keeps its keys apart', strokePieces(rawBits('SKPR')).map((p) => p.keys).join(','), `${rawBits('SR')},${rawBits('KP')}`);
+expect('notation: never around a lone key', strokePieces(rawBits('STRAEUT')).map((p) => p.text).join(''), 'STRĀT');
+for (const typed of ['VXAELG', 'SXRAELG', 'SKPRAELG']) expect(`notation: ${typed} reads as SKPRAELG`, toRaw(typed), 'SKPRAELG');
 // input: raw and short both, ASCII where it reads no other keys, the star after a mark
 for (const [typed, raw] of [['TPHRAOEUT', 'TPHRAOEUT'], ['FLĪT', 'TPHRAOEUT'], ['NAEM', 'TPHAEPL'], ['ORB', 'ORB'], ['OSH', 'ORB'],
   ['#N-N', '#TPH-PB'], ['A/+ČĒF', 'A/+KHAOEF'], ['A / +CHĒF', 'A/+KHAOEF'], ['NĪ*T', 'TPHAO*EUT'], ['WISH', 'WEURB'], ['TPHAEPL', 'TPHAEPL']]) {

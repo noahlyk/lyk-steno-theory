@@ -148,21 +148,50 @@ class Notation:
         return out
 
     @staticmethod
-    def _tokens(aliases, bits):
-        """One hand's keys as the table writes them: from the lowest key left, the alias with the
-        most keys that starts there, is all down and has no key still to write inside its span."""
+    def _run(aliases, bits, wrap):
+        """One reading of a hand's keys as (keys, text) in the order of their lowest key: from the
+        lowest key left, the alias with the most keys that starts there, is all down and has no
+        key still to write inside its span; with `wrap`, a one-letter alias may also hold such keys
+        when they, read alone (plainly), are all one-letter aliases (a contiguous alias first at as
+        many keys, then the first listed); else the key's own letter."""
         out, left = [], bits
         while left:
             low = left & -left
             best = None
             for keys, text in aliases:
-                span = (1 << keys.bit_length()) - (keys & -keys)
-                if keys & -keys == low and keys & ~left == 0 and left & span & ~keys == 0 and (best is None or bin(keys).count('1') > bin(best[0]).count('1')):
-                    best = (keys, text)
-            keys, text = best or (low, _letters(low))
-            out.append(text)
-            left &= ~keys
-        return ''.join(out)
+                if keys & -keys != low or keys & ~left:
+                    continue
+                gap = left & ((1 << keys.bit_length()) - low) & ~keys
+                inner = []
+                if gap:
+                    if not wrap or len(text) != 1:
+                        continue
+                    inner = Notation._run(aliases, gap, False)
+                    if not all(len(t) == 1 and any(k == ik for k, _ in aliases) for ik, t in inner):
+                        continue
+                rank = (bin(keys).count('1'), not gap)
+                if best is None or rank > best[0]:
+                    best = (rank, keys, text, inner)
+            if best:
+                _, keys, text, inner = best
+                out.append((keys, text))
+                out.extend(inner)
+                for k, _ in inner:
+                    left &= ~k
+                left &= ~keys
+            else:
+                out.append((low, _letters(low)))
+                left &= ~low
+        return sorted(out, key=lambda p: p[0] & -p[0])
+
+    @staticmethod
+    def _tokens(aliases, bits):
+        """One hand's keys as the table writes them (`tokens` in `src/notation.rs`): the plain
+        reading, or the wrapped one (`SR` V around `KP` X: `SKPR` is `VX`) where it takes fewer
+        letters."""
+        plain = ''.join(t for _, t in Notation._run(aliases, bits, False))
+        wrapped = ''.join(t for _, t in Notation._run(aliases, bits, True))
+        return wrapped if len(wrapped) < len(plain) else plain
 
     def table_text(self, bits):
         """One stroke as the table alone writes it (`Notation::stroke` in lyk)."""
