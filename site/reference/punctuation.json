@@ -597,7 +597,7 @@
   },
   {
    "t": "p",
-   "x": "107 strokes in `rules/reserved/commands.json`. The `STPH` movement family and the F-keys are Lapwing's strokes minus its number-key variants (lyk has no number key). Omitted: Lapwing's repeated-arrow chords (such as `STPH-RS`, Left twice), its commands that open Plover's own windows (keymux has no counterpart) and `{MODE:CAPS}`. No caps-lock: for a run of words in capitals, strike [[KPA*L]] before each word. 31 strokes (the cursor and selection family, Backspace, the toggle, show and hide controls of the overlay, tape, keyboard and lookup, and the three outline-notation strokes) send on the first key up: see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)."
+   "x": "108 strokes in `rules/reserved/commands.json`. The `STPH` movement family and the F-keys are Lapwing's strokes minus its number-key variants (lyk has no number key). Omitted: Lapwing's repeated-arrow chords (such as `STPH-RS`, Left twice), its commands that open Plover's own windows (keymux has no counterpart) and `{MODE:CAPS}`. No caps-lock: for a run of words in capitals, strike [[KPA*L]] before each word. 31 strokes (the cursor and selection family, Backspace, the toggle, show and hide controls of the overlay, tape, keyboard and lookup, and the three outline-notation strokes) send on the first key up: see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)."
   },
   {
    "t": "h3",
@@ -1045,7 +1045,7 @@
   },
   {
    "t": "p",
-   "x": "Strokes that show, hide and flip Keymux's overlay (keyboard diagram and tape) and live lookup; the two outline strokes are in [Outline notation](#/ref/punctuation/outline-notation-keymux). Each of these types nothing, keeps surrounding spacing and capitals, runs once and stays off the tape. **They act only on an already-running overlay, and only for the session:** nothing is written to the config, and they never start the overlay or change how it starts; a restart follows the config. With no overlay running (or `enabled: false`) they do nothing, with no error."
+   "x": "Strokes that show, hide and flip Keymux's overlay (keyboard diagram and tape) and live lookup; the two outline strokes are in [Outline notation](#/ref/punctuation/outline-notation-keymux). Each of these types nothing, keeps surrounding spacing and capitals, runs once (the peek: for as long as it is held) and stays off the tape. **They act only on an already-running overlay, and only for the session:** nothing is written to the config, and they never start the overlay or change how it starts; a restart follows the config. With no overlay running (or `enabled: false`) they do nothing, with no error."
   },
   {
    "t": "table",
@@ -1087,6 +1087,12 @@
      "no: clearing is destructive, and a repeat means nothing"
     ],
     [
+     "[[PHRO*LT]]",
+     "`{:tape:peek}`",
+     "**Hold** to see the whole tape: the moment all its keys are down (in any order) the tape runs to the top of the screen, past the `tape_lines` cap, and it stays there until every key is up, then shrinks back. Adding a key while it is held keeps the tape up and that bigger stroke types as usual on release. Types nothing, never repeats, never on the tape; a hidden tape stays hidden. Needs a Keymux that knows `{:tape:peek}`",
+     "no: it acts while held, before any key is up; the meta must be the whole entry, so no `{:transparent}` either"
+    ],
+    [
      "[[PHRO*B]]",
      "`{:firstup:except=PHRO*}{:transparent}{:keyboard:toggle}`",
      "Flip the keyboard diagram only",
@@ -1126,7 +1132,7 @@
   },
   {
    "t": "p",
-   "x": "**Key layout.** The six overlay strokes share the base `PHRO*` of the engine control strokes above; the last keys name part and verb: `-L` the panel (layer), `-T` the tape, `-B` the board (keyboard); a bare part flips it, `S` adds show, `D` adds dismiss (hide), and the whole pinky block flat (`-TSDZ`, all four keys) wipes: the tape's clear is `PHRO*TSDZ`. The lookup strokes keep the `PHR-UP` of the lookup command: plain chord opens, star flips, `D` closes. Tape and keyboard get only toggle, and show/hide exist only for the whole panel. Keymux also parses `{:tape:show}`, `{:tape:hide}`, `{:keyboard:show}`, `{:keyboard:hide}`, `{:overlay:...}` and `{:lookup:open}` for hand-written entries. All nine overlay and lookup strokes (and the two outline strokes below) are checked free of every word outline, backup and phrase in the built dictionary. **First-up:** seven of the nine carry `{:firstup:except=PHRO*}` (see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)); `PHRO*TSDZ` and `PHRUP` do not, for the reasons given there. The exempt keys are the base every control stroke shares (`PHR`, `O`, `*`; keys not in a stroke do nothing): lifting part of the base early sends nothing, so a half-formed chord such as `PHRO*L` on the way to `PHRO*LS` never goes; the stroke goes when its first own key comes up."
+   "x": "**Key layout.** The seven overlay strokes share the base `PHRO*` of the engine control strokes above; the last keys name part and verb: `-L` the panel (layer), `-T` the tape, `-B` the board (keyboard); a bare part flips it, `S` adds show, `D` adds dismiss (hide), and the whole pinky block flat (`-TSDZ`, all four keys) wipes: the tape's clear is `PHRO*TSDZ`. The tape's peek is `-LT`, the tape's `-T` with `-L` flat beside it on the top row (L for the long tape), an easy chord to hold while reading. The lookup strokes keep the `PHR-UP` of the lookup command: plain chord opens, star flips, `D` closes. The tape gets toggle, clear and the held peek, the keyboard only toggle, and show/hide exist only for the whole panel. Keymux also parses `{:tape:show}`, `{:tape:hide}`, `{:keyboard:show}`, `{:keyboard:hide}`, `{:overlay:...}` and `{:lookup:open}` for hand-written entries. All ten overlay and lookup strokes (and the two outline strokes below) are checked free of every word outline, backup and phrase in the built dictionary; `PHRO*LT` is also no part of another control stroke, so no other control passes through it on the way down. **First-up:** seven of the ten carry `{:firstup:except=PHRO*}` (see [Send on the first key up](#/ref/punctuation/send-on-the-first-key-up)); `PHRO*TSDZ` and `PHRUP` do not, for the reasons given there, and `PHRO*LT` acts while held, before any key comes up. The exempt keys are the base every control stroke shares (`PHR`, `O`, `*`; keys not in a stroke do nothing): lifting part of the base early sends nothing, so a half-formed chord such as `PHRO*L` on the way to `PHRO*LS` never goes; the stroke goes when its first own key comes up."
   },
   {
    "t": "h3",

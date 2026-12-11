@@ -287,7 +287,7 @@ fn firstup_marker_is_only_on_key_commands_and_comes_first() {
             .into_iter()
             .collect();
     assert_eq!(marked_controls, want, "first-up controls changed: update the Reference too");
-    for outline in ["PHRO*TSDZ", "PHRUP", "PHRO*PLZ"] {
+    for outline in ["PHRO*TSDZ", "PHRUP", "PHRO*PLZ", "PHRO*LT"] {
         assert!(!commands[outline].contains("{:firstup"), "{outline} must stay on the last key up");
     }
     assert!(bad.is_empty(), "malformed first-up entries: {bad:#?}");
@@ -417,6 +417,9 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
         ("PW*FP", "{:back}"),
         ("PHRO*F", "{:engine:suspend}"),
         ("PHROLG", "{:engine:toggle}"),
+        // Keymux acts on it while the keys are held, which it does only for the meta alone: no
+        // `{:transparent}` (it never reaches the translator) and no first-up
+        ("PHRO*LT", "{:tape:peek}"),
     ] {
         assert_eq!(commands.get(outline).map(String::as_str), Some(value), "{outline}");
         assert!(!punctuation.contains_key(outline), "{outline} is also a punctuation stroke");
@@ -428,7 +431,7 @@ fn overlay_controls_are_transparent_valid_unique_and_resolve() {
     for freed in ["PHRO*PB", "TKUPT"] {
         assert!(!reserved.contains_key(freed), "{freed} should be free");
     }
-    assert_eq!(commands.len(), 107, "commands.json entry count changed: update the Reference (107 strokes)");
+    assert_eq!(commands.len(), 108, "commands.json entry count changed: update the Reference (108 strokes)");
 }
 
 /// `Setup::load` fills in a translated MFA/WikiPron pronunciation (see `crate::ipa` and
