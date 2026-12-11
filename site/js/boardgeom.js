@@ -2,8 +2,8 @@
 // exactly like Keymux's overlay (src/overlay/geometry.rs and render.rs) with the lyk config's
 // `overlay_overrides: { "+": ColumnBefore("*"), "#": SplitKey(slot: "S-", half: Top) }`: the left pinky's column is
 // `#` (on Q) over `S-` (on A), and the join key `+` is
-// its own tall column (two finger rows high, like `*`) between the `H-`/`R-` column and the star; the weak-vowel key
-// `'` (on Z) is a thumb-row-high key under `S-`, where the left pinky's bottom row is;
+// its own tall column (two finger rows high, like `*`) between the `H-`/`R-` column and the star; the vowel key
+// `ə` (on Z) is a thumb-row-high key under `S-`, where the left pinky's bottom row is;
 // there is no number bar; two finger rows with a half-size gap inside a column, and the
 // thumbs at half columns under the inner fingers.
 
@@ -29,7 +29,7 @@ const finger = (id, col, row, group) => [id, col, row === 'top' ? TOP_Y : BOTTOM
 export const KEYS = [
   ['+', 4, TOP_Y, TALL_H, 'misc', 'soft', 'round'],
   ['#', 0, TOP_Y, KEY_H, 'misc', 'soft', 'square'],
-  ["'", 0, THUMB_Y, THUMB_H, 'misc', 'soft', 'round'],
+  ['ə', 0, THUMB_Y, THUMB_H, 'misc', 'soft', 'round'],
   finger('S-', 0, 'bottom', 'left'),
   finger('T-', 1, 'top', 'left'), finger('K-', 1, 'bottom', 'left'),
   finger('P-', 2, 'top', 'left'), finger('W-', 2, 'bottom', 'left'),

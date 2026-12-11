@@ -3609,30 +3609,48 @@ text that may have been typed by hand, keymux limits it to what it can still rel
 line, key press, click, held key, or more than 100 characters). What regresses if undone:
 `proton` then fingerspelled `db` cannot be joined.
 
-## The weak-vowel key `'` (2026-12-11)
+## The vowel key `ə` (2026-12-11)
 
-**What changed.** A new key, `'` (physical `Z`, the left pinky's bottom row), means "this word starts
-with a weak (unstressed) vowel": the stroke writes `'` plus the plain outline of the rest (*away*
-`'WĀ`, *attack* `'TAK`, *apart* `'PART`). Additive: no outline is removed. Where a word's own outline
-was a `*` dodge (*attack* `TA*K`, the star only there to tell it from *tack*), the `'` outline becomes
-its own (`Origin::Weak`, file `02-lyk-weak.json`, ranked right after a memorized outline) and the
-dodge stays; every other weak-vowel word gets its `'` outline as another way in
-(`Origin::WeakAlternate`, in `02-lyk-alternates.json`). A memorized outline or a set brief never gives
-way. Collisions between two weak-vowel words are settled in a fixed order (promoted words first, then
-frequency) and counted by `build`. Rules in `src/rules/brevity.rs` (`weak_lead`), placement in
-`src/generate/weak.rs`; the solver reads `'` as one unwritten vowel, any.
+**What changed.** A new key, `ə` (physical `Z`, the left pinky's bottom row; typed `'` too), means
+"this word starts with a vowel": the stroke writes `ə` plus the plain outline of the rest (*away*
+`əWĀ`, *attack* `əTAK`, *other* `əÞER`, *add* `ə-D`). Additive: no outline is removed and the key is
+never required. Where the word starts with a weak (unstressed) vowel, its rest is written as a word of
+its own would be, and its own outline was a `*` dodge (*attack* `TA*K`, the star only there to tell it
+from *tack*), the `ə` outline becomes its own (`Origin::Weak`, file `02-lyk-weak.json`, ranked right
+after a memorized outline) and the dodge stays; every other vowel-first word gets its `ə` outline as
+another way in (`Origin::WeakAlternate`, in `02-lyk-alternates.json`). A memorized outline or a set
+brief never gives way. Collisions are settled in a fixed order (promoted words first, then frequency)
+and counted by `build`. Rules in `src/rules/brevity.rs` (`weak_lead`), placement in
+`src/generate/weak.rs`; the solver reads `ə` as one unwritten vowel, any.
+
+**Rest that starts no syllable.** *accept* (`K S`), *expect* (`K S P`), *enter* (`N T`), *already*
+(`L R`): the consonants are pressed together anyway, each one's keys in steno order, a key already down
+adding nothing, at most two out of order (the lattice's `shared_groups`): *expect* `əSKPEKT`, *enter*
+`əNER`. A rest with no vowel is the right hand (`ə-D`). These are alternatives only. Only the classic
+outlines' splits (weak first vowel, a rest written as a word) are recorded for the short notation:
+recording the others changed its symbols (`TKPH` became `NK` from *under*, `-FRPBZ` `NČZ`), rewriting
+hundreds of unrelated words' keys.
 
 **Why.** The `*` dodges on weak-vowel words (`TA*K`, `WA*E`, `HRO*EPB`) are arbitrary to learn: the
-star says nothing about the word. `'` says exactly what was left out, so the outline is predictable
-from the sound.
+star says nothing about the word. `ə` says exactly what was left out, so the outline is predictable
+from the sound; and for any vowel-first word whose outline drops or reorders its first vowel (*expect*
+`XEKT`, *enter* `*EPT`), `ə` + the rest is a way in that follows from the sound alone.
+
+**Mark.** Shown `ə` everywhere (it reads as "a vowel"); `'` is accepted as a way to type it by lyk,
+the site and the tools. keymux reads extra keys by their one character, so its add window takes `ə`
+only: a typed alias for an extra key would need a generic keymux change (the notation file's `ascii`
+covers hand and vowel tokens only). Written after `+`, `~` and `#`; keymux writes its extra keys before
+`#`, and every reader here takes either order.
 
 **Bits.** lyk's own bit is 25 (`Stroke::WEAK`; `+` 23, `~` 24). In keymux it is the second extra key,
-bit 24 (`extra_keys: ['+', '\'']`): `+` must stay first, since the plugins read it as bit 23. The run
+bit 24 (`extra_keys: ['+', 'ə']`): `+` must stay first, since the plugins read it as bit 23. The run
 reaches the solver as text, so the two layouts never meet.
 
-**Rejected.** A `'` outline from a word's second pronunciation becoming its own outline (`replace`
-has an `ER0 P L EY1 S` variant): only the first pronunciation promotes. A rest that starts with
-consonants that start no syllable (`already`, `L R`) is not written: the syllabifier would drop one.
+**Rejected.** A `ə` outline from a word's second pronunciation becoming its own outline (`replace`
+has an `ER0 P L EY1 S` variant): only the first pronunciation promotes. A stressed first vowel, a
+pressed-together rest or a vowelless rest becoming a word's own outline: only alternatives. A star to
+tell two `ə` outlines apart (*accept*, *except*): that is the dodge the key exists to remove; the
+commoner word keeps it.
 
 **What regresses if undone.** The `02-lyk-weak.json` file, the keymux config lines and the site's
 board key all have to go together; without the key, the promoted words fall back to their dodges.

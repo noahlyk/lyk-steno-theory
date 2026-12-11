@@ -198,12 +198,12 @@ pub enum Origin {
     /// stroke from anything and never becomes the outline `cheapest` reports - see
     /// `site/reference/briefs.json`.
     Extra,
-    /// The weak-vowel key's outline (`'` + the rest of the word, `attack` `'TAK`), made the word's
+    /// The vowel key's outline (`ə` + the rest of the word, `attack` `əTAK`), made the word's
     /// own outline because the one it had was a `*` dodge: outranks every origin but
     /// [`Origin::Memorized`], and the dodge stays where it was as another way in. See
-    /// [`weak`] and `site/reference/weak-key.json`.
+    /// [`weak`] and `site/reference/vowel-key.json`.
     Weak,
-    /// The weak-vowel key's outline for any other word that starts with a weak vowel: another way
+    /// The vowel key's outline for any other word that starts with a vowel: another way
     /// in beside the word's own outline, ranked like [`Origin::Alternate`].
     WeakAlternate,
 }
@@ -242,7 +242,7 @@ pub struct Generated {
     pub questions: crate::phrases::grammar::Placed,
     /// How many [`Origin::Extra`] entries were added after everything else.
     pub extras_added: usize,
-    /// What the weak-vowel key's pass did (see [`weak::Placed`])
+    /// What the vowel key's pass did (see [`weak::Placed`])
     pub weak: weak::Placed,
     /// Every word that is another word plus a regular ending, by word - see `crate::family`.
     pub links: HashMap<String, crate::family::Link>,
@@ -486,7 +486,7 @@ fn fix_literals(
 ///    where nobody holds the text;
 /// 4. phrases (`crate::phrases`), which may take a rarer word's stroke;
 /// 5. extra one-stroke entries, in whatever strokes nobody needed;
-/// 6. the weak-vowel key's outlines ([`weak`]): no other entry has the key, and every word's own
+/// 6. the vowel key's outlines ([`weak`]): no other entry has the key, and every word's own
 ///    outline is known by then.
 pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generated> {
     let mut book = Book { entries: Vec::new(), taken: reserved_outlines()?, unresolved: Vec::new(), splits: HashMap::new() };
@@ -655,7 +655,7 @@ pub fn best_entry_per_word<'a>(entries: impl Iterator<Item = &'a Entry>) -> Hash
 }
 
 /// How good an entry is as its word's outline, lowest best: a memorized outline before anything,
-/// then a weak-vowel outline that replaced a `*` dodge ([`Origin::Weak`]), any other origin before another
+/// then a vowel-key outline that replaced a `*` dodge ([`Origin::Weak`]), any other origin before another
 /// pronunciation or an extra, then strokes, then keys and ergonomics as one number (a family
 /// shape's `FAMILY_DISCOUNT` applied as the solver applied it, so a bonus short form that merely
 /// ties it doesn't shadow it), then the outline itself, so the answer never depends on the order

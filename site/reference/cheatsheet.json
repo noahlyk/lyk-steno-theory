@@ -36,9 +36,9 @@
       ["Phrase: two words merged", "[[of the|-FT]] [[in the|TPH-T]] [[is the|S-T]] [[and a|SKPA]]", "[Phrase-briefing](#/ref/phrases)"],
       ["Phrasing grammar: starter, auxiliary, not, verb in one stroke", "[[it was|KPWHEB]] [[I know|SWR-PB]] [[they wouldn't|STWHRO*E]]", "[The phrasing grammar](#/ref/phrases/the-phrasing-grammar), [lesson 19](#/lesson/19-phrasing-grammar)"]
     ] },
-    { "t": "h", "x": "A weak vowel first: the weak-vowel key" },
+    { "t": "h", "x": "A vowel first: the vowel key ə" },
     { "t": "table", "head": ["You want", "You strike", "Full rules"], "rows": [
-      ["a word that starts with a weak vowel", "`'` (`Z`) with the rest's plain outline: [[attack|'TABG]], [[away|'WAEU]], [[america|'PHER/+KA]]", "[The weak-vowel key](#/ref/weak-key)"]
+      ["a word that starts with a vowel", "`ə` (`Z`; typed `'` too) with the rest's plain outline: [[attack|əTABG]], [[away|əWAEU]], [[america|əPHER/+KA]], [[expect|əSKPEBGT]], [[add|ə-D]]", "[The vowel key ə](#/ref/vowel-key)"]
     ] },
     { "t": "h", "x": "Longer words: the join key" },
     { "t": "table", "head": ["You want", "You strike", "Full rules"], "rows": [

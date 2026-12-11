@@ -732,22 +732,37 @@ fn weak(word: &str, text: &str) -> String {
     Rules::built_in()
         .unwrap()
         .weak_lead(word, &sounds(text))
-        .map_or_else(|| "-".to_owned(), |(o, _)| render_outline(&o))
+        .map_or_else(|| "-".to_owned(), |lead| render_outline(&lead.outline))
+}
+
+fn classic(word: &str, text: &str) -> bool {
+    Rules::built_in().unwrap().weak_lead(word, &sounds(text)).is_some_and(|lead| lead.classic)
 }
 
 #[test]
-fn a_weak_first_vowel_is_the_weak_key_and_the_rest_is_written_plainly() {
-    assert_eq!(weak("attack", "AH0 T AE1 K"), "'TABG");
-    assert_eq!(weak("apart", "AH0 P AA1 R T"), "'PART");
-    assert_eq!(weak("away", "AH0 W EY1"), "'WAEU");
+fn a_first_vowel_is_the_vowel_key_and_the_rest_is_written_plainly() {
+    assert_eq!(weak("attack", "AH0 T AE1 K"), "əTABG");
+    assert_eq!(weak("apart", "AH0 P AA1 R T"), "əPART");
+    assert_eq!(weak("away", "AH0 W EY1"), "əWAEU");
+    assert!(classic("attack", "AH0 T AE1 K"));
     // The rest keeps every syllable it has (the join key is the generator's to set)
     assert_eq!(weak("america", "AH0 M EH1 R AH0 K AH0").matches('/').count(), 1);
-    // A stressed first vowel, a consonant first, or nothing with a vowel after it: no weak key
-    assert_eq!(weak("apple", "AE1 P AH0 L"), "-");
+    // A stressed first vowel takes the key too, but never as the word's own outline
+    assert_eq!(weak("apple", "AE1 P AH0 L"), "əPUL");
+    assert!(!classic("apple", "AE1 P AH0 L"));
+    // A consonant first, or nothing after the vowel: no vowel key
     assert_eq!(weak("tack", "T AE1 K"), "-");
-    assert_eq!(weak("an", "AH0 N"), "-");
-    // An unstressed ER leaves its R to the rest
-    assert_eq!(weak("arrest", "ER0 EH1 S T"), "'REFT");
-    // The rest must start the way a syllable can
-    assert_eq!(weak("already", "AO0 L R EH1 D IY0"), "-");
+    assert_eq!(weak("a", "AH0"), "-");
+    // An ER leaves its R to the rest
+    assert_eq!(weak("arrest", "ER0 EH1 S T"), "əREFT");
+    // A rest whose consonants start no syllable presses them together: each one's keys in steno
+    // order, a key already down adding nothing; never the classic way
+    assert_eq!(weak("accept", "AH0 K S EH1 P T"), "əSKEPT");
+    assert_eq!(weak("expect", "IH0 K S P EH1 K T"), "əSKPEBGT");
+    assert!(!classic("accept", "AH0 K S EH1 P T"));
+    assert_eq!(weak("already", "AO0 L R EH1 D IY0").split('/').next(), Some("əHRED"));
+    // A rest with no vowel is the right hand
+    assert_eq!(weak("add", "AE1 D"), "ə-D");
+    assert_eq!(weak("an", "AH0 N"), "ə-PB");
+    assert!(!classic("an", "AH0 N"));
 }

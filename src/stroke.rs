@@ -30,32 +30,42 @@ impl Stroke {
     /// the first stroke of such a run — every stroke after it carries the ordinary join key
     /// instead, the same way any other multi-stroke word continues. See `site/reference/spelling-mode.json`.
     pub const SPELL: u32 = 1 << 24;
-    /// The weak-vowel key: the word starts with a weak (unstressed) vowel, and the stroke writes
-    /// the rest of it plainly (`away` `'WĀ`, `attack` `'TAK`). Written `'` before the keys, only
-    /// ever on a word's first stroke. A key of its own (keymux's second extra key, `Z`), not a
-    /// marker. See `site/reference/weak-key.json`.
+    /// The vowel key `ə`: the word starts with a vowel, and the stroke writes the rest of it
+    /// plainly (`away` `əWĀ`, `attack` `əTAK`, `expect` `əSXEKT`). Written `ə` before the keys
+    /// (typed `'` too), only ever on a word's first stroke. A key of its own (keymux's second extra
+    /// key, `Z`), not a marker. See `site/reference/vowel-key.json`.
     pub const WEAK: u32 = 1 << 25;
+    /// How the vowel key is written, and the plain character it may also be typed as.
+    pub const WEAK_MARK: char = 'ə';
+    pub const WEAK_TYPED: char = '\'';
     /// The keys that are not steno keys of the 23: the join key, the spelling marker and the
-    /// weak-vowel key. Each is written as one character before the keys.
+    /// vowel key. Each is written as one character before the keys.
     pub const MARKERS: u32 = Self::JOIN | Self::SPELL | Self::WEAK;
 
-    /// Parse notation such as `KAT`, `-T` or `STPH*`, `'TABG` (the weak-vowel key), or `+` alone
-    /// (the join key, which locks in a run's text so far). The join key or the spelling marker
-    /// comes first, then the weak-vowel key. Numbers and a bare `#` are not supported.
+    /// Parse notation such as `KAT`, `-T` or `STPH*`, `əTABG` (the vowel key, also typed `'TABG`),
+    /// or `+` alone (the join key, which locks in a run's text so far). The join key or the
+    /// spelling marker comes first, then `#`, then the vowel key. A bare `#` is not supported.
     pub fn parse(text: &str) -> Option<Self> {
         let (mut bits, text) = match (text.strip_prefix('+'), text.strip_prefix('~')) {
             (Some(rest), _) => (Self::JOIN, rest),
             (None, Some(rest)) => (Self::SPELL, rest),
             (None, None) => (0, text),
         };
-        let (weak, text) = text.strip_prefix('\'').map_or((0, text), |rest| (Self::WEAK, rest));
-        bits |= weak;
         let mut cursor = 0usize;
-        for c in text.bytes() {
-            if c == b'-' {
+        for c in text.chars() {
+            // The vowel key comes before every key but `#`
+            if c == Self::WEAK_MARK || c == Self::WEAK_TYPED {
+                if bits & Self::WEAK != 0 || cursor > 1 {
+                    return None;
+                }
+                bits |= Self::WEAK;
+                continue;
+            }
+            if c == '-' {
                 cursor = cursor.max(RIGHT as usize);
                 continue;
             }
+            let c = u8::try_from(c).ok()?;
             let at = KEYS[cursor..].iter().position(|&k| k == c)? + cursor;
             bits |= 1 << at;
             cursor = at + 1;
@@ -157,7 +167,7 @@ impl Stroke {
         self.0 == 0
     }
 
-    /// The keys alone, without the join key, the spelling-mode marker or the weak-vowel key.
+    /// The keys alone, without the join key, the spelling-mode marker or the vowel key.
     pub const fn keys(self) -> Self {
         Self(self.0 & !Self::MARKERS)
     }
@@ -192,10 +202,14 @@ impl fmt::Display for Stroke {
         } else if self.0 & Self::SPELL != 0 {
             write!(f, "~")?;
         }
-        if self.0 & Self::WEAK != 0 {
-            write!(f, "'")?;
+        // `#`, then the vowel key, then the rest in steno order
+        if self.0 & 1 != 0 {
+            write!(f, "#")?;
         }
-        for (index, &key) in (0u32..).zip(KEYS.iter()) {
+        if self.0 & Self::WEAK != 0 {
+            write!(f, "{}", Self::WEAK_MARK)?;
+        }
+        for (index, &key) in (0u32..).zip(KEYS.iter()).skip(1) {
             if self.0 & (1 << index) == 0 {
                 continue;
             }
@@ -257,9 +271,9 @@ mod tests {
             "+AOE",
             "~S",
             "~TKPW",
-            "'TABG",
-            "'WAEU",
-            "'-PB",
+            "əTABG",
+            "əWAEU",
+            "ə-PB",
         ] {
             assert_eq!(Stroke::parse(text).unwrap().to_string(), text, "{text}");
         }
@@ -290,15 +304,22 @@ mod tests {
     }
 
     #[test]
-    fn the_weak_vowel_key_is_a_key_of_its_own() {
-        let weak = Stroke::parse("'TABG").unwrap();
+    fn the_vowel_key_is_a_key_of_its_own() {
+        let weak = Stroke::parse("əTABG").unwrap();
         assert_eq!(weak.0 & Stroke::WEAK, Stroke::WEAK);
         assert_eq!(weak.keys(), Stroke::parse("TABG").unwrap());
         assert_ne!(weak, Stroke::parse("TABG").unwrap());
+        // Typed `'`, it is the same key, and it is written `ə`
+        assert_eq!(Stroke::parse("'TABG"), Some(weak));
+        assert_eq!(Stroke::parse("'TABG").unwrap().to_string(), "əTABG");
         // Alone it writes nothing, and it never follows the keys
+        assert_eq!(Stroke::parse("ə"), None);
         assert_eq!(Stroke::parse("'"), None);
-        assert_eq!(Stroke::parse("TABG'"), None);
-        assert_eq!(parse_outline("'PHER/+KA").unwrap().len(), 2);
+        assert_eq!(Stroke::parse("TABGə"), None);
+        assert_eq!(parse_outline("əPHER/+KA").unwrap().len(), 2);
+        // Before or after `#` (keymux writes its extra keys first), written after it
+        assert_eq!(Stroke::parse("ə#S"), Stroke::parse("#əS"));
+        assert_eq!(Stroke::parse("ə#S").unwrap().to_string(), "#əS");
     }
 }
 

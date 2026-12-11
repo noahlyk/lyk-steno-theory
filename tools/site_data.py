@@ -126,8 +126,8 @@ def lesson_blocks_list(items):
 
 
 def typable(outline):
-    """The site's board has no number bar or spelling marker, so outlines using them cannot be struck. The weak-vowel
-    key `'` is on the board (under `S-`), so its outlines can."""
+    """The site's board has no number bar or spelling marker, so outlines using them cannot be struck. The vowel
+    key `ə` is on the board (under `S-`), so its outlines can."""
     return '#' not in outline and '~' not in outline
 
 
@@ -237,15 +237,15 @@ def main():
     words = {}
     for w in pick:
         outs = by_word[w]
-        # a memorized outline (rules/memorized.toml) is the word's outline whenever it has one, then a weak-vowel
-        # outline that replaced a star dodge (02-lyk-weak.json: `'TAK` attack)
+        # a memorized outline (rules/memorized.toml) is the word's outline whenever it has one, then a vowel-key
+        # outline that replaced a star dodge (02-lyk-weak.json: `əTAK` attack)
         main = [o for o, r in outs.items() if 'memorized' in r] or \
             [o for o, r in outs.items() if 'weak' in r] or \
             [o for o, r in outs.items() if r & {'words', 'short', 'suffixes', 'phrases', 'phrasing'}]
         first = min(main, key=cost) if main else None
         # a memorized word's other memorized outlines come before its extras
         more = sorted((o for o in main if o != first and 'memorized' in outs[o]), key=cost)
-        # a word whose main is its weak-vowel outline keeps the star dodge it replaced as another way in
+        # a word whose main is its vowel-key outline keeps the star dodge it replaced as another way in
         weak_main = bool(main) and all('weak' in outs[o] for o in main)
         others = {'extras', 'alternates'} | ({'words', 'short'} if weak_main else set())
         extra = [o for o, r in outs.items() if r & others and o not in main]

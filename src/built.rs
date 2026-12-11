@@ -88,7 +88,7 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>> {
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
     for role in Role::ALL.into_iter().filter(|r| *r != Role::Backups) {
-        // A dictionary built before the phrasing grammar (or the weak-vowel key) has no file for it
+        // A dictionary built before the phrasing grammar (or the vowel key) has no file for it
         if matches!(role, Role::Phrasing | Role::Weak) && !dir.join(role.file_name()).is_file() {
             continue;
         }

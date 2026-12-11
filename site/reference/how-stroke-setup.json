@@ -1,7 +1,7 @@
 {
   "id": "how-stroke-setup",
   "title": "A stroke, and the setup",
-  "goal": "The generator's stroke (26 bits including the spelling bit and the weak-vowel key), the data sources behind every pronunciation, and the IPA fallback for words CMUdict lacks.",
+  "goal": "The generator's stroke (26 bits including the spelling bit and the vowel key), the data sources behind every pronunciation, and the IPA fallback for words CMUdict lacks.",
   "blocks": [
     { "t": "h", "x": "A stroke is one u32" },
     { "t": "p", "x": "`src/generate/` gives every word a stroke. Candidate generation, cost, solver and phrase merges all work on one bit pattern per stroke; the bits are the keys." },
@@ -14,10 +14,10 @@
       ["13 to 22", "10", "`F R P B L G T S D Z`", "Right bank (coda consonants)"],
       ["23", "1", "`+`", "Join key: this stroke continues the previous word"],
       ["24", "1", "`~`", "Spelling mode: this stroke is a spelled letter"],
-       ["25", "1", "`'`", "The weak-vowel key: the word starts with a weak vowel, the stroke writes the rest (see [the weak-vowel key](#/ref/weak-key))"]
+       ["25", "1", "`ə`", "The vowel key: the word starts with a vowel, the stroke writes the rest (see [the vowel key ə](#/ref/vowel-key))"]
     ] },
-    { "t": "pre", "x": "bit:  1 2 3 4 5 6 7 | 8 9 | 10 | 11 12 | 13 14 15 16 17 18 19 20 21 22 | 23 | 24 | 25\nkey:  S T K P W H R | A O |  * |  E  U |  F  R  P  B  L  G  T  S  D  Z |  + |  ~ |  '" },
-    { "t": "p", "x": "The first five regions are the 22 physical steno keys; `+`, `~` and `'` are lyk's markers, tested like any bit. A stroke with only `~` or only `'` set is not a stroke; `+` alone is the lock." },
+    { "t": "pre", "x": "bit:  1 2 3 4 5 6 7 | 8 9 | 10 | 11 12 | 13 14 15 16 17 18 19 20 21 22 | 23 | 24 | 25\nkey:  S T K P W H R | A O |  * |  E  U |  F  R  P  B  L  G  T  S  D  Z |  + |  ~ |  ə" },
+    { "t": "p", "x": "The first five regions are the 22 physical steno keys; `+`, `~` and `ə` are lyk's markers, tested like any bit. A stroke with only `~` or only `ə` set is not a stroke; `+` alone is the lock." },
     { "t": "note", "kind": "rule", "x": "Onset and coda consonants are different bits even for the same letter: right-bank `T` (coda t) and left-bank `T` (onset t) never collide." },
     { "t": "h3", "x": "Worked bit example" },
     { "t": "p", "x": "[[cat|KAT]] is K (left bank) + A (left vowel) + T (right bank): three of 26 bits set." },

@@ -30,12 +30,12 @@ use std::borrow::Cow;
 
 pub const JOIN: u32 = 1 << 23;
 pub const SPELL: u32 = 1 << 24;
-/// The weak-vowel key `'`: the word starts with a weak vowel the stroke does not write (`'TAK`,
-/// *attack*). Read as one vowel sound, any, before the stroke's own: the keys after it are the
-/// rest of the word. keymux's second extra key; its bit in keymux is 24, but the run reaches the
+/// The vowel key `ə`: the word starts with a vowel the stroke does not write (`əTAK`, *attack*).
+/// Read as one vowel sound, any, before the stroke's own: the keys after it are the rest of the
+/// word. keymux's second extra key; its bit in keymux is 24, but the run reaches the
 /// solver as text, so only this layout's bit matters here.
 pub const WEAK: u32 = 1 << 25;
-/// The vowel keys' slot ([`vowel_index`]) the weak-vowel key reads with: no vowel keys at all,
+/// The vowel keys' slot ([`vowel_index`]) the vowel key reads with: no vowel keys at all,
 /// which no vowel entry uses, hearing every vowel sound.
 const WEAK_VOWEL: u32 = 0;
 pub const NUMBER: u32 = 1;
@@ -1327,7 +1327,7 @@ impl Model {
     /// one sound, and the vowel keys, as the decoder read them. `None` if no way of reading the
     /// stroke gives exactly those sounds.
     fn groups_of(&self, stroke: u32, first: bool, toks: &[Tok]) -> Option<Vec<u32>> {
-        // The weak-vowel key's vowel is no group of keys
+        // The vowel key's vowel is no group of keys
         let toks = if stroke & WEAK != 0 { toks.strip_prefix(&[Tok::V(WEAK_VOWEL)]).unwrap_or(toks) } else { toks };
         let bits = stroke & !(JOIN | SPELL | WEAK | NUMBER);
         let left = bits & LEFT;
@@ -2624,7 +2624,7 @@ impl Model {
             for tok in toks {
                 let sound = match tok {
                     Tok::C(s) | Tok::S(s, _) => s,
-                    // The weak-vowel key reads back as the commonest weak vowel's letter
+                    // The vowel key reads back as the commonest weak vowel's letter
                     Tok::V(WEAK_VOWEL) => {
                         text.push('a');
                         continue;
@@ -2656,7 +2656,7 @@ impl Model {
     }
 }
 
-/// A stroke's readings with the weak-vowel key's vowel first in each, when the key is down.
+/// A stroke's readings with the vowel key's vowel first in each, when the key is down.
 fn weak_first(stroke: u32, mut readings: Vec<(Vec<Tok>, u32)>) -> Vec<(Vec<Tok>, u32)> {
     if stroke & WEAK != 0 {
         for (toks, _) in &mut readings {
@@ -2712,21 +2712,28 @@ fn join_suffix(text: &mut String, next: &str) {
     }
 }
 
-/// One stroke's notation (`KAT`, `-T`, `+AO`, `~S`, `'TAK`, `#KOPL`) as its bits.
+/// One stroke's notation (`KAT`, `-T`, `+AO`, `~S`, `əTAK`, `#KOPL`) as its bits. The vowel key
+/// is `ə` (or `'`), before every key but `#` (keymux writes it before `#`, lyk after).
 pub fn parse_stroke(text: &str) -> Option<u32> {
-    let (bits, text) = text
+    let (mut bits, text) = text
         .strip_prefix('+')
         .map(|rest| (JOIN, rest))
         .or_else(|| text.strip_prefix('~').map(|rest| (SPELL, rest)))
         .unwrap_or((0, text));
-    let (bits, text) = text.strip_prefix('\'').map_or((bits, text), |rest| (bits | WEAK, rest));
-    let mut bits = bits;
     let mut cursor = 0usize;
-    for c in text.bytes() {
-        if c == b'-' {
+    for c in text.chars() {
+        if c == 'ə' || c == '\'' {
+            if bits & WEAK != 0 || cursor > 1 {
+                return None;
+            }
+            bits |= WEAK;
+            continue;
+        }
+        if c == '-' {
             cursor = cursor.max(RIGHT_START);
             continue;
         }
+        let c = u8::try_from(c).ok()?;
         let at = KEYS[cursor..].iter().position(|&k| k == c)? + cursor;
         bits |= 1 << at;
         cursor = at + 1;

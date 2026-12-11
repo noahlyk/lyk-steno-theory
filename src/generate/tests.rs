@@ -648,21 +648,27 @@ fn no_candidate_continues_with_a_starred_suffix_chord() {
     }
 }
 
-/// The weak-vowel key's pass on the real dictionary: a `*` dodge gives way to the `'` outline, any
-/// other weak-vowel word keeps its own and gains the `'` one, and a memorized outline is never
-/// displaced. See `weak` and `site/reference/weak-key.json`.
+/// The vowel key's pass on the real dictionary: a `*` dodge gives way to the `ə` outline, any
+/// other vowel-first word keeps its own and gains the `ə` one, and a memorized outline is never
+/// displaced. See `weak` and `site/reference/vowel-key.json`.
 #[test]
-fn the_weak_vowel_key_replaces_a_star_dodge_and_only_adds_elsewhere() {
+fn the_vowel_key_replaces_a_star_dodge_and_only_adds_elsewhere() {
     let generated = crate::dictionary_fixture::generated();
     let cheapest = crate::dictionary_fixture::cheapest();
     let outline = |word: &str| cheapest.get(word).map(|o| crate::stroke::render_outline(o));
     // `attack` was `TA*K`, the star only telling it from `tack`
-    assert_eq!(outline("attack").as_deref(), Some("'TABG"));
+    assert_eq!(outline("attack").as_deref(), Some("əTABG"));
     assert!(generated.entries.iter().any(|e| e.word == "attack" && crate::stroke::render_outline(&e.outline) == "TA*BG"));
-    // `about` keeps its brief; its `'` outline is another way in
+    // `about` keeps its brief; its `ə` outline is another way in
     assert_eq!(outline("about").as_deref(), Some("P"));
     assert!(generated.entries.iter().any(|e| e.word == "about" && e.origin == Origin::WeakAlternate));
-    // Every `'` outline starts with the key, on its first stroke only; a memorized word's outline
+    // A stressed first vowel and a rest that starts no syllable only add a way in: `expect` and
+    // `enter` keep their outlines (`accept` loses `əSKEPT` to `except`, which sounds the same after its vowel)
+    for word in ["expect", "enter", "add"] {
+        assert!(generated.entries.iter().any(|e| e.word == word && e.origin == Origin::WeakAlternate), "{word}");
+        assert!(!outline(word).unwrap().contains('ə'), "{word}");
+    }
+    // Every `ə` outline starts with the key, on its first stroke only; a memorized word's outline
     // is never one
     let briefs = Briefs::built_in().unwrap();
     for entry in generated.entries.iter().filter(|e| matches!(e.origin, Origin::Weak | Origin::WeakAlternate)) {

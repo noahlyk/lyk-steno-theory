@@ -98,7 +98,7 @@ const KEY_FOR_BIT: [char; 23] = [
     '1', 'A', 'W', 'S', 'E', 'D', 'R', 'F', 'C', 'V', 'Y', 'N', 'M', 'U', 'J', 'I', 'K', 'O', 'L', 'P', ';', '[', '\'',
 ];
 const JOIN_KEY: char = 'T';
-/// The physical key that presses the weak-vowel key `'`: `Z`, under the left pinky.
+/// The physical key that presses the vowel key `ə`: `Z`, under the left pinky.
 const WEAK_KEY: char = 'Z';
 
 /// The finger group of a key by bit (keys one finger plays together share one), or `None`:
@@ -420,8 +420,8 @@ mod tests {
         assert_eq!(keys_text(&crate::stroke::parse_outline("KAT/+-D").unwrap()), "SCP/T[");
         // the join key is T (the left index's inner column) and the star Y (the right index)
         assert_eq!(keys_text(&crate::stroke::parse_outline("PHA*/+*").unwrap()), "ERCY/TY");
-        // the weak-vowel key is Z (the left pinky's bottom row)
-        assert_eq!(keys_text(&crate::stroke::parse_outline("'KAT/+-D").unwrap()), "ZSCP/T[");
+        // the vowel key is Z (the left pinky's bottom row)
+        assert_eq!(keys_text(&crate::stroke::parse_outline("əKAT/+-D").unwrap()), "ZSCP/T[");
     }
 
     #[test]

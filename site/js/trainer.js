@@ -16,10 +16,10 @@ import { parseOutline } from './steno.js';
 
 // The order keys are introduced in: vowels and the commonest consonant sounds first, the rest of
 // the left hand, the right hand, the star, then the join key (it only matters for words
-// longer than one stroke), then the weak-vowel key `'` (a word that starts with a weak vowel).
+// longer than one stroke), then the vowel key `ə` (a word that starts with a vowel).
 export const KEY_ORDER = [
   'E', 'A', 'T-', 'S-', 'K-', '-T', '-S', 'R-', '-R', 'H-', 'O', 'P-',
-  'W-', 'U', '-L', '-D', '-P', '-B', '-G', '-F', '*', '-Z', '+', "'",
+  'W-', 'U', '-L', '-D', '-P', '-B', '-G', '-F', '*', '-Z', '+', 'ə',
 ];
 export const START_KEYS = 6;
 export const WINDOW = 20; // the newest words that judge an unlock
@@ -69,7 +69,7 @@ const GROUPS = [
   ['A', 'O', '*', 'E', 'U'],
   ['-F', '-R', '-P', '-B', '-L', '-G', '-T', '-S', '-D', '-Z'],
   ['+'],
-  ["'"],
+  ['ə'],
 ];
 const RANK = new Map();
 const GROUP = new Map();

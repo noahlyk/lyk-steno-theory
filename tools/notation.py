@@ -2,15 +2,17 @@
 (`"NĪT": "night"`, `"NAEM": "enemy"`), raw only where no spelling with the aliases reads back,
 and the tools work on raw outlines. The same reading as `src/notation.rs` (`Notation::parse_stroke`) and `site/js/notation.js`:
 text that is exactly raw notation of what it parses to is raw; otherwise the short form (`+`, `~`,
-the weak-vowel key `'` and `#` anywhere, the left hand up to the first vowel symbol, vowel key, star or `-`, the vowel
+`#` and the vowel key `ə` (typed `'` too) anywhere, the left hand up to the first vowel symbol, vowel key, star or `-`, the vowel
 part, then the right hand, each part read greedily, longest token first); otherwise raw read
 leniently."""
 import json, os
 
 KEYS = '#STKPWHRAO*EUFRPBLGTSDZ'
 JOIN, SPELL, NUMBER = 1 << 23, 1 << 24, 1
-# The weak-vowel key `'`: the word starts with a weak vowel (`'TAK` attack)
+# The vowel key `ə` (typed `'` too): the word starts with a vowel (`əTAK` attack)
 WEAK = 1 << 25
+WEAK_MARK = 'ə'
+WEAK_CHARS = ('ə', "'")
 MARKERS = JOIN | SPELL | WEAK
 RIGHT_START = 13
 LEFT = 0b1111_1110
@@ -21,16 +23,20 @@ RIGHT = 0b11_1111_1111 << 13
 
 
 def raw_bits(text):
-    """A raw stroke (`TPHAEPL`, `+-D`, `'TAK`) as bits, read leniently; None if it is not one."""
+    """A raw stroke (`TPHAEPL`, `+-D`, `əTAK`) as bits, read leniently; None if it is not one."""
     bits, rest = 0, text
     if rest.startswith('+'):
         bits, rest = JOIN, rest[1:]
     elif rest.startswith('~'):
         bits, rest = SPELL, rest[1:]
-    if rest.startswith("'"):
-        bits, rest = bits | WEAK, rest[1:]
     cursor = 0
     for c in rest:
+        if c in WEAK_CHARS:
+            # the vowel key comes before every key but `#`
+            if bits & WEAK or cursor > 1:
+                return None
+            bits |= WEAK
+            continue
         if c == '-':
             cursor = max(cursor, RIGHT_START)
             continue
@@ -45,10 +51,13 @@ def raw_bits(text):
 def raw_text(bits):
     """Bits as raw notation, as lyk writes them."""
     out = '+' if bits & JOIN else '~' if bits & SPELL else ''
+    # `#`, then the vowel key, then the keys in steno order
+    if bits & NUMBER:
+        out += '#'
     if bits & WEAK:
-        out += "'"
+        out += WEAK_MARK
     hyphen = (bits & (0b11111 << 8)) == 0
-    for i in range(23):
+    for i in range(1, 23):
         if not bits & (1 << i):
             continue
         if hyphen and i >= RIGHT_START:
@@ -118,7 +127,7 @@ class Notation:
 
     def _short(self, text):
         bits, rest = 0, ''
-        for ch, key in ((c, {'+': JOIN, '~': SPELL, "'": WEAK, '#': NUMBER}.get(c)) for c in text):
+        for ch, key in ((c, {'+': JOIN, '~': SPELL, 'ə': WEAK, "'": WEAK, '#': NUMBER}.get(c)) for c in text):
             if key is None:
                 rest += ch
             elif bits & key:
@@ -202,7 +211,7 @@ class Notation:
 
     def table_text(self, bits):
         """One stroke as the table alone writes it (`Notation::stroke` in lyk)."""
-        out = ''.join(t for k, t in ((JOIN, '+'), (SPELL, '~'), (WEAK, "'"), (NUMBER, '#')) if bits & k)
+        out = ''.join(t for k, t in ((JOIN, '+'), (SPELL, '~'), (NUMBER, '#'), (WEAK, WEAK_MARK)) if bits & k)
         out += self._tokens(self.left, bits & LEFT)
         if bits & MIDDLE:
             vowels = bits & VOWELS

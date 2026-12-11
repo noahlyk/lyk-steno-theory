@@ -8,6 +8,7 @@ use std::path::Path;
 
 /// The rules that ship with the program.
 mod brevity;
+pub use brevity::WeakLead;
 mod faithful;
 mod fragments;
 mod lattice;

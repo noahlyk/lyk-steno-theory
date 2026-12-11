@@ -1,12 +1,13 @@
-//! The weak-vowel key `'`: a word that starts with a weak (unstressed) vowel is `'` plus the plain
-//! outline of the rest of it (`away` `'WĀ`, `apart` `'PART`, `attack` `'TAK`). Additive: nothing
-//! is removed. Where a word's own outline is a `*` dodge (`attack` `TA*K`, the star only telling it
-//! from `tack`), the `'` outline becomes its outline ([`Origin::Weak`]) and the dodge stays as
-//! another way in; every other weak-vowel word gets its `'` outline beside its own
+//! The vowel key `ə`: a word that starts with a vowel is `ə` plus the plain outline of the rest of
+//! it (`away` `əWĀ`, `apart` `əPART`, `attack` `əTAK`, `expect` `əSXEKT`, `add` `ə-D`). Additive:
+//! nothing is removed. Where a word starts with a weak (unstressed) vowel, its rest is written as a
+//! word of its own, and its own outline is a `*` dodge (`attack` `TA*K`, the star only telling it
+//! from `tack`), the `ə` outline becomes its outline ([`Origin::Weak`]) and the dodge stays as
+//! another way in; every other vowel-first word gets its `ə` outline beside its own
 //! ([`Origin::WeakAlternate`]). A memorized outline or a set brief always stays the word's
-//! outline. No other entry has the key, so these take no outline from anything; two weak-vowel
-//! words that come out the same (`accept`, `except`) are settled in a fixed order and reported.
-//! See `site/reference/weak-key.json`.
+//! outline. No other entry has the key, so these take no outline from anything; two words that
+//! come out the same (`it`, `at`) are settled in a fixed order and reported.
+//! See `site/reference/vowel-key.json`.
 
 use super::{Book, Entry, Origin, best_entry_per_word, split_untypable, typable};
 use crate::analysis::Setup;
@@ -16,45 +17,49 @@ use std::collections::HashMap;
 /// What the pass did.
 #[derive(Debug, Default)]
 pub struct Placed {
-    /// Words whose `'` outline is now their own outline, replacing a `*` dodge
+    /// Words whose `ə` outline is now their own outline, replacing a `*` dodge
     pub main: usize,
-    /// Words that got their `'` outline beside their own
+    /// Words that got their `ə` outline beside their own
     pub alternate: usize,
-    /// `(word, outline, holder)`: a word whose `'` outline another weak-vowel word took first
+    /// `(word, outline, holder)`: a word whose `ə` outline another word took first
     pub collisions: Vec<(String, String, String)>,
 }
 
-/// One word's `'` outline, waiting to be placed.
+/// One word's `ə` outline, waiting to be placed.
 struct Want {
     word: String,
     outline: Vec<Stroke>,
-    split: crate::rules::Split,
+    /// `None` for an outline whose split is not recorded (see [`crate::rules::WeakLead::classic`])
+    split: Option<crate::rules::Split>,
     main: bool,
 }
 
-/// The `'` outline of `word`: the first pronunciation that starts with a weak vowel, written by
-/// [`crate::rules::Rules::weak_lead`], joined, an untypable stroke split in two; and whether that
-/// is the word's first (main) pronunciation. `None` when no pronunciation does or the rest can't
-/// be written.
-pub fn outline(setup: &Setup, word: &str) -> Option<(Vec<Stroke>, crate::rules::Split, bool)> {
+/// The `ə` outline of `word`: the first pronunciation that starts with a vowel, written by
+/// [`crate::rules::Rules::weak_lead`], joined, an untypable stroke split in two; and whether it may
+/// become the word's own outline (the word's first pronunciation, written the classic way: see
+/// [`crate::rules::WeakLead::classic`]). `None` when no pronunciation starts with a vowel or the
+/// rest can't be written. The split is `None` where it is not to be recorded (see
+/// [`crate::rules::WeakLead::classic`]).
+pub fn outline(setup: &Setup, word: &str) -> Option<(Vec<Stroke>, Option<crate::rules::Split>, bool)> {
     setup.pron.get(word)?.iter().enumerate().find_map(|(at, sounds)| {
-        let (mut outline, split) = setup.rules.weak_lead(word, sounds)?;
+        let lead: crate::rules::WeakLead = setup.rules.weak_lead(word, sounds)?;
+        let mut outline = lead.outline;
         setup.rules.joined(&mut outline);
         let outline = if typable(&outline) { outline } else { split_untypable(&outline)? };
-        Some((outline, split, at == 0))
+        Some((outline, lead.classic.then_some(lead.split), at == 0 && lead.classic))
     })
 }
 
-/// Whether `own`, a word's outline, is a `*` dodge its `'` outline `weak` can replace: it has the
-/// star and the `'` outline does not (a star the rest needs for a sound, as in `*T` for TH, is no
+/// Whether `own`, a word's outline, is a `*` dodge its `ə` outline `weak` can replace: it has the
+/// star and the `ə` outline does not (a star the rest needs for a sound, as in `*T` for TH, is no
 /// dodge).
 fn is_dodge(own: &[Stroke], weak: &[Stroke]) -> bool {
     let starred = |o: &[Stroke]| o.iter().any(|s| s.0 & Stroke::STAR != 0);
     starred(own) && !starred(weak)
 }
 
-/// Every weak-vowel word's `'` outline (see the module doc). `words` in frequency order; `pinned`
-/// is whether a word's outline is fixed (memorized, or a set brief), which a `'` outline never
+/// Every vowel-first word's `ə` outline (see the module doc). `words` in frequency order; `pinned`
+/// is whether a word's outline is fixed (memorized, or a set brief), which a `ə` outline never
 /// replaces. The words whose outline it replaces come first, then the rest, each in `words`'
 /// order, so a collision always goes the same way.
 pub fn place(setup: &Setup, words: &[(&String, usize)], pinned: &dyn Fn(&str) -> bool, book: &mut Book) -> Placed {
@@ -63,10 +68,10 @@ pub fn place(setup: &Setup, words: &[(&String, usize)], pinned: &dyn Fn(&str) ->
     let mut wants: Vec<Want> = words
         .iter()
         .filter_map(|(word, _)| {
-            let (outline, split, first) = outline(setup, word)?;
-            // Only the word's own pronunciation can make it its outline: `replace` is no weak-vowel
-            // word for a second pronunciation's `ER0 P L EY1 S`
-            let main = first
+            let (outline, split, may_lead) = outline(setup, word)?;
+            // Only the word's own pronunciation, written the classic way, can make it its outline:
+            // `replace` is no weak-vowel word for a second pronunciation's `ER0 P L EY1 S`
+            let main = may_lead
                 && !pinned(word)
                 && own.get(word.as_str()).is_some_and(|e| e.origin != Origin::Memorized && is_dodge(&e.outline, &outline));
             Some(Want { word: (*word).clone(), outline, split, main })
@@ -85,7 +90,9 @@ pub fn place(setup: &Setup, words: &[(&String, usize)], pinned: &dyn Fn(&str) ->
         if !book.claim(&want.word, want.outline, origin) {
             continue;
         }
-        book.splits.insert(text, want.split);
+        if let Some(split) = want.split {
+            book.splits.insert(text, split);
+        }
         if want.main {
             placed.main += 1;
         } else {

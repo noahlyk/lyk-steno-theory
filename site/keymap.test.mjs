@@ -16,7 +16,7 @@ export function keymapTests() {
   expect('the star is Y and H only (the right index)', pressing('*'), ['KeyH', 'KeyY']);
   expect('S- is A alone', pressing('S-'), ['KeyA']);
   expect('the number bar # is Q, above S-', pressing('#'), ['KeyQ']);
-  expect("the weak-vowel key ' is Z, under S-", pressing("'"), ['KeyZ']);
+  expect('the vowel key ə is Z, under S-', pressing('ə'), ['KeyZ']);
   expect('every steno key has a keyboard key', STENO_KEYS.filter((k) => pressing(k).length === 0), []);
   expect('every key of the map is a board key', [...new Set(Object.values(QWERTY))].filter((k) => !KEY_BOXES.has(k)), []);
   expect('the board draws exactly the steno keys and #', BOARD_KEYS.map((k) => k[0]).sort(), [...STENO_KEYS, '#'].sort());
@@ -24,7 +24,7 @@ export function keymapTests() {
   // + sits between the H-/R- column and the star, and no other key shares its column
   const b = (id) => KEY_BOXES.get(id);
   expect('+ is right of H- and left of *', b('H-').x < b('+').x && b('+').x < b('*').x, true);
-  expect("' sits under S- in one column", b("'").x === b('S-').x && b("'").y > b('S-').y, true);
+  expect('ə sits under S- in one column', b('ə').x === b('S-').x && b('ə').y > b('S-').y, true);
   expect('+ shares a column with no other key', [...KEY_BOXES].filter(([id, r]) => id !== '+' && r.x === b('+').x).map(([id]) => id), []);
   return errors;
 }

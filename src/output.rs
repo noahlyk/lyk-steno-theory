@@ -28,10 +28,10 @@ pub enum Role {
     Words,
     /// Long words written shorter (the shortening steps)
     Short,
-    /// The weak-vowel key's outlines that are their word's own (they replaced a `*` dodge); the
-    /// other weak-vowel words' `'` outlines are in [`Self::Alternates`]
+    /// The vowel key's outlines that are their word's own (they replaced a `*` dodge); the
+    /// other vowel-first words' `ə` outlines are in [`Self::Alternates`]
     Weak,
-    /// Another pronunciation's outline for a word, and a weak-vowel word's `'` outline beside its own
+    /// Another pronunciation's outline for a word, and a vowel-first word's `ə` outline beside its own
     Alternates,
     /// `+`-joined fallbacks composed from other words' own outlines
     Backups,

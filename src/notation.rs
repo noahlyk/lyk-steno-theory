@@ -399,11 +399,11 @@ fn assemble(stroke: Stroke, (left, right, vowel): &Runs, middle: &[Alias]) -> St
     if stroke.0 & Stroke::SPELL != 0 {
         out.push('~');
     }
-    if stroke.0 & Stroke::WEAK != 0 {
-        out.push('\'');
-    }
     if stroke.0 & NUMBER != 0 {
         out.push('#');
+    }
+    if stroke.0 & Stroke::WEAK != 0 {
+        out.push(Stroke::WEAK_MARK);
     }
     out.push_str(left);
     let vowels = stroke.0 & MIDDLE;
@@ -439,7 +439,7 @@ pub fn raw_pieces(stroke: Stroke) -> Vec<Piece> {
             let keys = match c {
                 '+' => Stroke::JOIN,
                 '~' => Stroke::SPELL,
-                '\'' => Stroke::WEAK,
+                Stroke::WEAK_MARK => Stroke::WEAK,
                 '-' => 0,
                 _ => keys.next().unwrap_or(0),
             };
@@ -495,14 +495,14 @@ impl Notation {
         self.pieces(stroke).into_iter().map(|p| p.text).collect()
     }
 
-    /// A stroke as the pieces it is written in, by the table alone: the join key, `~`, the weak-vowel key `'`, `#`, the
+    /// A stroke as the pieces it is written in, by the table alone: the join key, `~`, `#`, the vowel key `ə`, the
     /// left hand's tokens, each vowel and the star, a `-` when nothing else parts the hands, the
     /// right hand's tokens.
     #[must_use]
     pub fn pieces(&self, stroke: Stroke) -> Vec<Piece> {
         let bits = stroke.0;
         let mut out = Vec::new();
-        for (key, text) in [(Stroke::JOIN, "+"), (Stroke::SPELL, "~"), (Stroke::WEAK, "'"), (NUMBER, "#")] {
+        for (key, text) in [(Stroke::JOIN, "+"), (Stroke::SPELL, "~"), (NUMBER, "#"), (Stroke::WEAK, "ə")] {
             if bits & key != 0 {
                 out.push(Piece { text: text.to_owned(), keys: key });
             }
@@ -554,7 +554,7 @@ impl Notation {
         let bits = stroke.0;
         let raw = stroke.to_string();
         let mut prefix = String::new();
-        for (key, text) in [(Stroke::JOIN, '+'), (Stroke::SPELL, '~'), (Stroke::WEAK, '\''), (NUMBER, '#')] {
+        for (key, text) in [(Stroke::JOIN, '+'), (Stroke::SPELL, '~'), (NUMBER, '#'), (Stroke::WEAK, Stroke::WEAK_MARK)] {
             if bits & key != 0 {
                 prefix.push(text);
             }
@@ -653,7 +653,7 @@ impl Notation {
         Reader { left: hand_tokens(&self.left, Stroke::LEFT), right: hand_tokens(&self.right, Stroke::RIGHT), middle }
     }
 
-    /// The short form read back as pieces: `+`, `~`, `'` and `#` anywhere (each once), the left hand up
+    /// The short form read back as pieces: `+`, `~`, `#` and the vowel key `ə` (or `'`) anywhere (each once), the left hand up
     /// to the first vowel, star or `-`, those as they are and in steno order, then the right hand,
     /// each hand read greedily, longest token first. keymux's `parse_short`.
     fn read_short_with(reader: &Reader, text: &str) -> Option<Vec<Piece>> {
@@ -663,7 +663,7 @@ impl Notation {
             let key = match ch {
                 '+' => Stroke::JOIN,
                 '~' => Stroke::SPELL,
-                '\'' => Stroke::WEAK,
+                Stroke::WEAK_MARK | Stroke::WEAK_TYPED => Stroke::WEAK,
                 '#' => NUMBER,
                 _ => {
                     rest.push(ch);
@@ -673,12 +673,14 @@ impl Notation {
             if out.iter().any(|p: &Piece| p.keys == key) {
                 return None;
             }
-            out.push(Piece { text: ch.to_string(), keys: key });
+            // The vowel key is written `ə`, however it was typed
+            let text = if key == Stroke::WEAK { Stroke::WEAK_MARK.to_string() } else { ch.to_string() };
+            out.push(Piece { text, keys: key });
         }
         out.sort_by_key(|p| match p.keys {
             Stroke::JOIN => 0,
             Stroke::SPELL => 1,
-            Stroke::WEAK => 2,
+            NUMBER => 2,
             _ => 3,
         });
         let middle = &reader.middle;
@@ -725,7 +727,8 @@ impl Notation {
             return Some(stroke);
         }
         let short = Self::read_short_with(reader, text).map(|pieces| Stroke(pieces.iter().fold(0, |a, p| a | p.keys)));
-        short.filter(|s| s.0 != 0).or(raw)
+        // Markers alone (`ə`, `~`) are no stroke; the join key alone is the lock
+        short.filter(|s| s.0 & !Stroke::MARKERS != 0 || s.0 == Stroke::JOIN).or(raw)
     }
 
     /// An outline, raw or short, strokes split by `/` (spaces around a `/` ignored): an outline
@@ -919,7 +922,7 @@ fn symbols() -> Option<&'static Notation> {
 pub fn parse_short_stroke(text: &str) -> Option<Stroke> {
     let table = symbols()?;
     let reader = reader_of(table);
-    Notation::read_short_with(reader, text).map(|pieces| Stroke(pieces.iter().fold(0, |a, p| a | p.keys))).filter(|s| s.0 != 0)
+    Notation::read_short_with(reader, text).map(|pieces| Stroke(pieces.iter().fold(0, |a, p| a | p.keys))).filter(|s| s.0 & !Stroke::MARKERS != 0 || s.0 == Stroke::JOIN)
 }
 
 /// The [`Reader`] of the symbol table [`symbols`] gives, made once.
@@ -1924,6 +1927,13 @@ mod tests {
         assert_eq!(n.parse_stroke("PL"), Some(s("PHR")));
         assert_eq!(n.parse_stroke("P-L"), Some(s("P-L")));
         assert_eq!(n.parse_stroke("NAEQ"), None);
+        // The vowel key is written `ə` after `+`, `~` and `#`, and typed `ə` or `'`, anywhere
+        assert_eq!(n.stroke(s("əTPHAEPL")), "əNAEM");
+        assert_eq!(n.stroke(s("#əTPH-PB")), "#əN-N");
+        for typed in ["əNAEM", "'NAEM", "əTPHAEPL", "'TPHAEPL", "NəAEM"] {
+            assert_eq!(n.parse_stroke(typed), Some(s("əTPHAEPL")), "{typed}");
+        }
+        assert_eq!(n.parse_stroke("ə"), None);
         // Most outlines lyk wrote from sounds are known
         assert!(n.agree.len() > 10_000, "{}", n.agree.len());
     }

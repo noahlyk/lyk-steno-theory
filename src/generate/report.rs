@@ -42,8 +42,14 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
     );
     let lane = crate::names::generate(setup, &generated.entries, &names)?;
     println!("  {:<24} the name lane: {}", crate::names::FILE, crate::names::summary(&lane, &names, setup));
+    // A vowel-key outline with no recorded split (a stressed first vowel, a rest pressed together
+    // or with no vowel) says nothing about how the table groups keys: measured, it would change
+    // how other words' keys are written. See `site/reference/vowel-key.json`.
+    let measured_entry = |e: &&crate::generate::Entry| {
+        e.outline.first().is_none_or(|s| s.0 & Stroke::WEAK == 0) || generated.splits.contains_key(&render_outline(&e.outline))
+    };
     let entries: Vec<(String, Vec<Stroke>)> =
-        generated.entries.iter().map(|e| (e.word.clone(), e.outline.clone())).collect();
+        generated.entries.iter().filter(measured_entry).map(|e| (e.word.clone(), e.outline.clone())).collect();
     // Every deployed outline but the backups is attributed to its word's sounds with the solver's
     // chord tables (the model just packed), as well as those written syllable by syllable
     let blob = std::fs::read(out.join(crate::rules::solve::plugin::BLOB_FILE))?;
@@ -52,6 +58,7 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
         .entries
         .iter()
         .filter(|e| e.origin != crate::generate::Origin::Backup)
+        .filter(measured_entry)
         .map(|e| (e.word.clone(), e.outline.clone()))
         .collect();
     let measured = crate::notation::measure(&setup.rules, &setup.pron, &entries, Some((&model, &others)), &generated.splits);
@@ -87,7 +94,7 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
     }
     let weak = &generated.weak;
     println!(
-        "  the weak-vowel key `'`: {} words' own outline (replacing a `*` dodge), {} beside their own, {} left out as collisions{}",
+        "  the vowel key `ə`: {} words' own outline (replacing a `*` dodge), {} beside their own, {} left out as collisions{}",
         weak.main,
         weak.alternate,
         weak.collisions.len(),

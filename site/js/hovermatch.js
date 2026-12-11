@@ -1,8 +1,8 @@
 // Which text deserves a hover board? Pure (no DOM), so `check.mjs` can test it. Two rules, both
 // conservative, both needing the dictionary (`dictionary()` in data.js: { words, reverse }):
 //
-//   outline  all capitals/stars/`+`/`'`/`-`/`/`, every stroke parses on the board with at least one key,
-//            AND (it carries a steno mark `/ + ' - *`, OR it is a real dictionary outline of 3+
+//   outline  all capitals/stars/`+`/`ə`/`-`/`/`, every stroke parses on the board with at least one key,
+//            AND (it carries a steno mark `/ + ə - *`, OR it is a real dictionary outline of 3+
 //            characters). So `-D`, `ED/+-D`, `S-`, `KAT`, `TKPWAEUPL` match; `AND`, `NOTE`, `A`,
 //            `A//B`, `E-MAIL`, `--` and `+` do not.
 //   word     lower-case letters (and `'` `-`), 2+ characters, and a key of the dictionary with a
@@ -12,8 +12,8 @@
 
 import { parseOutline } from './steno.js';
 
-const OUTLINE_SHAPE = /^[+'A-Z*/-]+$/;
-const MARK = /[/+'*-]/;
+const OUTLINE_SHAPE = /^[+əA-Z*/-]+$/;
+const MARK = /[/+ə*-]/;
 const WORD_SHAPE = /^[a-z][a-z'’-]*$/;
 // words that are table furniture, not examples: a cell reading just "no" or "none" is an answer
 export const FURNITURE = new Set(['yes', 'no', 'none', 'never', 'always', 'both', 'any', 'all', 'sometimes', 'maybe',
@@ -27,7 +27,7 @@ export function classify(text, dict, furniture = false) {
   if (t.length < 2 && !/^[*-]$/.test(t)) return null;
   if (OUTLINE_SHAPE.test(t)) {
     const strokes = parseOutline(t);
-    if (!strokes || strokes.some((s) => ![...s].some((k) => k !== '+' && k !== "'"))) return null;
+    if (!strokes || strokes.some((s) => ![...s].some((k) => k !== '+' && k !== 'ə'))) return null;
     if (MARK.test(t) || (t.length >= 3 && dict.reverse.has(t))) return t;
     return null;
   }

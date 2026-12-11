@@ -1,23 +1,23 @@
 // Steno notation: parse a stroke or outline into keys and back. Pure, no DOM.
 //
 // A stroke is written in steno order: S T K P W H R | A O * E U | F R P B L G T S D Z.
-// lyk puts a join key (`+`) in front of every stroke after a word's first: `WAUBG/+-G`, and the weak-vowel key
-// (`'`) in front of a word's first stroke when the word starts with a weak vowel: `'TABG` (attack).
+// lyk puts a join key (`+`) in front of every stroke after a word's first: `WAUBG/+-G`, and the vowel key
+// (`ə`, typed `'` too) in front of a word's first stroke when the word starts with a vowel: `əTABG` (attack).
 
 export const LEFT = ['S', 'T', 'K', 'P', 'W', 'H', 'R'];
 export const VOWELS = ['A', 'O', '*', 'E', 'U'];
 export const RIGHT = ['F', 'R', 'P', 'B', 'L', 'G', 'T', 'S', 'D', 'Z'];
 
-// One id per physical key: left keys `S-`, vowels `A`, right keys `-F`, the join key `+` and the weak-vowel key `'`.
+// One id per physical key: left keys `S-`, vowels `A`, right keys `-F`, the join key `+` and the vowel key `ə`.
 export const KEYS = [
   ...LEFT.map((k) => `${k}-`),
   ...VOWELS,
   ...RIGHT.map((k) => `-${k}`),
   '+',
-  "'",
+  'ə',
 ];
 
-/** A stroke such as `TKOG`, `-Z`, `+-Z` or `'TABG` as a Set of key ids; null if it is not a stroke. */
+/** A stroke such as `TKOG`, `-Z`, `+-Z` or `əTABG` (typed `'TABG` too) as a Set of key ids; null if it is not a stroke. */
 export function parseStroke(text) {
   let rest = text.trim();
   const keys = new Set();
@@ -25,10 +25,10 @@ export function parseStroke(text) {
     keys.add('+');
     rest = rest.slice(1);
   }
-  if (rest.startsWith("'")) {
-    keys.add("'");
+  if (rest.startsWith('ə') || rest.startsWith("'")) {
+    keys.add('ə');
     rest = rest.slice(1);
-    // the weak-vowel key writes nothing alone
+    // the vowel key writes nothing alone
     if (rest === '') return null;
   }
   if (rest === '') return keys.size ? keys : null;
@@ -99,7 +99,7 @@ export function formatStroke(keys) {
   const right = RIGHT.filter((k) => has(`-${k}`)).join('');
   const hyphen = vow === '' && right !== '' ? '-' : '';
   const body = left + vow + hyphen + right;
-  return (has('+') ? '+' : '') + (has("'") ? "'" : '') + (has('#') ? '#' : '') + body;
+  return (has('+') ? '+' : '') + (has('#') ? '#' : '') + (has('ə') ? 'ə' : '') + body;
 }
 
 /**
@@ -115,7 +115,7 @@ export function needsHyphen(keys) {
   const right = RIGHT.filter((k) => has(`-${k}`)).join('');
   if (right === '') return false;
   const read = parseStroke(left + right);
-  const want = new Set([...keys].filter((k) => k !== '+' && k !== "'" && k !== '#'));
+  const want = new Set([...keys].filter((k) => k !== '+' && k !== 'ə' && k !== '#'));
   return !read || !sameKeys(read, want);
 }
 
@@ -143,14 +143,14 @@ export function keyCount(outline) {
 
 // The Plover QWERTY mapping, by physical key (`KeyboardEvent.code`), so it works on any layout.
 // `S-` is `A` and the number bar `#` is `Q` above it; the join key `+` is the left index finger's inner
-// column (`T` and `G`) and the star is the right index finger's (`Y` and `H`). The weak-vowel key `'` is `Z`, under the
-// left pinky (keymux: `"'": Key(KC_Z)`).
+// column (`T` and `G`) and the star is the right index finger's (`Y` and `H`). The vowel key `ə` is `Z`, under the
+// left pinky (keymux: `"ə": Key(KC_Z)`).
 export const QWERTY = {
   KeyQ: '#', KeyA: 'S-',
   KeyW: 'T-', KeyS: 'K-',
   KeyE: 'P-', KeyD: 'W-',
   KeyR: 'H-', KeyF: 'R-',
-  KeyZ: "'",
+  KeyZ: 'ə',
   KeyC: 'A', KeyV: 'O',
   KeyT: '+', KeyG: '+', KeyY: '*', KeyH: '*',
   KeyN: 'E', KeyM: 'U',
@@ -164,6 +164,6 @@ export const QWERTY = {
 /** Read-aloud name of a key, for the key chart. */
 export function keyLabel(id) {
   if (id === '+') return 'join';
-  if (id === "'") return 'weak';
+  if (id === 'ə') return 'vowel';
   return id.replace('-', '');
 }

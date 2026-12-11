@@ -9,14 +9,14 @@ import { el } from './dom.js';
 import { KEYS, needsHyphen } from './steno.js';
 import { keyIds, outlinePieces, shortOutline } from './notation.js';
 
-export const GROUP_OF = (k) => (k === '+' || k === "'" || k === '*' ? 'misc' : /^[AOEU]$/.test(k) ? 'vowel' : k.startsWith('-') ? 'right' : 'left');
+export const GROUP_OF = (k) => (k === '+' || k === 'ə' || k === '*' ? 'misc' : /^[AOEU]$/.test(k) ? 'vowel' : k.startsWith('-') ? 'right' : 'left');
 // keys one finger plays together (a column; the two keys of a thumb pair)
 const PAIRS = [['T-', 'K-'], ['P-', 'W-'], ['H-', 'R-'], ['A', 'O'], ['E', 'U'],
   ['-F', '-R'], ['-P', '-B'], ['-L', '-G'], ['-T', '-S'], ['-D', '-Z']];
 const PAIR_OF = new Map(PAIRS.flatMap(([a, b]) => [[a, { pos: 'a', with: b }], [b, { pos: 'b', with: a }]]));
-const DISPLAY_ORDER = ['+', "'", ...KEYS.filter((k) => k !== '+' && k !== "'")];
+const DISPLAY_ORDER = ['+', 'ə', ...KEYS.filter((k) => k !== '+' && k !== 'ə')];
 
-export const sound = (id) => id.replace('-', ''); // `+` stays `+`, `'` stays `'`
+export const sound = (id) => id.replace('-', ''); // `+` stays `+`, `ə` stays `ə`
 
 /** One stroke (a Set of key ids) as coloured letters. `held` (a Set) lights the keys being pressed. */
 export function strokeEl(keys, held = null) {

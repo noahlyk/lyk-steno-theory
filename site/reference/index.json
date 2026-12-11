@@ -24,7 +24,7 @@
       "summary": "How a word gets its stroke, in the generator's order.",
       "pages": [
         { "id": "join-key", "title": "The join key", "summary": "Why word boundaries are explicit and what + buys." },
-        { "id": "weak-key", "title": "The weak-vowel key", "summary": "' (Z): a word that starts with a weak vowel is ' plus the plain outline of the rest; its own outline where it had a * dodge." },
+        { "id": "vowel-key", "title": "The vowel key ə", "summary": "ə (Z, typed ' too): a word that starts with a vowel is ə plus the plain outline of the rest; another way in, its own outline only where it replaces a * dodge." },
         { "id": "phonetic-rules", "title": "Phonetic rules", "summary": "Onset, vowel and coda: how a plain syllable gets its stroke." },
         { "id": "spelling", "title": "Spelling disambiguation", "summary": "Telling apart words that sound the same." },
         { "id": "prefixes", "title": "Prefixes", "summary": "ex-, dis-, un-, mis-, over-, under-, inter- and how they attach." },

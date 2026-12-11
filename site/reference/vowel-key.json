@@ -1,0 +1,50 @@
+{
+  "id": "vowel-key",
+  "title": "The vowel key ə",
+  "goal": "What `ə` means, how the rest of the word is written after it, when it is a word's own outline and when it is another way in, and how keymux and the solver read it.",
+  "blocks": [
+    { "t": "h", "x": "What the key does" },
+    { "t": "p", "x": "`ə` says: this word starts with a vowel, and the stroke writes the rest of the word. It is a key of its own, under the left pinky one row below `S-` (`Z` on a keyboard), struck together with the rest's first stroke. Any first vowel takes it, stressed or not; the rest is written plainly, every later stroke with the join key `+` as usual." },
+    { "t": "table", "head": ["Word", "Outline", "The rest"], "rows": [
+      ["[[away|əWAEU]]", "[[əWAEU]]", "*way*"],
+      ["[[attack|əTABG]]", "[[əTABG]]", "*tack*"],
+      ["[[about|əPWOUT]]", "[[əPWOUT]]", "*bout*"],
+      ["[[america|əPHER/+KA]]", "[[əPHER/+KA]]", "*mer* + *ca*, two strokes"],
+      ["[[other|əTHER]]", "[[əTHER]]", "*ther*: a stressed first vowel takes the key too"],
+      ["[[expect|əSKPEBGT]]", "[[əSKPEBGT]]", "*kspect*: `K S P` start no syllable, so they are pressed together"],
+      ["[[enter|əTPHER]]", "[[əTPHER]]", "*nter*: `T` is already in the `N` chord"],
+      ["[[add|ə-D]]", "[[ə-D]]", "*d*: no vowel left, so the right hand alone"]
+    ] },
+    { "t": "p", "x": "It is typed `ə` or `'`: the lyk CLI (`lookup`, `add`, `translate`), this site and the tools read `'TAK` as [[əTABG]]. Everything lyk writes shows `ə`." },
+    { "t": "h", "x": "How the rest is written" },
+    { "t": "list", "ordered": false, "items": [
+      "The word's pronunciation starts with a vowel (any stress: `AH0`, `AE1`, `OW1` ...), and at least one sound follows it: *a*, *I*, *eye* take no `ə`.",
+      "An `ER` first leaves its R to the rest: *arrest* (`ER0 EH1 S T`) is [[arrest|əREFT]], *earn* (`ER1 N`) is [[earn|ə-RPB]].",
+      "A rest with a vowel is written by the plain rules, one syllable a stroke with reduced syllables folded as usual (see [syllables and folding](#/ref/syllables)). No prefix keys and no brevity step: *expect* is not `X-` plus *pect* here.",
+      "The rest's first consonants are its first stroke's left hand. When they start a syllable the way English allows (*tack*, *bout*, *gree*), they are written as anywhere else. When they do not (*accept*'s `K S`, *expect*'s `K S P`, *enter*'s `N T`, *already*'s `L R`), they are pressed together all the same: each one's keys, in steno order, a key already down adding nothing, at most two sounds out of order. So *expect* is `S` + `K` + `P` = [[expect|əSKPEBGT]], *enter* is `TPH` (its `T` already down) = [[enter|əTPHER]], *already* is [[already|əHRED/+EU]].",
+      "A rest with no vowel (a one-syllable word) is the stroke's right hand, after the key: [[add|ə-D]], [[ask|ə-FBG]], [[each|ə-FP]], [[old|ə-LD]].",
+      "The first pronunciation that starts with a vowel is used. An untypable stroke in the rest is split as anywhere else (see [strokes you can type](#/ref/typable))."
+    ] },
+    { "t": "h", "x": "Its own outline, or another way in" },
+    { "t": "p", "x": "Nothing is removed: every outline a word had, it keeps, and the `ə` outline is never required. It is added one of two ways:" },
+    { "t": "table", "head": ["The word", "The `ə` outline is", "Example"], "rows": [
+      ["starts with a weak (unstressed) vowel, its rest starts a syllable the way English allows and has a vowel, and its own outline was a `*` dodge (it has the star and the `ə` outline does not: the star only told it from a word that sounds like its rest)", "**the word's own outline**; the dodge stays as another way in (file `02-lyk-weak.json`)", "*attack* [[attack|əTABG]], still also [[attack|TA*BG]]"],
+      ["anything else: a stressed first vowel, a rest pressed together or with no vowel, a word with no dodge", "another way in, beside the word's own (file `02-lyk-alternates.json`)", "*about* stays [[about|P]], and [[about|əPWOUT]] types it too; *expect* stays [[expect|KPEBGT]], and [[expect|əSKPEBGT]] types it too"]
+    ] },
+    { "t": "list", "ordered": false, "items": [
+      "Only the word's first pronunciation can make the `ə` outline its own. A `ə` outline from a later pronunciation is only another way in.",
+      "A memorized outline ([memorized outlines](#/ref/memorized)) and a set brief in `rules/briefs.toml` ([briefs](#/ref/briefs)) always stay the word's outline: their `ə` outline is only another way in.",
+      "No other entry, command or name has the key, so a `ə` outline never takes an outline from any other word."
+    ] },
+    { "t": "h", "x": "When two words come out the same" },
+    { "t": "p", "x": "Two words whose rests write the same outline want the same `ə` outline: *accept* and *except* (both [[except|əSKEPT]]), *it*, *at* and *eight* (all `ə-T`), *and* and *end*. The words whose own outline it becomes are placed first, then the rest in frequency order (commonest first): the first keeps it, the other gets no `ə` outline and keeps everything it had. So *except* has [[except|əSKEPT]] and *accept* has none; *it* has [[it|ə-T]]. `build` prints how many were left out; `build --report` lists each with the word that holds its outline." },
+    { "t": "h", "x": "Typing a word the dictionary lacks" },
+    { "t": "p", "x": "The solver (see [the solver](#/ref/fallback)) reads `ə` as one vowel sound, any, before the stroke's own sounds: a word that starts with a vowel the strokes do not write matches it for free, and a word that starts with a consonant pays for the extra vowel. So [[əTABG/+-S]] is *attacks* and [[əTABG/+-D]] *attacked*, while [[TABG/+-D]] is not *attacked*. A `ə` outline in the dictionary is an exact piece like any other: *attack* + an ending is read off it." },
+    { "t": "h", "x": "Telling the engine" },
+    { "t": "p", "x": "`ə` is the steno layer's second extra key, after the join key (keymux stroke bit 24; `+` stays bit 23, which the plugins read). It needs a physical key in `layout_overrides`, and the diagram draws it under `S-` with `Below`. In the keymux config's steno layer, and again in its overlay:" },
+    { "t": "pre", "x": "extra_keys: ['+', 'ə'],\nlayout_overrides: {\n    \"ə\": Key(KC_Z),        // the vowel key: left pinky, bottom row\n    ...\n},\n// in overlay:\nextra_keys: ['+', 'ə'],\noverlay_overrides: { \"ə\": Below(\"S-\"), ... },"
+    },
+    { "t": "p", "x": "keymux reads the key only as `ə`: in its add-entry window, type `ə` (keymux has no way yet to read another character as an extra key)." },
+    { "t": "p", "x": "In notation `ə` comes before the keys, after `+`, `~` and `#` (`əTAK`, the short form of [[əTABG]]); see [short notation](#/ref/notation). On this site's board it is the key under `S-`, pressed by `Z`." }
+  ]
+}

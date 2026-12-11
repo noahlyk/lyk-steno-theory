@@ -1562,19 +1562,23 @@ mod tests {
     }
 
     #[test]
-    fn the_weak_vowel_key_reads_as_a_weak_vowel_before_the_stroke() {
+    fn the_vowel_key_reads_as_a_vowel_before_the_stroke() {
         let model = model();
-        for (outline, word) in [("'TABG/+-S", "attacks"), ("'TABG/+-D", "attacked"), ("'HROU/+-D", "allowed")] {
+        for (outline, word) in [("əTABG/+-S", "attacks"), ("əTABG/+-D", "attacked"), ("əHROU/+-D", "allowed"), ("'TABG/+-S", "attacks")] {
             assert_eq!(model.answer(outline).as_deref(), Some(word), "{outline}");
         }
         // Without the key the same strokes are not the word
         assert_ne!(model.answer("TABG/+-D").as_deref(), Some("attacked"));
-        // The key is no group of keys: `'TABG`'s only group is `-BG`
+        // The key is no group of keys: `əTABG`'s only group is `-BG`
         let keys = |text: &str| super::core::parse_stroke(text).expect("keys");
-        let groups = model.groups_after("'TABG/+-D", "", false).expect("a reading's groups");
+        let groups = model.groups_after("əTABG/+-D", "", false).expect("a reading's groups");
         assert_eq!(groups[0], vec![keys("-BG")]);
-        assert_eq!(core::parse_stroke("'TABG"), Some(keys("TABG") | core::WEAK));
-        assert_eq!(core::parse_stroke("'"), None);
+        assert_eq!(core::parse_stroke("əTABG"), Some(keys("TABG") | core::WEAK));
+        // Typed `'`, and before or after `#` (keymux writes its extra keys first)
+        assert_eq!(core::parse_stroke("'TABG"), core::parse_stroke("əTABG"));
+        assert_eq!(core::parse_stroke("+ə#S"), core::parse_stroke("+#əS"));
+        assert_eq!(core::parse_stroke("ə"), None);
+        assert_eq!(core::parse_stroke("Sə"), None);
     }
 
     #[test]
