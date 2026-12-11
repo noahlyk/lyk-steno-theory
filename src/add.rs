@@ -471,6 +471,12 @@ pub fn run(request: Request, live_dir: &Path) -> Result<()> {
     let rendered = live.render(&strokes);
     if let Some(taken) = live.taken.get(&strokes).filter(|t| **t != text) {
         println!("{rendered} types {taken:?} now");
+        let others: Vec<String> =
+            live.outlines_of(taken).iter().filter(|s| **s != strokes).take(4).map(|s| live.render(s)).collect();
+        match others.as_slice() {
+            [] => println!("{taken:?} has no other outline"),
+            _ => println!("{taken:?} is also typed by {}", others.join(", ")),
+        }
         let go = request.force || (interactive && ask(&format!("replace it with {text:?}? [y/N] "))?.eq_ignore_ascii_case("y"));
         if !go {
             bail!("nothing added (--force replaces it)");
