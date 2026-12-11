@@ -27,8 +27,9 @@ export function parseStroke(text) {
   }
   if (rest.startsWith('ə') || rest.startsWith("'")) {
     keys.add('ə');
+    // the vowel key alone is a stroke only as `ə`: a bare `'` is an apostrophe
+    if (rest === 'ə') return keys;
     rest = rest.slice(1);
-    // the vowel key writes nothing alone
     if (rest === '') return null;
   }
   if (rest === '') return keys.size ? keys : null;

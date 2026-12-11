@@ -15,6 +15,7 @@
       ["[[enter|əTPHER]]", "[[əTPHER]]", "*nter*: `T` is already in the `N` chord"],
       ["[[add|ə-D]]", "[[ə-D]]", "*d*: no vowel left, so the right hand alone"]
     ] },
+    { "t": "p", "x": "The key struck alone is *else*: [[else|ə]], another way in beside its own [[else|ELS]]. It is the only bare `ə`." },
     { "t": "p", "x": "It is typed `ə` or `'`: the lyk CLI (`lookup`, `add`, `translate`), this site and the tools read `'TAK` as [[əTABG]]. Everything lyk writes shows `ə`." },
     { "t": "h", "x": "How the rest is written" },
     { "t": "list", "ordered": false, "items": [

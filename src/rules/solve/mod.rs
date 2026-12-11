@@ -1577,7 +1577,8 @@ mod tests {
         // Typed `'`, and before or after `#` (keymux writes its extra keys first)
         assert_eq!(core::parse_stroke("'TABG"), core::parse_stroke("əTABG"));
         assert_eq!(core::parse_stroke("+ə#S"), core::parse_stroke("+#əS"));
-        assert_eq!(core::parse_stroke("ə"), None);
+        assert_eq!(core::parse_stroke("ə"), Some(core::WEAK));
+        assert_eq!(core::parse_stroke("'"), None);
         assert_eq!(core::parse_stroke("Sə"), None);
     }
 

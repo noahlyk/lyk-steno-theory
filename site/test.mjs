@@ -62,12 +62,14 @@ if (wrong / total > 0.02) errors.push(`${wrong} of ${total} outlines do not read
   expect('steno: əTABG round-trips', weak && formatStroke(weak), 'əTABG');
   expect("steno: 'TABG is typed for əTABG", formatStroke(parseStroke("'TABG")), 'əTABG');
   expect('steno: +əTABG keeps both keys in order', formatStroke(parseStroke('+əTABG')), '+əTABG');
-  expect('steno: ə alone is no stroke', parseStroke('ə'), null);
+  expect('steno: ə alone is the vowel key', formatStroke(parseStroke('ə')), 'ə');
+  expect("steno: a bare ' is no stroke", parseStroke("'"), null);
   expect('steno: ə after the keys is no stroke', parseStroke('TABGə'), null);
   expect('notation: əTABG raw round-trips', rawText(rawBits('əTABG')), 'əTABG');
   expect("notation: 'TABG raw is əTABG", rawText(rawBits("'TABG")), 'əTABG');
   expect('notation: ə comes after #', rawText(rawBits('ə#S')), '#əS');
-  expect('notation: ə alone is no stroke', rawBits('ə'), null);
+  expect('notation: ə alone is the vowel key', rawText(rawBits('ə')), 'ə');
+  expect("notation: a bare ' is no stroke", rawBits("'"), null);
   // an engine whose dictionary has a vowel-key outline reads it as its word, and as a stem a join stroke goes on from
   const tiny = createEngine({ dict: { d: { attack: ['əTABG'] }, p: {}, s: {} }, joins: {}, chart: read('data/chart.json') });
   const sayTiny = (o) => tiny.translate(parseOutline(o)).text;

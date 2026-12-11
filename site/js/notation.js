@@ -42,7 +42,7 @@ export function rawBits(text) {
     bits |= 1 << at;
     cursor = at + 1;
   }
-  return (bits & ~MARKERS) !== 0 || bits === JOIN ? bits : null;
+  return (bits & ~MARKERS) !== 0 || bits === JOIN || (bits === WEAK && rest === WEAK_MARK) ? bits : null;
 }
 
 /** Bits as raw notation, as lyk and the dictionary files write them. */

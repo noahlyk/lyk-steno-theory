@@ -2739,5 +2739,5 @@ pub fn parse_stroke(text: &str) -> Option<u32> {
         cursor = at + 1;
     }
     // No keys is no stroke, but for the join key alone: the lone `+` that locks a run's text in
-    (bits & !(JOIN | SPELL | WEAK) != 0 || bits == JOIN).then_some(bits)
+    (bits & !(JOIN | SPELL | WEAK) != 0 || bits == JOIN || (bits == WEAK && text == "ə")).then_some(bits)
 }

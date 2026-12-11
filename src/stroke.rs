@@ -70,7 +70,7 @@ impl Stroke {
             bits |= 1 << at;
             cursor = at + 1;
         }
-        (bits & !Self::MARKERS != 0 || bits == Self::JOIN).then_some(Self(bits))
+        (bits & !Self::MARKERS != 0 || bits == Self::JOIN || (bits == Self::WEAK && text == "ə")).then_some(Self(bits))
     }
 
     /// The right pinky's four keys are a 2x2 block (`-T`/`-S` in one column, `-D`/`-Z` in the
@@ -312,9 +312,9 @@ mod tests {
         // Typed `'`, it is the same key, and it is written `ə`
         assert_eq!(Stroke::parse("'TABG"), Some(weak));
         assert_eq!(Stroke::parse("'TABG").unwrap().to_string(), "əTABG");
-        // Alone it writes nothing, and it never follows the keys
-        assert_eq!(Stroke::parse("ə"), None);
+        // Alone only as `ə` (a bare `'` is an apostrophe), and it never follows the keys
         assert_eq!(Stroke::parse("'"), None);
+        assert_eq!(Stroke::parse("ə"), Some(Stroke(Stroke::WEAK)));
         assert_eq!(Stroke::parse("TABGə"), None);
         assert_eq!(parse_outline("əPHER/+KA").unwrap().len(), 2);
         // Before or after `#` (keymux writes its extra keys first), written after it

@@ -1933,7 +1933,8 @@ mod tests {
         for typed in ["əNAEM", "'NAEM", "əTPHAEPL", "'TPHAEPL", "NəAEM"] {
             assert_eq!(n.parse_stroke(typed), Some(s("əTPHAEPL")), "{typed}");
         }
-        assert_eq!(n.parse_stroke("ə"), None);
+        assert_eq!(n.parse_stroke("ə"), Some(s("ə")));
+        assert_eq!(n.parse_stroke("'"), None);
         // Most outlines lyk wrote from sounds are known
         assert!(n.agree.len() > 10_000, "{}", n.agree.len());
     }

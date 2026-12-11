@@ -14,6 +14,9 @@ use crate::analysis::Setup;
 use crate::stroke::{Stroke, render_outline};
 use std::collections::HashMap;
 
+/// The word the bare vowel key `ə` types.
+const BARE_WORD: &str = "else";
+
 /// What the pass did.
 #[derive(Debug, Default)]
 pub struct Placed {
@@ -80,6 +83,10 @@ pub fn place(setup: &Setup, words: &[(&String, usize)], pinned: &dyn Fn(&str) ->
     // Stable: in `words`' order within each group
     wants.sort_by_key(|w| !w.main);
     let mut placed = Placed::default();
+    // The bare key types one word, beside its own outline
+    if setup.pron.contains_key(BARE_WORD) && book.claim(BARE_WORD, vec![Stroke(Stroke::WEAK)], Origin::WeakAlternate) {
+        placed.alternate += 1;
+    }
     for want in wants {
         let text = render_outline(&want.outline);
         if let Some(holder) = book.taken.get(&text) {
