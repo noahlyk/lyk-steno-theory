@@ -645,9 +645,6 @@ enum Command {
         /// List the added entries
         #[arg(long, conflicts_with_all = ["text", "private", "force"])]
         list: bool,
-        /// keymux's `steno_add_suggest` hook
-        #[arg(long, hide = true)]
-        suggest_hook: bool,
         /// keymux's `steno_add_save` hook
         #[arg(long, hide = true)]
         save_hook: bool,
@@ -738,12 +735,10 @@ fn main() -> Result<()> {
             Ok(())
         }
         Command::Fetch => fetch::run(&data_dir),
-        Command::Add { text, outline, private, force, remove, list, suggest_hook, save_hook, push_now, to } => {
+        Command::Add { text, outline, private, force, remove, list, save_hook, push_now, to } => {
             let to = std::env::var_os("LYK_KEYMUX_DIR").map_or_else(|| expand_home(to), PathBuf::from);
             if *push_now {
                 add::push_now()
-            } else if *suggest_hook {
-                add::suggest_hook(&to)
             } else if *save_hook {
                 add::save_hook(&to)
             } else if *list {

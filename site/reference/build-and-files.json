@@ -69,7 +69,7 @@
     "**A taken outline asks first.** If it already types something, `lyk add` says what, and replaces it only on `y` (or `--force`).",
     "**One commit per run of adds.** The entry file alone is committed. While the last commit is an unpushed entry commit, the next add amends it; other work in the checkout is never included. Off `main`, or mid-rebase, nothing is committed and the next add picks it up.",
     "**Pushed after a quiet hour**, and only when every unpushed commit is an entry commit; otherwise they go with your next push. A failed push retries hourly. `LYK_NO_PUSH=1` turns it off.",
-    "**Without leaving what you're typing:** strike `PHRO*D` for Keymux's add window. It calls `lyk` when your Keymux config has `\"steno_add_suggest\": \"lyk add --suggest-hook\"` and `\"steno_add_save\": \"lyk add --save-hook\"` under `commands`; without them it saves to `00-user.json` only.",
+    "**Without leaving what you're typing:** strike `PHRO*D` for Keymux's add window, stroke the outline, `R-R`, type the word, `Enter`. It saves through `lyk` when your Keymux config has `\"steno_add_save\": \"lyk add --save-hook\"` under `commands`; without it it saves to `00-user.json` only.",
     "**The repository** is `LYK_REPO`, else the current folder when it is a checkout, else the first checkout `lyk add` ran in (remembered in `~/.config/lyk/repo`). With none, entries are kept in `~/.local/share/lyk/added.json`."
    ]
   },

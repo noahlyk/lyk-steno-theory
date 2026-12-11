@@ -1,7 +1,7 @@
 //! `lyk add`: define an entry on the fly. It works at once (written into keymux's live lyk
 //! folder), is kept in the repository (`rules/added.json`, which `deploy` ships), is committed
-//! there (a run of adds stays one commit) and is pushed after a quiet hour. keymux's popup uses
-//! the same code through the two hooks ([`suggest_hook`], [`save_hook`]). `--private` entries go to
+//! there (a run of adds stays one commit) and is pushed after a quiet hour. keymux's add window
+//! saves through the same code ([`save_hook`]). `--private` entries go to
 //! the person's own `00-user.json` and never touch the repository.
 //!
 //! It reads only the deployed dictionaries and their notation table, never the build data, so it
@@ -517,15 +517,6 @@ pub fn list() -> Result<()> {
 pub fn matching(query: &str) -> Vec<(String, String)> {
     let Ok(entries) = entries_path(repository().as_deref()).and_then(|p| read_entries(&p)) else { return Vec::new() };
     entries.into_iter().filter(|(k, v)| k.eq_ignore_ascii_case(query) || v.eq_ignore_ascii_case(query)).collect()
-}
-
-/// keymux's `steno_add_suggest` hook: `KEYMUX_ADD_TEXT` in, `OUTLINE<TAB>note` lines out.
-pub fn suggest_hook(live_dir: &Path) -> Result<()> {
-    let text = std::env::var("KEYMUX_ADD_TEXT").context("KEYMUX_ADD_TEXT is not set")?;
-    for (outline, from) in Live::load(live_dir)?.suggest(&text) {
-        println!("{outline}\t{from}");
-    }
-    Ok(())
 }
 
 /// keymux's `steno_add_save` hook: `KEYMUX_ADD_OUTLINE` and `KEYMUX_ADD_TEXT` in, one line out.
