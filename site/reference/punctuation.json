@@ -1113,7 +1113,7 @@
     [
      "[[PHRO*D]]",
      "`{:transparent}{:add_translation}`",
-     "Define a word: open Keymux's add window (outline, the text it types, `Enter` saves; see [adding an entry on the fly](#/ref/build-and-files/adding-an-entry-on-the-fly)). Needs the overlay running",
+     "Define a word: open Keymux's add window, stroke the outline, `R-R`, type the word on the plain keyboard, `Enter` (`*` takes a stroke back; see [adding an entry on the fly](#/ref/build-and-files/adding-an-entry-on-the-fly)). Needs the overlay running",
      "no: it opens a window you then type into"
     ],
     [
