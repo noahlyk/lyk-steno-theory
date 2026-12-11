@@ -9,7 +9,7 @@
   },
   {
    "t": "p",
-   "x": "`rules/reserved/punctuation.json`: **130 strokes**: 78 marks and symbols (12 of them the [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)) plus 52 glued fingerspelling letters (listed on [the fingerspelling page](#/ref/fingerspelling/fingerspelling-in-running-text)). `rules/reserved/commands.json`: **106 strokes** ([below](#/ref/punctuation/commands)). All are [reserved](#/ref/reserved-strokes): no word takes them."
+   "x": "`rules/reserved/punctuation.json`: **133 strokes**: 81 marks and symbols (12 of them the [wrap strokes](#/ref/punctuation/wrapping-a-word-in-a-pair-of-marks)) plus 52 glued fingerspelling letters (listed on [the fingerspelling page](#/ref/fingerspelling/fingerspelling-in-running-text)). `rules/reserved/commands.json`: **106 strokes** ([below](#/ref/punctuation/commands)). All are [reserved](#/ref/reserved-strokes): no word takes them."
   },
   {
    "t": "p",
@@ -407,6 +407,24 @@
      "`{^}—{^}`",
      "[[PH-RB]]",
      ""
+    ],
+    [
+     "em dash with a space on each side",
+     "`—`",
+     "[[PH*RBD]]",
+     "`a — b`"
+    ],
+    [
+     "em dash with a space before only",
+     "`—{^}`",
+     "[[PH*RBZ]]",
+     "`a —b`"
+    ],
+    [
+     "em dash with a space after only",
+     "`{^}—`",
+     "[[PH*RBT]]",
+     "`a— b`"
     ],
     [
      "ellipsis `...` attached to the previous word",
