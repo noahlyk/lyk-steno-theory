@@ -29,12 +29,15 @@
     { "t": "h", "x": "Its own outline, or another way in" },
     { "t": "p", "x": "Nothing is removed: every outline a word had, it keeps, and the `ə` outline is never required. It is added one of two ways:" },
     { "t": "table", "head": ["The word", "The `ə` outline is", "Example"], "rows": [
-      ["starts with a weak (unstressed) vowel, its rest starts a syllable the way English allows and has a vowel, and its own outline was a `*` dodge (it has the star and the `ə` outline does not: the star only told it from a word that sounds like its rest)", "**the word's own outline**; the dodge stays as another way in (file `02-lyk-weak.json`)", "*attack* [[attack|əTABG]], still also [[attack|TA*BG]]"],
-      ["anything else: a stressed first vowel, a rest pressed together or with no vowel, a word with no dodge", "another way in, beside the word's own (file `02-lyk-alternates.json`)", "*about* stays [[about|P]], and [[about|əPWOUT]] types it too; *expect* stays [[expect|KPEBGT]], and [[expect|əSKPEBGT]] types it too"]
+      ["its own outline is a `*` dodge (it has the star and the `ə` outline does not: the star only told it from a word that sounds like its rest), the first vowel is weak (unstressed) and its rest starts a syllable the way English allows and has a vowel", "**the word's own outline**; the dodge stays as another way in (file `02-lyk-weak.json`)", "*attack* [[attack|əTABG]], still also [[attack|TA*BG]]"],
+      ["it costs strictly less than the word's own outline: 25,000 a stroke and 1,000 a key, the `ə` key one of them, the ergonomic term not counted (less the reward `reward` in `rules/vowel-key.toml`, now `0`)", "**the word's own outline**, from the word's first pronunciation; the old outline stays as another way in (file `02-lyk-weak.json`)", "*age* [[age|ə-PBLG]] (was `ĀNL`), *amy* [[amy|əPHEU]] (was `AE/+MI`)"],
+      ["anything else: its own outline is as cheap or cheaper, a later pronunciation, a pinned word", "another way in, beside the word's own (file `02-lyk-alternates.json`)", "*about* stays [[about|P]], and [[about|əPWOUT]] types it too; *expect* stays [[expect|KPEBGT]], and [[expect|əSKPEBGT]] types it too"]
     ] },
     { "t": "list", "ordered": false, "items": [
-      "Only the word's first pronunciation can make the `ə` outline its own. A `ə` outline from a later pronunciation is only another way in.",
+      "The reward is how much cheaper than it is a `ə` outline counts against the word's own: with `0` it must have fewer strokes or fewer keys (the `ə` key counted); `1000` lets it tie on keys, `2000` lets it have one key more. Raise it and more words take their `ə` outline.",
+      "Only the word's first pronunciation can make the `ə` outline its own (a `*` dodge: only a weak first vowel). A `ə` outline from a later pronunciation is only another way in.",
       "A memorized outline ([memorized outlines](#/ref/memorized)) and a set brief in `rules/briefs.toml` ([briefs](#/ref/briefs)) always stay the word's outline: their `ə` outline is only another way in.",
+      "Where several words want the same `ə` outline, a rewarded one is its word's own only for the commonest of them; a rarer word keeps its old outline and its `ə` outline goes by the rule below.",
       "No other entry, command or name has the key, so a `ə` outline never takes an outline from any other word."
     ] },
     { "t": "h", "x": "When two words come out the same" },

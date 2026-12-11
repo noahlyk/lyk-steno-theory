@@ -94,7 +94,7 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
     }
     let weak = &generated.weak;
     println!(
-        "  the vowel key `ə`: {} words' own outline (replacing a `*` dodge), {} beside their own, {} left out as collisions{}",
+        "  the vowel key `ə`: {} words' own outline, {} beside their own, {} left out as collisions{}",
         weak.main,
         weak.alternate,
         weak.collisions.len(),

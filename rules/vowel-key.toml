@@ -1,0 +1,9 @@
+# The vowel key ə (src/generate/weak.rs, site/reference/vowel-key.json).
+#
+# A word that starts with a vowel has its `ə` outline as its own when that outline, less this
+# reward, costs strictly less than the outline it has: 25,000 a stroke and 1,000 a key, the `ə` key
+# one of them, no ergonomic term (site/reference/how-candidates-cost.json). So 0 asks the `ə`
+# outline to have fewer keys (or strokes); 1000, no more keys; 2000, one more key may do.
+# A `*` dodge is always replaced.
+# A memorized outline and a set brief are never displaced.
+reward = 0

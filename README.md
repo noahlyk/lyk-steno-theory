@@ -116,9 +116,9 @@ join key and the `KWR` or star they put on a continuation stroke, which the join
 | Syllables | Same as Plover or Lapwing | Plover | Lapwing | Keys/Stroke (Lyk) | Keys/Stroke (Plover) | Keys/Stroke (Lapwing) |
 |---|---|---|---|---|---|---|
 | 1 | 89% | 77% | 82% | 5.59 | 5.65 | 5.84 |
-| 2 | 59% | 44% | 51% | 6.07 | 4.90 | 5.25 |
-| 3 | 37% | 25% | 31% | 6.00 | 4.78 | 5.14 |
-| 4+ | 23% | 17% | 18% | 6.24 | 4.94 | 5.18 |
+| 2 | 59% | 44% | 51% | 6.11 | 4.90 | 5.25 |
+| 3 | 37% | 25% | 31% | 6.02 | 4.78 | 5.14 |
+| 4+ | 23% | 17% | 18% | 6.25 | 4.94 | 5.18 |
 <!-- lyk:score-table:end -->
 
 Keys/Stroke above counts each distinct word once. With each word counted as many times as it is

@@ -3654,3 +3654,33 @@ commoner word keeps it.
 
 **What regresses if undone.** The `02-lyk-weak.json` file, the keymux config lines and the site's
 board key all have to go together; without the key, the promoted words fall back to their dodges.
+
+## The generator rewards `ə` outlines (`rules/vowel-key.toml`)
+
+**Rule.** A vowel-first word whose `ə` outline (first pronunciation) costs strictly less than its own
+outline, less `reward`, takes it as its outline; the old one stays as another way in. Cost is strokes
+(25,000) and keys (1,000, the `ə` key one of them), no ergonomic term. A memorized outline or a set brief
+is never displaced. A rewarded outline is its word's own only for the commonest word that wants the text.
+`reward = 0` (strictly cheaper).
+
+**Measured** (build before/after; main outlines switched to `ə`; top 5,000 words by frequency):
+
+| `reward` | words with `ə` as own | switched | switched in top 5,000 | top-5,000 dodges | entries lost |
+|---|---|---|---|---|---|
+| none (before) | 662 | 0 | 0 | 744 | 0 |
+| 0 (shipped) | 2,836 | 2,186 | 47 | 734 | 13 |
+| 1000 | 3,421 | 2,775 | 80 | 730 | 18 |
+| 2000 | 4,858 | 4,218 | 152 | 721 | 25 |
+
+The switched words (all ranks) went from 5,001 strokes and 157 dodges to 3,150 and 28 at `0`.
+**Why `0`.** Above it, the top-100 drilled outlines start to move (`us` `US` to `ə-S`, `our` `OUR` to `əUR`
+at 1000) for one key saved at best; at 2000 a key more is accepted. At `0` the first word displaced is rank 470.
+The 662 dodges stay. Entries lost are `ə` outlines that another word now holds; no word lost its last outline.
+
+**Does not move.** Short, stressed or brief-pinned words: *other*, *enter*, *expect*, *about*, *over*,
+*again*, *open*, *else*, *after*, *against*, *each*, *only* keep their outlines (their `ə` outlines cost
+more keys). *area* stays `YA*ER` (one stroke) against `əRĒ/+A` (two): one stroke fewer outranks a
+dodge at any `reward` under 25,000.
+
+**Rejected.** Counting ergonomics in the comparison: it is up to 928 per outline, enough to make `if` `F`
+lose to `ə-F` at a reward of 500. A reward above 1000: moves drilled one-stroke words.
