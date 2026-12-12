@@ -3754,3 +3754,10 @@ of a point and the family pass to compose onto `ə` stems.
 **Rejected.** No rank guard (it moves *of* `-F` to `ə-F`, *is* `S` to `ə-Z`, *if* `TP` to `ə-F`); the
 skeleton that keeps only the first and last syllable's consonants (`ends`: too cryptic); `ə` for a rest
 that starts no syllable and an unstressed vowel (out of steno order, unreadable).
+
+## mother `M*URT`, debt `DEBT`, debit `DIBT` (2026-12-13)
+
+Pinned in `rules/memorized.toml`: *mother* `M*URT` (as "muther"; *mothers* `M*URTS`), *debt* `DEBT`, *debit* `DIBT`. They displaced *murat* (`M*URT`),
+*mutters* (`M*URTS`), *debt* (`D*ET`) and *debit* (`DEBT`); each keeps its other outlines.
+
+`death` stays `T*ET`: pinning it to `D*ET` pushes the two quote-corpus tests over their bars by about 0.1 point (7.6% against 7.5%, 8.5% against 8.5%), so it waits for a decision on those bars.

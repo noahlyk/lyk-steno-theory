@@ -817,6 +817,10 @@ original = ["OG"]  # 8 in 5 days
 men = ["MEN"]  # 8 in 5 days = MEN
 rub = ["RUB"]  # 8 in 5 days
 death = ["T*ET"]  # 8 in 5 days
+mother = ["M*URT"]  # "muther"
+mothers = ["M*URTS"]
+debt = ["DEBT"]
+debit = ["DIBT"]
 bar = ["BAR"]  # 8 in 5 days = BAR
 land = ["LAND"]  # 8 in 5 days = LAND
 bought = ["BOT"]  # 8 in 5 days = BOT

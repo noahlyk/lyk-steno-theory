@@ -128,7 +128,7 @@ said:
 | Syllables | Keys/Stroke (Lyk, by frequency) | Keys/Stroke (Plover, by frequency) | Keys/Stroke (Lapwing, by frequency) |
 |---|---|---|---|
 | 1 | 2.89 | 3.19 | 3.59 |
-| 2 | 4.79 | 4.70 | 5.00 |
+| 2 | 4.80 | 4.70 | 5.00 |
 | 3 | 4.80 | 4.92 | 5.25 |
 | 4+ | 5.32 | 5.22 | 5.48 |
 <!-- lyk:usage-table:end -->
