@@ -659,6 +659,17 @@ fn the_vowel_key_replaces_a_star_dodge_and_only_adds_elsewhere() {
     // `attack` was `TA*K`, the star only telling it from `tack`
     assert_eq!(outline("attack").as_deref(), Some("əTABG"));
     assert!(generated.entries.iter().any(|e| e.word == "attack" && crate::stroke::render_outline(&e.outline) == "TA*BG"));
+    // A long rest is one stroke where its skeleton fits, and the brief it replaces stays another way in
+    assert_eq!(outline("analysis").as_deref(), Some("əTPHALS"));
+    // ... or beside the word's own outline where that is a brief with fewer keys
+    assert_eq!(outline("intuitive").as_deref(), Some("STRAOUF"));
+    assert!(generated.entries.iter().any(|e| e.word == "intuitive" && e.origin == Origin::WeakAlternate && crate::stroke::render_outline(&e.outline) == "əTPHAOUFT"));
+    assert!(generated.entries.iter().any(|e| e.word == "analysis" && crate::stroke::render_outline(&e.outline) == "əTPHALS/+-S"));
+    // A brief no rule writes gives way to a `ə` outline of no more keys (`alert` `HRAERT`), but the
+    // commonest words keep theirs (`of` `-F`, `again` `STPWE`)
+    assert_eq!(outline("alert").as_deref(), Some("əHRERT"));
+    assert_eq!(outline("of").as_deref(), Some("-F"));
+    assert_eq!(outline("again").as_deref(), Some("STPWE"));
     // `about` keeps its brief; its `ə` outline is another way in
     assert_eq!(outline("about").as_deref(), Some("P"));
     assert!(generated.entries.iter().any(|e| e.word == "about" && e.origin == Origin::WeakAlternate));

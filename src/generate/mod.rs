@@ -600,7 +600,8 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     // has an entry alone, and the number bar is free on all of them. See `crate::phrases::grammar`.
     let questions = crate::phrases::grammar::place_questions(setup, &mut book).map_err(anyhow::Error::msg)?;
     let extras_added = fill::extras(setup, &pools, &settled.offers, &mut book, None);
-    let weak = weak::place(setup, &prose_words, &|w: &str| is_literal_override(w) || briefs.memorized.contains(w), &mut book);
+    let pool_index: HashMap<&str, &[Candidate]> = pools.iter().collect();
+    let weak = weak::place(setup, &prose_words, &|w: &str| is_literal_override(w) || briefs.memorized.contains(w), &|w, o| weak::derived(&pool_index, w, o), &mut book);
     let stranded: Vec<String> =
         fill::stranded(setup, &book, &settled.released, &noise).into_iter().filter(|w| !briefs.memorized.contains(w)).collect();
     let splits = split::record(setup, &pools, &links, &book.entries, &book.splits);

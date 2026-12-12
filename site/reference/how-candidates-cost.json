@@ -52,7 +52,7 @@
       ["Keys", "1,000 each", "Counts keys, not which."],
       ["Ergonomics", "0 to 928", "Under 1,000 even for every key at once (`*` included, scores 928): only breaks ties between candidates with equal strokes and keys. The only tier that knows which keys."]
     ] },
-    { "t": "p", "x": "The vowel key's pass (see [the vowel key ə](#/ref/vowel-key)) runs after the settling and compares by the first two tiers only (strokes and keys, no ergonomics), less `reward` in `rules/vowel-key.toml` (now `0`): a `ə` outline that costs strictly less than the word's own outline becomes the word's own." },
+    { "t": "p", "x": "The vowel key's pass (see [the vowel key ə](#/ref/vowel-key)) runs after the settling and compares by the first two tiers only (strokes and keys, no ergonomics), less `reward` in `rules/vowel-key.toml` (now `0`): a `ə` outline that costs strictly less than the word's own outline becomes the word's own; so does one with no more strokes and no more keys that replaces a brief no rule writes (see the vowel key page: `brief_keys` 0, `brief_max_keys` 9, the 1,000 commonest words exempt)." },
     { "t": "h3", "x": "Worked cost example" },
     { "t": "p", "x": "Two one-stroke, four-key candidates tied on strokes and keys, split by ergonomics:" },
     { "t": "table", "head": ["Candidate", "Strokes", "Keys", "Ergonomics", "candidate_cost"], "rows": [

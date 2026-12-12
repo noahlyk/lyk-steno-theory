@@ -286,37 +286,37 @@
     [
      "`02-lyk-words.json`",
      "each word's own outline: gold briefs, the plain rules reading, spelling and voicing variants, ladder-settled clashes, family members' shapes",
-     "63,760"
+     "62,874"
     ],
     [
      "`02-lyk-short.json`",
      "long words written shorter by the brevity steps (`lead`, `fold`, `lean`, `ends`, `shell`, `skeleton`; see [how short](#/ref/brevity))",
-     "56,466"
+     "54,838"
     ],
     [
      "`02-lyk-backups.json`",
      "the `+`-joined fallbacks, composed from other words' own outlines (see [syllables](#/ref/syllables), [ways to join](#/ref/ways-to-join)); not deployed: the solver reads them, and they are its test set",
-     "5,033,547 in `out/lyk`"
+     "5,033,724 in `out/lyk`"
     ],
     [
      "`02-lyk-extras.json`",
      "extra one-stroke ways to write a word, filling strokes nothing else needed (see [briefs](#/ref/briefs))",
-     "33,593"
+     "31,788"
     ],
     [
      "`02-lyk-weak.json`",
-     "the vowel key's outlines that are their word's own, each replacing a `*` dodge or a costlier outline (see [the vowel key ə](#/ref/vowel-key))",
-     "2,836"
+     "the vowel key's outlines that are their word's own, each replacing a `*` dodge, a costlier outline or a brief no rule writes (see [the vowel key ə](#/ref/vowel-key))",
+     "3,969"
     ],
     [
      "`02-lyk-alternates.json`",
      "another pronunciation's outline for a word, and every other vowel-first word's `ə` outline beside its own",
-     "15,168"
+     "14,811"
     ],
     [
      "`02-lyk-phrases.json`",
      "two common words in one stroke (see [phrases](#/ref/phrases))",
-     "7,213"
+     "7,455"
     ],
     [
      "`02-lyk-phrasing.json`",

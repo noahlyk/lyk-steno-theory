@@ -117,8 +117,8 @@ join key and the `KWR` or star they put on a continuation stroke, which the join
 |---|---|---|---|---|---|---|
 | 1 | 89% | 77% | 82% | 5.59 | 5.65 | 5.84 |
 | 2 | 59% | 44% | 51% | 6.11 | 4.90 | 5.25 |
-| 3 | 37% | 25% | 31% | 6.02 | 4.78 | 5.14 |
-| 4+ | 23% | 17% | 18% | 6.25 | 4.94 | 5.18 |
+| 3 | 37% | 25% | 31% | 6.06 | 4.78 | 5.14 |
+| 4+ | 23% | 17% | 18% | 6.33 | 4.94 | 5.18 |
 <!-- lyk:score-table:end -->
 
 Keys/Stroke above counts each distinct word once. With each word counted as many times as it is
@@ -129,8 +129,8 @@ said:
 |---|---|---|---|
 | 1 | 2.89 | 3.19 | 3.59 |
 | 2 | 4.79 | 4.70 | 5.00 |
-| 3 | 4.78 | 4.92 | 5.25 |
-| 4+ | 5.29 | 5.22 | 5.48 |
+| 3 | 4.80 | 4.92 | 5.25 |
+| 4+ | 5.32 | 5.22 | 5.48 |
 <!-- lyk:usage-table:end -->
 
 One-syllable figures drop for every theory under this weighting: a few common short words (*the*,

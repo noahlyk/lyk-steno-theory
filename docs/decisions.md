@@ -3684,3 +3684,73 @@ dodge at any `reward` under 25,000.
 
 **Rejected.** Counting ergonomics in the comparison: it is up to 928 per outline, enough to make `if` `F`
 lose to `ə-F` at a reward of 500. A reward above 1000: moves drilled one-stroke words.
+
+## `ə` propagates: briefs give way, long rests are one stroke (`rules/vowel-key.toml`)
+
+**Rules.** (1) A rest of two syllables or more also has a one-stroke `ə` outline (`skeleton = true`):
+the rest's first consonants, its stressed vowel, every consonant after it (a consonant already down
+is not pressed again), else the consonants of its stressed and last syllables: *analysis* `əTPHALS`
+(was `A*PBLS`), *intuitive* `əTPHAOUFT` (beside `STRAOUF`, which has 2 keys fewer). It is one of the word's `ə` outlines, judged
+first (cheapest); the plain outline stays as another way in. Its split is not recorded for the short
+notation (recording it rewrote 9 symbols of the right-hand table and the aliases of 75 unrelated
+outlines). A skeleton that is only a way in is placed after every plain outline. (2) A brief (an
+outline in no rule's output, `Origin::Brief` with no rule candidate of the same text) gives way to the
+word's `ə` outline when that has no more strokes and at most `brief_keys` (0) more keys, 9 keys at
+most, unless the word's plain reading is cheaper than it and free (else `stranded` fires: *extra*
+`KPRA`). The 1,000 commonest words keep their briefs (`brief_min_rank`: `-F` `of`, `S` `is`, `TP`
+`if`). A memorized outline, a set brief and the `keep` list (empty) are never displaced.
+
+**Population** (top 20,000 words by frequency): 3,102 start with a vowel, 32 of those have nothing
+after it (*a*, *I*), 3,052 have a `ə` outline, 81 have none (a rest that starts `NG`: *angry*, *uncle*,
+*anchor*; `V R`: *everything*; abbreviations). Classes by the best `ə` outline against the word's own
+(own = brief or dodge: no rule writes it):
+
+| class | `brief_keys` 0 (shipped) | `brief_keys` 3 |
+|---|---|---|
+| (a) `ə` clearly better: fewer strokes, or as many with a brief or dodge and no more keys (last column: up to 3 more) | 822 words, 1.0% of tokens | 1,321, 4.4% |
+| (b) equal (same strokes, own is a rule's output) | 1,591, 5.7% | 1,092, 2.3% |
+| (c) `ə` worse: more strokes than the own outline (*every* `EF`, *information* `TP-FGS`, *evidence*: the stroke cannot be typed) | 543, 0.6% | 543, 0.6% |
+| pinned: memorized or a set brief | 96, 10.1% | 96, 10.1% |
+
+Class (a) as the word's own `ə` outline, by build (top-20,000 vowel-first words; whole dictionary in
+brackets: every `ə`-own word of the dictionary): `main` (dodges only) 152 (662), the reward commit 428 (2,836), this 569 (3,969). Of class
+(a) left out now: 176 lose the text to a commoner word (*iraq* to *erika*, *arose* to *arrows*), 61
+have a cheaper free plain reading or a second pronunciation, 14 pass the 9-key cap, 2 rank under 1,000.
+
+| top-20,000 vowel-first words | `main` | reward commit | this |
+|---|---|---|---|
+| strokes per word (weighted by frequency) | 1.0191 | 1.0121 | 1.0083 |
+| keys per word | 2.79 | 2.77 | 2.76 |
+| own outline has a `*` (words, share of tokens) | 442, 0.53% | 413, 0.48% | 388, 0.47% |
+| own outline a brief no rule writes (words, share) | 1,010, 4.94% | 970, 4.90% | 872, 4.85% |
+| own outline is `ə` (words, share) | 211, 0.30% | 513, 0.50% | 664, 0.57% |
+
+Against `main`, 515 words (0.30% of tokens) change outline (138 brief, 285 rule-written, 32 dodge to
+`ə`); against the reward commit, 262 (0.12%): 98 briefs, 50 rule-written outlines, 11 dodges, 95
+`ə` outlines to a one-stroke `ə` outline (or a shorter one), and 8 words lose their `ə` outline to a commoner
+word's (*arose* to *arrows*). The dictionary writes 5,217,406 entries (5,214,457 before):
+2,949 more, 1 outline lost (*attachable*), 110 rare words' `ə` outlines now belong to a commoner word (*ablating* `əBLĀTŊ`
+to *obligate*, a skeleton). The short notation's table is unchanged.
+
+**Practised words** (the typing history, attempts and misses only): none with 5 or more attempts changes
+against the reward commit. Against `main`, *hours* (27 attempts, 70% missed), *age* (46, 76%) and
+*odds* (8, 88%) change; they are the reward commit's, not this one's. *again*, *other*, *about*,
+*always*, *around*, *area*, *among*, *enter*, *expect* and *already* do not move: six are memorized, the
+other four are among the 1,000 commonest.
+
+**Does not move, honestly.** The words in the brief that motivated this are mostly out of reach:
+`ə` for *about* costs 5 keys against `P`'s 1, *again* 8 against 5, *always* 8 against 4, *along* 7
+against 3, *almost* 8 against 4, *intuitive* `əTPHAOUFT` 9 against `STRAOUF`'s 7 (it stays beside
+the brief). The gain is in the middle of the list: ranks 1,000 to 20,000.
+
+**Measured and not shipped: `brief_keys = 3`.** Class (a) (the +3 column) as their own `ə` outline 847
+instead of 613 in the top 20,000 (898 vs 664 `ə`-own words, 4,422 vs 3,969 in the dictionary), brief
+words 637 instead of 872. It fails three guard tests: words that cost more than Plover's 7.6% against
+7.5% (100 passages) and 8.6% against 8.5% (Gutenberg), and `-ed` family members reachable as stem +
+ending 751 of 847 (88.7%, bar 90%): a promoted stem's `ə` outline has no `stem + ending` entry. At
+`brief_keys = 1` the first two still fail (7.6%, 8.5%). Raising it needs the two bars moved by a tenth
+of a point and the family pass to compose onto `ə` stems.
+
+**Rejected.** No rank guard (it moves *of* `-F` to `ə-F`, *is* `S` to `ə-Z`, *if* `TP` to `ə-F`); the
+skeleton that keeps only the first and last syllable's consonants (`ends`: too cryptic); `ə` for a rest
+that starts no syllable and an unstressed vowel (out of steno order, unreadable).

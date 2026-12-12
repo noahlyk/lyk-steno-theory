@@ -72,11 +72,19 @@ impl Rules {
         if syllables.len() + usize::from(prefix.is_some()) < 2 {
             return Vec::new();
         }
-        let Some((onset, start, onset_right, onset_groups)) = self.skeleton_left(&syllables) else { return Vec::new() };
+        let prefix_group = prefix.map(|p| (p, labelled[..skip.unwrap_or(0)].to_vec()));
+        self.skeletons_of(&syllables, prefix_group, any)
+    }
+
+    /// [`Self::skeletons_split`] for syllables already cut, with the prefix stroke and its sounds
+    /// if there is one.
+    fn skeletons_of(&self, syllables: &[Syllable], prefix_group: Option<(Stroke, Vec<String>)>, any: bool) -> Vec<(Step, bool, Stroke, Vec<Group>)> {
+        let prefix = prefix_group.as_ref().map(|(p, _)| *p);
+        let Some((onset, start, onset_right, onset_groups)) = self.skeleton_left(syllables) else { return Vec::new() };
         let onset = Stroke(onset.0 | prefix.map_or(0, |p| p.0));
         let mut left_groups: Vec<Group> = Vec::new();
-        if let Some(p) = prefix {
-            left_groups.push((p.0 & !Stroke::STAR, labelled[..skip.unwrap_or(0)].to_vec()));
+        if let Some((p, sounds)) = prefix_group {
+            left_groups.push((p.0 & !Stroke::STAR, sounds));
         }
         left_groups.extend(onset_groups);
         let syllables = &syllables[start..];
@@ -163,6 +171,75 @@ impl Rules {
         }
     }
 
+    /// A vowel-first word's first vowel and the sounds after it (an `ER` first leaves its `R` to
+    /// them); `None` when it does not start with a vowel or nothing follows it.
+    fn weak_rest(&self, word: &str, sounds: &[String]) -> Option<(String, Vec<String>)> {
+        let first = sounds.first().filter(|s| s.ends_with(|c: char| c.is_ascii_digit()))?;
+        let labelled = self.label(word, sounds);
+        let mut rest: Vec<String> = labelled[1..].to_vec();
+        if plain(first) == "ER" {
+            rest.insert(0, "R".to_owned());
+        }
+        if rest.is_empty() {
+            return None;
+        }
+        Some((first.clone(), rest))
+    }
+
+    /// The vowel key's outline with the rest in one stroke: `ə` plus the rest's skeleton, its
+    /// first consonants, its stressed vowel and every consonant after it (`intuitive`
+    /// `əTPHAOUTF`), the form the skeleton step gives any long word; where they do not fit one
+    /// stroke, the consonants of its stressed and last syllables (`analysis` `əNALS`). Only for a
+    /// rest of two syllables or more; `None` where neither fits one stroke.
+    pub fn weak_skeleton(&self, word: &str, sounds: &[String]) -> Option<WeakLead> {
+        let is_vowel = |s: &String| s.ends_with(|c: char| c.is_ascii_digit());
+        let (first, rest) = self.weak_rest(word, sounds)?;
+        if rest.iter().filter(|s| is_vowel(s)).count() < 2 {
+            return None;
+        }
+        let mut syllables = self.syllables(&rest)?;
+        let onset: Vec<&str> = syllables.first()?.onset.iter().map(|s| plain(s)).collect();
+        let mut classic = first.ends_with('0');
+        let lead = if onset.is_empty() || self.onsets.contains(&onset.join(" ")) {
+            None
+        } else {
+            // Consonants that start no syllable are pressed together, as `weak_lead` does, before a
+            // stressed vowel
+            if !syllables.first()?.vowel.ends_with('1') {
+                return None;
+            }
+            classic = false;
+            let onset = std::mem::take(&mut syllables.first_mut()?.onset);
+            let (keys, _, _) = Self::shared_groups(&onset, &self.onset, &self.onset_cluster)?;
+            if keys.0 & !(Stroke::LEFT | Stroke::STAR) != 0 {
+                return None;
+            }
+            Some((Stroke(keys.0 & !Stroke::STAR), onset))
+        };
+        // A consonant already in the stroke is not pressed again (`analysis`'s second `S`)
+        let mut seen: Vec<String> = Vec::new();
+        for (at, syllable) in syllables.iter_mut().enumerate() {
+            let mut fresh = |sounds: &mut Vec<String>, drop: bool| {
+                sounds.retain(|s| {
+                    let new = !seen.iter().any(|p| p == plain(s));
+                    seen.push(plain(s).to_owned());
+                    new || !drop
+                });
+            };
+            fresh(&mut syllable.onset, at > 0);
+            fresh(&mut syllable.coda, true);
+        }
+        // All the consonants, else those of the stressed and last syllables; the stressed vowel stays
+        let found = self.skeletons_of(&syllables, lead, true);
+        let (_, _, mut stroke, mut groups) = [Step::Skeleton, Step::Shell]
+            .into_iter()
+            .find_map(|want| found.iter().find(|(step, vowel, _, _)| *step == want && *vowel))
+            .cloned()?;
+        stroke.0 |= Stroke::WEAK;
+        groups.first_mut()?.0 |= Stroke::WEAK;
+        Some(WeakLead { outline: vec![stroke], split: vec![groups], classic })
+    }
+
     /// The vowel key's outline for a word that starts with a vowel: that vowel is the key `ə`, and
     /// the rest of the word's sounds are written plainly (`away` `əWĀ`, `apart` `əPART`). An `ER`
     /// first leaves its R to the rest (`arrest`, `ER0 EH1 S T`, is `əREFT`). The rest's first
@@ -174,15 +251,7 @@ impl Rules {
     /// strokes after the first. See `site/reference/vowel-key.json`.
     pub fn weak_lead(&self, word: &str, sounds: &[String]) -> Option<WeakLead> {
         let is_vowel = |s: &String| s.ends_with(|c: char| c.is_ascii_digit());
-        let first = sounds.first().filter(|s| is_vowel(s))?;
-        let labelled = self.label(word, sounds);
-        let mut rest: Vec<String> = labelled[1..].to_vec();
-        if plain(first) == "ER" {
-            rest.insert(0, "R".to_owned());
-        }
-        if rest.is_empty() {
-            return None;
-        }
+        let (first, rest) = self.weak_rest(word, sounds)?;
         // The rest written as a word of its own with an onset a syllable can start with: what an
         // unstressed first vowel makes the word's own outline in place of a `*` dodge
         let mut classic = first.ends_with('0');

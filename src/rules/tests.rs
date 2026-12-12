@@ -766,3 +766,18 @@ fn a_first_vowel_is_the_vowel_key_and_the_rest_is_written_plainly() {
     assert_eq!(weak("an", "AH0 N"), "ə-PB");
     assert!(!classic("an", "AH0 N"));
 }
+
+#[test]
+fn a_long_rest_is_one_stroke_after_the_vowel_key_where_its_skeleton_fits() {
+    let rules = Rules::built_in().unwrap();
+    let skeleton = |word: &str, text: &str| rules.weak_skeleton(word, &sounds(text)).map_or_else(|| "-".to_owned(), |lead| render_outline(&lead.outline));
+    // The rest's first consonants, its stressed vowel, every consonant after it (a repeated one
+    // is already down)
+    assert_eq!(skeleton("intuitive", "IH0 N T UW1 AH0 T IH0 V"), "əTPHAOUFT");
+    assert_eq!(skeleton("important", "IH0 M P AO1 R T AH0 N T"), "əPHORPBT");
+    // Where all the consonants do not fit, those of the stressed and last syllables
+    assert_eq!(skeleton("analysis", "AH0 N AE1 L AH0 S AH0 S"), "əTPHALS");
+    // A rest of one syllable is already one stroke
+    assert_eq!(skeleton("attack", "AH0 T AE1 K"), "-");
+    assert_eq!(skeleton("add", "AE1 D"), "-");
+}
