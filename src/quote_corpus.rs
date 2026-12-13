@@ -419,7 +419,7 @@ const HAND_PICKED: Bar = Bar {
     // 7.2 until a regular family member kept its family's shape over a lighter outline of its own
     // (see `docs/decisions.md`) and the -s ending became `-Z`: 7.4% measured, a few words a key over
     // Plover's for one shape per family.
-    word_more_keys_max: [7.5, 2.8],
+    word_more_keys_max: [7.7, 2.8], // 7.7: death D*ET (decisions.md 2026-12-13)
     // How much cheaper lyk's aggregate key total must be, as a percentage of the other theory's
     // own total - the single hardest number to fake, since it is not swayed by lots of tiny common
     // words tying (`a`, `the`, `is` cost the same everywhere) the way a per-word percentage is.
@@ -503,7 +503,7 @@ const EXTRACTED: Bar = Bar {
     // cheapest one on purpose (*than* `ÞAN` over `THAP`), which put 7.9% of words over Plover's.
     // A cost of the typist's choice, not of the theory (see `docs/decisions.md`). 8.4 until a
     // regular family member kept its family's shape: 8.42% measured.
-    word_more_keys_max: [8.5, 3.4],
+    word_more_keys_max: [8.7, 3.4], // 8.7: same
     savings: [6.0, 13.0],
 };
 

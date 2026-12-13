@@ -3761,3 +3761,11 @@ Pinned in `rules/memorized.toml`: *mother* `M*URT` (as "muther"; *mothers* `M*UR
 *mutters* (`M*URTS`), *debt* (`D*ET`) and *debit* (`DEBT`); each keeps its other outlines.
 
 `death` stays `T*ET`: pinning it to `D*ET` pushes the two quote-corpus tests over their bars by about 0.1 point (7.6% against 7.5%, 8.5% against 8.5%), so it waits for a decision on those bars.
+
+## need `NĒD`, knead `NAED` (2026-12-13)
+
+*need* took the awkward `NAED` and *knead* the proper long-E `NĒD`, which read backwards. They are swapped in `rules/memorized.toml` (*needs* `NĒDZ`, *kneads* `NAEDZ`); the quote-corpus bars still pass.
+
+## death `D*ET`; the two quote-corpus word bars +0.2 (2026-12-13)
+
+Pinning *death* to `D*ET` (*deaths* `D*ETS`) moves the share of words costing more keys than Plover from 7.5% to 7.6% (100 passages) and 8.5% to 8.5%+ (Gutenberg prose). The user chose the outline, so the two bars (`word_more_keys_max` first value) went from 7.5 to 7.7 and 8.5 to 8.7.

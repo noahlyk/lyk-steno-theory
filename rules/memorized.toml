@@ -65,7 +65,10 @@ what = ["WHA"]  # 412
 right = ["ROIT"]  # 410
 general = ["JERL"]  # 409 256 124
 late = ["LAET"]  # 404
-need = ["NAED"]  # 403
+need = ["NĒD"]  # 403; was NAED (swapped with knead)
+needs = ["NĒDZ"]
+knead = ["NAED"]
+kneads = ["NAEDZ"]
 change = ["ČĀ"]  # 398
 foot = ["FƱT"]  # 393
 each = ["AEČ"]  # 389
@@ -816,7 +819,8 @@ wait = ["WĀT"]  # 8 in 5 days = WĀT
 original = ["OG"]  # 8 in 5 days
 men = ["MEN"]  # 8 in 5 days = MEN
 rub = ["RUB"]  # 8 in 5 days
-death = ["T*ET"]  # 8 in 5 days
+death = ["D*ET"]  # 8 in 5 days; was T*ET
+deaths = ["D*ETS"]
 mother = ["M*URT"]  # "muther"
 mothers = ["M*URTS"]
 debt = ["DEBT"]
