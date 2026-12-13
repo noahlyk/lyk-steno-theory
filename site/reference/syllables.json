@@ -238,7 +238,7 @@
     { "t": "h3", "x": "The three family rules" },
     { "t": "list", "ordered": true, "items": [
       "**Add the ending's key.** [[build|PWHR]] gives [[builds|PWHR-Z]], [[buildings|PWHR-GZ]], [[builder|PWHR-R]], [[builders|PWHR-RZ]], [[building|PWHR-G]]; [[play|PHRAEU]] gives [[plays|PHRAEUZ]], [[played|PHRAEUD]]; [[start|ST-RT]] gives [[started|ST-RTD]], [[starting|ST-RGT]].",
-      "**If the root already holds that key, add the star too.** [[need|TPHAED]] gives [[needed|TPHA*ED]]; [[do|-D]] gives [[did|*D]].",
+      "**If the root already holds that key, add the star too.** [[need|TPHAOED]] gives [[needed|TPHAO*ED]]; [[do|-D]] gives [[did|*D]].",
       "**\"-s\" always adds `-Z`**, whatever it sounds like, as its [standalone stroke](#/ref/suffixes) does; `-S` is a word's own *s* sound, never the ending. After a root ending in `-T` the shape `-TZ` cannot be struck (a diagonal, see [typable](#/ref/typable)), so that member keeps its own reading ([[cats|KATS]]). [[girl|TKPWEURL]] gives [[girls|TKPWEURLZ]], [[think|-PBG]] gives [[thinks|-PBGZ]].",
       "**\"-ing\" on a root ending in the K chord `-BG` swaps it for a bare `-G`** (Plover's convention): [[talk|TAUBG]] gives [[talking|TAUG]], [[look|HRAOBG]] gives [[looking|HRAOG]], [[speak|SPAEBG]] gives [[speaking|SPAEG]]. Rule 2 offers the star form as well; cost picks."
     ] },
