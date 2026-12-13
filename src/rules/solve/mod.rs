@@ -1571,7 +1571,7 @@ mod tests {
         assert_ne!(model.answer("TABG/+-D").as_deref(), Some("attacked"));
         // The key is no group of keys: `əTABG`'s only group is `-BG`
         let keys = |text: &str| super::core::parse_stroke(text).expect("keys");
-        let groups = model.groups_after("əTABG/+-D", "", false).expect("a reading's groups");
+        let groups = model.groups_after("əTABG/+-S", "", false).expect("a reading's groups");
         assert_eq!(groups[0], vec![keys("-BG")]);
         assert_eq!(core::parse_stroke("əTABG"), Some(keys("TABG") | core::WEAK));
         // Typed `'`, and before or after `#` (keymux writes its extra keys first)

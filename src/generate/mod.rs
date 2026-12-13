@@ -199,7 +199,8 @@ pub enum Origin {
     /// `site/reference/briefs.json`.
     Extra,
     /// The vowel key's outline (`ə` + the rest of the word, `attack` `əTAK`), made the word's
-    /// own outline because the one it had was a `*` dodge: outranks every origin but
+    /// own outline because the one it had was a `*` dodge, cost more, or hid the first vowel (a
+    /// brief or a shortening step's outline), or because its family's stem has one: outranks every origin but
     /// [`Origin::Memorized`], and the dodge stays where it was as another way in. See
     /// [`weak`] and `site/reference/vowel-key.json`.
     Weak,
@@ -601,7 +602,7 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     let questions = crate::phrases::grammar::place_questions(setup, &mut book).map_err(anyhow::Error::msg)?;
     let extras_added = fill::extras(setup, &pools, &settled.offers, &mut book, None);
     let pool_index: HashMap<&str, &[Candidate]> = pools.iter().collect();
-    let weak = weak::place(setup, &prose_words, &|w: &str| is_literal_override(w) || briefs.memorized.contains(w), &|w, o| weak::derived(&pool_index, w, o), &mut book);
+    let weak = weak::place(setup, &prose_words, &|w: &str| is_literal_override(w) || briefs.memorized.contains(w), &|w, o| weak::rule_origin(&pool_index, w, o), &links, &mut book);
     let stranded: Vec<String> =
         fill::stranded(setup, &book, &settled.released, &noise).into_iter().filter(|w| !briefs.memorized.contains(w)).collect();
     let splits = split::record(setup, &pools, &links, &book.entries, &book.splits);

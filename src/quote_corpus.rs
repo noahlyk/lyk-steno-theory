@@ -419,7 +419,10 @@ const HAND_PICKED: Bar = Bar {
     // 7.2 until a regular family member kept its family's shape over a lighter outline of its own
     // (see `docs/decisions.md`) and the -s ending became `-Z`: 7.4% measured, a few words a key over
     // Plover's for one shape per family.
-    word_more_keys_max: [7.7, 2.8], // 7.7: death D*ET (decisions.md 2026-12-13)
+    // 7.7: death D*ET (decisions.md 2026-12-13). 7.8: the vowel key leans in (`effect` `əFEKT`, `allow`
+    // `əLOU`, a key or two over Plover's brief for one predictable shape; 7.8% measured, see
+    // `rules/vowel-key.toml` and `docs/decisions.md`).
+    word_more_keys_max: [7.9, 2.8],
     // How much cheaper lyk's aggregate key total must be, as a percentage of the other theory's
     // own total - the single hardest number to fake, since it is not swayed by lots of tiny common
     // words tying (`a`, `the`, `is` cost the same everywhere) the way a per-word percentage is.
@@ -503,7 +506,8 @@ const EXTRACTED: Bar = Bar {
     // cheapest one on purpose (*than* `ÞAN` over `THAP`), which put 7.9% of words over Plover's.
     // A cost of the typist's choice, not of the theory (see `docs/decisions.md`). 8.4 until a
     // regular family member kept its family's shape: 8.42% measured.
-    word_more_keys_max: [8.7, 3.4], // 8.7: same
+    // 8.7: same. 8.9: the vowel key leans in, as above (8.8% measured).
+    word_more_keys_max: [8.9, 3.4],
     savings: [6.0, 13.0],
 };
 

@@ -475,7 +475,7 @@ mod tests {
         assert!(nature.iter().any(|l| l.split_whitespace().next() == Some("NĀRT")), "{nature:?}");
         // A brief, and a stroke no entry has, are written as the table reads their keys too
         let enemy = self::lines("enemy", ALL, false, false);
-        assert_eq!(enemy[1].split_whitespace().nth(1), Some("NAEM"), "{enemy:?}");
+        assert!(enemy.iter().any(|l| l.split_whitespace().next() == Some("NAEM")), "{enemy:?}");
         assert!(self::lines("TPHAEPL", ALL, false, false)[1].contains("NAEM"));
         let miss = self::lines("TPHAOEUTS/TKPWAOEUT", ALL, false, false);
         assert!(miss[1].contains("NĪTS/GĪT"), "{miss:?}");

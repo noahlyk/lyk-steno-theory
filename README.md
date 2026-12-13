@@ -22,7 +22,7 @@ Overall: keys per stroke across all words, weighted by how often each word is sa
 <!-- lyk:overall-table:start -->
 | Theory | Keys/Stroke, weighted by how often each word is said |
 |---|---|
-| Lyk | 3.29 |
+| Lyk | 3.30 |
 | Plover | 3.57 |
 | Lapwing | 3.94 |
 <!-- lyk:overall-table:end -->
@@ -116,9 +116,9 @@ join key and the `KWR` or star they put on a continuation stroke, which the join
 | Syllables | Same as Plover or Lapwing | Plover | Lapwing | Keys/Stroke (Lyk) | Keys/Stroke (Plover) | Keys/Stroke (Lapwing) |
 |---|---|---|---|---|---|---|
 | 1 | 89% | 77% | 82% | 5.59 | 5.65 | 5.84 |
-| 2 | 59% | 44% | 51% | 6.11 | 4.90 | 5.25 |
-| 3 | 37% | 25% | 31% | 6.06 | 4.78 | 5.14 |
-| 4+ | 23% | 17% | 18% | 6.33 | 4.94 | 5.18 |
+| 2 | 59% | 44% | 51% | 6.16 | 4.90 | 5.25 |
+| 3 | 37% | 25% | 31% | 6.15 | 4.78 | 5.14 |
+| 4+ | 23% | 17% | 18% | 6.41 | 4.94 | 5.18 |
 <!-- lyk:score-table:end -->
 
 Keys/Stroke above counts each distinct word once. With each word counted as many times as it is
@@ -128,9 +128,9 @@ said:
 | Syllables | Keys/Stroke (Lyk, by frequency) | Keys/Stroke (Plover, by frequency) | Keys/Stroke (Lapwing, by frequency) |
 |---|---|---|---|
 | 1 | 2.89 | 3.19 | 3.59 |
-| 2 | 4.80 | 4.70 | 5.00 |
-| 3 | 4.80 | 4.92 | 5.25 |
-| 4+ | 5.32 | 5.22 | 5.48 |
+| 2 | 4.83 | 4.70 | 5.00 |
+| 3 | 4.88 | 4.92 | 5.25 |
+| 4+ | 5.47 | 5.22 | 5.48 |
 <!-- lyk:usage-table:end -->
 
 One-syllable figures drop for every theory under this weighting: a few common short words (*the*,

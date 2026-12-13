@@ -94,8 +94,9 @@ pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against:
     }
     let weak = &generated.weak;
     println!(
-        "  the vowel key `ə`: {} words' own outline, {} beside their own, {} left out as collisions{}",
+        "  the vowel key `ə`: {} words' own outline ({} family members following their stem), {} beside their own, {} left out as collisions{}",
         weak.main,
+        weak.family,
         weak.alternate,
         weak.collisions.len(),
         if weak.collisions.is_empty() || report { String::new() } else { " (build --report lists them)".to_owned() }

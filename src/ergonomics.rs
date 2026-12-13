@@ -552,7 +552,10 @@ mod tests {
         let lyk = dictionary_fixture::cheapest();
 
         let bands = [
-            Band { name: "top 1,000", max_rank: 999, avg_ceiling: 150.0, bad_pct_ceiling: 5.0 },
+            // 150 until the vowel key took words ranked 200 to 1,000 whose outline hid the first
+            // vowel (`ahead` `əHED`, `across` `əKROS`): 150.29 measured. Deliberate; see
+            // `docs/decisions.md`.
+            Band { name: "top 1,000", max_rank: 999, avg_ceiling: 151.0, bad_pct_ceiling: 5.0 },
             // 250 until a regular family member kept its family's shape over a lighter outline of
             // its own (`drugs` `TKRUGZ` over Plover's `TKRUGS`) and the -s ending became `-Z`: the
             // band's average rose from 248.3 to 260.0 for one shape per family. Deliberate; see

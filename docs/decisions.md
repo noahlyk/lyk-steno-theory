@@ -3769,3 +3769,97 @@ Pinned in `rules/memorized.toml`: *mother* `M*URT` (as "muther"; *mothers* `M*UR
 ## death `D*ET`; the two quote-corpus word bars +0.2 (2026-12-13)
 
 Pinning *death* to `D*ET` (*deaths* `D*ETS`) moves the share of words costing more keys than Plover from 7.5% to 7.6% (100 passages) and 8.5% to 8.5%+ (Gutenberg prose). The user chose the outline, so the two bars (`word_more_keys_max` first value) went from 7.5 to 7.7 and 8.5 to 8.7.
+
+## `ə` leans in: outlines that hide the first vowel give way (`rules/vowel-key.toml`)
+
+**Why.** `ə` still felt second class: *effect* `FET`, *appear* `PIR`, *allow* `LOU`, *achieve*
+`ČEF`, *assume* `SŪM` kept an outline that drops or hides the first vowel, and their `ə` form
+(`ə` + the plain rest) was only a way in. Most of these were not briefs at all but shortening
+steps (`lead`, `skeleton`, `shell`, `ends`), which the previous pass never touched.
+
+**Rules.** (1) `short`: a shortening step's outline (every step but the fold) gives way like a
+brief. (2) `extra_keys` (2, was `brief_keys` 0): the `ə` outline may have that many more keys
+than the outline it replaces, and `plain_bonus` (1) more when it is `ə` + the rest's plain
+outline, not its one-stroke skeleton (the `ə` key forgiven: it counts as if spelt). Never more
+strokes, `max_keys` 9. (3) `min_rank` 200 (was 1,000). (4) `family`: a member of a stem whose
+own outline became a `ə` outline follows it (the stem's shape with the ending's keys, else its own
+cheapest `ə` outline, same allowance, only into a text no commoner word wants), and the stem's `ə`
+outline plus the ending's stroke is always a way in (`əFEKT/+-D`). (5) `star`: a word whose `ə`
+outline a commoner word holds gets it with the star as a way in (*accept* `ə*SKEPT`, *except*
+keeps `əSKEPT`): collisions go by frequency. Starred and composed ways in are placed last. (6) A
+`*` dodge now gives way only to a `ə` outline with no more strokes (*officially* and *election*
+had been moved to two strokes; *election* is `L*ŠN` again, one stroke).
+
+**Curve** (top-20,000 vowel-first words against `main`; keys and strokes per 1,000 words typed,
+weighted over the top-20,000 words' frequency; quote corpus: % of words over Plover's keys, 100
+passages / Gutenberg, `main` 7.6 / 8.5; Lapwing 1.5 / 2.6 on `main`):
+
+| `extra_keys`, `min_rank` | words move | tokens | keys /1000 | strokes /1000 | quote vs Plover | drilled words moved |
+|---|---|---|---|---|---|---|
+| 0, 1000 | 190 | 0.14% | +1.2 | 0.000 | 7.6 / 8.6 | none |
+| 1, 500 | 341 | 0.31% | +3.4 | 0.000 | 7.8 / 8.7 | none |
+| **2, 200 (shipped)** | **517** | **0.59%** | **+8.9** | **-0.103** | **7.8 / 8.8** (Lapwing 1.9 / 2.9) | **none** |
+| 2, 100 | 521 | 0.77% | +13.4 | -0.103 | 8.0 / 9.2 | *again*, *other* |
+| 3, 100 | 584 | 1.00% | +23.1 | +0.017 | 8.8 / 9.6 | *again*, *other* |
+
+All with `plain_bonus` 1, `short`, `family`, `star` on. Rows 1, 2 and 5 were measured before rule (6) and
+the family pass's commoner-word check (their stroke column is that build's; the 3/100 row's one
+word with more strokes is *officially*, which (6) fixes). The bars move 7.7 -> 7.9 and 8.7 -> 8.9 (7.8% and 8.8% measured, each a hair over). README: keys per stroke by frequency 3.29 -> 3.30; two-syllable words 4.80 -> 4.83, three 4.80 -> 4.88, four or more 5.32 -> 5.47. The ergonomic ceiling of the top 1,000 moves 150 -> 151 (150.29 measured: *ahead*, *across*, *instead* now `ə` outlines).
+The 2/100 row needs 8.0 / 9.2 (+0.3 / +0.5) and moves two drilled words; 3/100 needs +1.1 / +0.9.
+`-ed`/`-s`/`-ing` reachability (stem + ending, 90% bar) passes at every row.
+
+**Own outline of the top-20,000 vowel-first words** (words, share of all tokens), `main` -> now:
+brief 950, 5.90% -> 708, 5.51%; shortened 316, 0.31% -> 200, 0.20%; `ə` 625, 0.50% -> 1,104,
+1.06%; dodge 74 -> 75; memorized 94 (9.27%, untouched). `ə`-own words in the dictionary 3,968 ->
+5,057 (390 family members). Entries 5,217,336 -> 5,220,583; no word loses its last entry; 45 `ə`
+ways in change owner (a commoner word's `ə` outline: *edition* `əDIŠN` to *audition*, which
+now owns it; *edition* is `*EGS` again with `E/+DIŠN` beside it).
+
+**Practised words** (attempts, miss rate) that move: none with 20+ attempts and under 30% misses.
+With 5+ attempts: *allow* (8, 12%), *enemy* (11, 18%), *effect* (10, 20%), *arrange* (7, 14%),
+*agree* (27, 56%), *electric* (23, 70%), *experiment* (9, 56%), *issue* (6, 67%), *issues* (17,
+76%), *ideal* (5, 40%).
+
+**Does not move, honestly** (the cost is past 2 + 1 keys): *attention* `T-ŠN` (ə 4 keys more),
+*available* `V-BL` (4), *addition* `AŠN` (4), *accept* `SEP` (its `əSKEPT` is *except*'s,
+commoner; it gets `ə*SKEPT`), *affect* `AFKT` (its `əFEKT` is *effect*'s; `ə*FEKT`).
+
+**Examples** (`main` -> now):
+
+| word | main | now |
+|---|---|---|
+| *effect* | `FET` | `əFEKT` |
+| *affect* | `AFKT` | `AFKT` |
+| *appear* | `PIR` | `əPĒR` |
+| *allow* | `LOU` | `əLOU` |
+| *achieve* | `ČEF` | `əČĒF` |
+| *addition* | `AŠN` | `AŠN` |
+| *attention* | `T-ŠN` | `T-ŠN` |
+| *available* | `V-BL` | `V-BL` |
+| *election* | `əLEK/+-ŠN` | `L*ŠN` |
+| *assume* | `SŪM` | `əSŪM` |
+| *accept* | `SEP` | `SEP` |
+| *intuitive* | `STRŪF` | `əNŪST` |
+| *excuse* | `SKŪS` | `əSKŪS` |
+| *anymore* | `NIM` | `əNORM` |
+| *ahead* | `HAED` | `əHED` |
+| *alright* | `L*RT` | `əLĪT` |
+| *anybody* | `MIB` | `əNOBD` |
+| *instead* | `SNED` | `əSNED` |
+| *unless* | `F-LS` | `əFLES` |
+| *across* | `KRÜS` | `əKROS` |
+| *army* | `AERM` | `əPLI` |
+| *idiot* | `ITD` | `əDĒT` |
+| *agree* | `TBRAE` | `əGRĒ` |
+| *impossible* | `KBOB` | `əMOBLS` |
+| *upset* | `UPS` | `əSPET` |
+| *immediately* | `MĒLD` | `əMĒLTD` |
+| *escape* | `SKAEP` | `əSKĀP` |
+| *address* | `DR*ES` | `əDRES` |
+| *innocent* | `N-NT` | `əNOFNT` |
+| *enemy* | `NAEM` | `əNIM` |
+
+**Rejected.** `yield_alternates` (a commoner word that would only have a `ə` outline as a way in
+yields it to a rarer word that would make it its own): moves the drilled *own* (236 attempts) to
+`ə-N`, *eat* takes `ə-T` from *it*, and *it*, *its*, *earth*, *him*, *art* lose their only `ə`
+outline. Kept as an off knob.

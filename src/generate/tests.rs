@@ -661,20 +661,30 @@ fn the_vowel_key_replaces_a_star_dodge_and_only_adds_elsewhere() {
     assert!(generated.entries.iter().any(|e| e.word == "attack" && crate::stroke::render_outline(&e.outline) == "TA*BG"));
     // A long rest is one stroke where its skeleton fits, and the brief it replaces stays another way in
     assert_eq!(outline("analysis").as_deref(), Some("əTPHALS"));
-    // ... or beside the word's own outline where that is a brief with fewer keys
-    assert_eq!(outline("intuitive").as_deref(), Some("STRAOUF"));
-    assert!(generated.entries.iter().any(|e| e.word == "intuitive" && e.origin == Origin::WeakAlternate && crate::stroke::render_outline(&e.outline) == "əTPHAOUFT"));
+    // ... and replaces a brief with up to two keys fewer (`intuitive` was `STRAOUF`)
+    assert_eq!(outline("intuitive").as_deref(), Some("əTPHAOUFT"));
+    assert!(generated.entries.iter().any(|e| e.word == "intuitive" && crate::stroke::render_outline(&e.outline) == "STRAOUF"));
     assert!(generated.entries.iter().any(|e| e.word == "analysis" && crate::stroke::render_outline(&e.outline) == "əTPHALS/+-S"));
-    // A brief no rule writes gives way to a `ə` outline of no more keys (`alert` `HRAERT`), but the
-    // commonest words keep theirs (`of` `-F`, `again` `STPWE`)
+    // A brief no rule writes gives way to a `ə` outline (`alert` `HRAERT`, `effect` `TPET`), and so
+    // does a shortening step's outline that drops the first vowel (`allow` `HROU`): the rest's plain
+    // outline after `ə` may have up to three more keys. The commonest words keep theirs (`of` `-F`,
+    // `again` `STPWE`)
     assert_eq!(outline("alert").as_deref(), Some("əHRERT"));
+    assert_eq!(outline("effect").as_deref(), Some("əTPEBGT"));
+    assert_eq!(outline("allow").as_deref(), Some("əHROU"));
+    // ... and its family follows: `allowed` and `effects` are `ə` outlines too, and the stem's `ə`
+    // outline plus the ending types the member
+    assert_eq!(outline("allowed").as_deref(), Some("əHROUD"));
+    assert_eq!(outline("effects").as_deref(), Some("əTPEBGTS"));
+    assert!(generated.entries.iter().any(|e| e.word == "effected" && crate::stroke::render_outline(&e.outline) == "əTPEBGT/+-D"));
+    // A word whose `ə` outline a commoner word holds gets it with the star (`except` holds `əSKEPT`)
+    assert!(generated.entries.iter().any(|e| e.word == "accept" && crate::stroke::render_outline(&e.outline) == "əSK*EPT"));
     assert_eq!(outline("of").as_deref(), Some("-F"));
     assert_eq!(outline("again").as_deref(), Some("STPWE"));
     // `about` keeps its brief; its `ə` outline is another way in
     assert_eq!(outline("about").as_deref(), Some("P"));
     assert!(generated.entries.iter().any(|e| e.word == "about" && e.origin == Origin::WeakAlternate));
-    // A stressed first vowel and a rest that starts no syllable only add a way in: `expect` and
-    // `enter` keep their outlines (`accept` loses `əSKEPT` to `except`, which sounds the same after its vowel)
+    // A memorized outline only gains a way in: `expect`, `enter` and `add` keep their outlines
     for word in ["expect", "enter", "add"] {
         assert!(generated.entries.iter().any(|e| e.word == word && e.origin == Origin::WeakAlternate), "{word}");
         assert!(!outline(word).unwrap().contains('ə'), "{word}");
