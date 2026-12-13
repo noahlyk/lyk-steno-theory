@@ -636,12 +636,17 @@ enum Command {
         /// Keep it on this machine: keymux's 00-user.json, never the repository
         #[arg(long)]
         private: bool,
-        /// Replace what the outline types now without asking
+        /// Replace what the outline types now without asking (with `--remove` on a built-in
+        /// outline: unbind it without asking)
         #[arg(long)]
         force: bool,
-        /// Take back the added entry on this outline
-        #[arg(long, value_name = "OUTLINE", conflicts_with_all = ["text", "private", "force", "list"])]
+        /// Unbind an outline: take back your added entry on it; on a built-in outline, offer to
+        /// unbind that (an added `{:deleted}` entry)
+        #[arg(long, value_name = "OUTLINE", conflicts_with_all = ["text", "private", "list", "remove_text"])]
         remove: Option<String>,
+        /// Take back every added entry that types this text
+        #[arg(long, value_name = "TEXT", conflicts_with_all = ["text", "private", "force", "list"])]
+        remove_text: Option<String>,
         /// List the added entries
         #[arg(long, conflicts_with_all = ["text", "private", "force"])]
         list: bool,
@@ -735,7 +740,7 @@ fn main() -> Result<()> {
             Ok(())
         }
         Command::Fetch => fetch::run(&data_dir),
-        Command::Add { text, outline, private, force, remove, list, save_hook, push_now, to } => {
+        Command::Add { text, outline, private, force, remove, remove_text, list, save_hook, push_now, to } => {
             let to = std::env::var_os("LYK_KEYMUX_DIR").map_or_else(|| expand_home(to), PathBuf::from);
             if *push_now {
                 add::push_now()
@@ -744,7 +749,9 @@ fn main() -> Result<()> {
             } else if *list {
                 add::list()
             } else if let Some(outline) = remove {
-                add::remove(outline, &to)
+                add::remove(outline, *force, &to)
+            } else if let Some(text) = remove_text {
+                add::remove_text(text, &to)
             } else {
                 let request = add::Request { text: text.clone(), outline: outline.clone(), private: *private, force: *force };
                 add::run(request, &to)

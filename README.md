@@ -93,7 +93,7 @@ and `family` open an interactive session. `--rules FILE` and `--briefs FILE` use
 has scripts for measuring what a change did to the built dictionary.
 
 A word with no entry? `lyk add vias` suggests free outlines and saves your pick at once (kept in
-`rules/added.json`; `--private` keeps it on your machine).
+`rules/added.json`; `--private` keeps it on your machine). `lyk add --remove <outline>` unbinds one.
 
 ## Practice
 

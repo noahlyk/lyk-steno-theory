@@ -106,6 +106,8 @@ pub struct Live {
     reader: Reader,
     /// Strokes to the text the first dictionary in load order gives them.
     taken: HashMap<Vec<Stroke>, String>,
+    /// The outlines whose entry in `taken` is the user's own `00-user.json`'s.
+    private: std::collections::HashSet<Vec<Stroke>>,
 }
 
 impl Live {
@@ -124,25 +126,32 @@ impl Live {
             })
             .collect();
         files.sort();
-        if let Some(parent) = dir.parent() {
-            files.insert(0, parent.join("00-user.json"));
+        let user = dir.parent().map(|parent| parent.join("00-user.json"));
+        if let Some(user) = &user {
+            files.insert(0, user.clone());
         }
-        let texts: Vec<String> = files.iter().filter_map(|f| std::fs::read_to_string(f).ok()).collect();
-        for text in &texts {
+        let texts: Vec<(&PathBuf, String)> = files.iter().filter_map(|f| Some((f, std::fs::read_to_string(f).ok()?))).collect();
+        for (_, text) in &texts {
             notation.learn_keys(text);
         }
         let reader = notation.reader();
         let mut taken = HashMap::new();
-        for text in &texts {
+        let mut private = std::collections::HashSet::new();
+        for (file, text) in &texts {
             let Ok(map) = serde_json::from_str::<Entries>(text) else { continue };
             for (key, word) in map {
                 let strokes: Option<Vec<Stroke>> = key.split('/').map(|p| notation.parse_stroke_with(&reader, p)).collect();
-                if let Some(strokes) = strokes {
-                    taken.entry(strokes).or_insert(word);
+                if let Some(strokes) = strokes
+                    && !taken.contains_key(&strokes)
+                {
+                    if Some(*file) == user.as_ref() {
+                        private.insert(strokes.clone());
+                    }
+                    taken.insert(strokes, word);
                 }
             }
         }
-        Ok(Self { dir: dir.to_path_buf(), notation, reader, taken })
+        Ok(Self { dir: dir.to_path_buf(), notation, reader, taken, private })
     }
 
     /// A typed outline, raw or alias notation, as strokes.
@@ -153,6 +162,11 @@ impl Live {
             .collect::<Option<Vec<_>>>()
             .filter(|s| !s.is_empty())
             .with_context(|| format!("`{outline}` is not an outline"))
+    }
+
+    /// Whether the entry on `strokes` is the user's private one (`00-user.json`).
+    fn is_private(&self, strokes: &[Stroke]) -> bool {
+        self.private.contains(strokes)
     }
 
     pub fn render(&self, strokes: &[Stroke]) -> String {
@@ -278,8 +292,8 @@ fn amendable(repo: &Path) -> bool {
 /// The commit subject for the change from `before` to `after`.
 fn subject(before: &Entries, after: &Entries) -> String {
     let mut words: Vec<String> =
-        after.iter().filter(|(k, v)| before.get(*k) != Some(*v)).map(|(_, v)| v.clone()).collect();
-    words.extend(before.iter().filter(|(k, _)| !after.contains_key(*k)).map(|(_, v)| format!("-{v}")));
+        after.iter().filter(|(k, v)| before.get(*k) != Some(*v)).map(|(k, v)| if v == DELETED { format!("unbind {k}") } else { v.clone() }).collect();
+    words.extend(before.iter().filter(|(k, _)| !after.contains_key(*k)).map(|(k, v)| if v == DELETED { format!("rebind {k}") } else { format!("-{v}") }));
     words.sort();
     words.dedup();
     let mut text = SUBJECT.to_owned();
@@ -373,7 +387,7 @@ fn ssh_agent() -> Option<String> {
 
 /// (Re)start the quiet-hour timer. `LYK_NO_PUSH=1` turns it off.
 fn schedule_push(repo: &Path) -> &'static str {
-    if std::env::var_os("LYK_NO_PUSH").is_some_and(|v| !v.is_empty() && v != "0") {
+    if cfg!(test) || std::env::var_os("LYK_NO_PUSH").is_some_and(|v| !v.is_empty() && v != "0") {
         return "not pushing (LYK_NO_PUSH)";
     }
     let _ = user_command("systemctl").args(["--user", "stop", &format!("{PUSH_UNIT}.timer")]).output();
@@ -416,12 +430,17 @@ fn save(live: &Live, strokes: &[Stroke], text: &str, private: bool) -> Result<St
         }
         return Ok(format!("{outline} → {text:?} (private: 00-user.json)"));
     }
-    let repo = repository();
-    let mut entries = read_entries(&entries_path(repo.as_deref())?)?;
+    save_in(live, repository().as_deref(), strokes, text)
+}
+
+/// Save one entry in the repository `repo`.
+fn save_in(live: &Live, repo: Option<&Path>, strokes: &[Stroke], text: &str) -> Result<String> {
+    let outline = live.render(strokes);
+    let mut entries = read_entries(&entries_path(repo)?)?;
     // One key per stroke sequence, however it was spelled before
     entries.retain(|key, _| live.parse(key).ok().as_deref() != Some(strokes));
     entries.insert(outline.clone(), text.to_owned());
-    let done = publish(repo.as_deref(), &live.dir, &entries)?;
+    let done = publish(repo, &live.dir, &entries)?;
     Ok(format!("{outline} → {text:?} ({done})"))
 }
 
@@ -490,18 +509,95 @@ pub fn run(request: Request, live_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// `lyk add --remove <outline>`: take an added entry back.
-pub fn remove(outline: &str, live_dir: &Path) -> Result<()> {
+/// keymux's entry that deletes the same outline in every dictionary after it: an added one
+/// unbinds a built-in outline.
+pub const DELETED: &str = "{:deleted}";
+
+/// What an outline types once the added entries are read, for a message: `types "x"`, or
+/// `is unbound` / `has no entry`.
+fn now_types(live: &Live, strokes: &[Stroke]) -> String {
+    match live.taken.get(strokes) {
+        Some(text) if text == DELETED => "is unbound".to_owned(),
+        Some(text) => format!("types {text:?}"),
+        None => "has no entry".to_owned(),
+    }
+}
+
+/// Take the added entries on `strokes` out of the entries file of `repo` and keymux's copy.
+/// Returns the texts they typed (none: nothing was there) and what happened in git.
+fn unbind(live: &Live, repo: Option<&Path>, strokes: &[Stroke]) -> Result<(Vec<String>, String)> {
+    let mut entries = read_entries(&entries_path(repo)?)?;
+    let mut gone = Vec::new();
+    entries.retain(|key, text| {
+        let hit = live.parse(key).ok().as_deref() == Some(strokes);
+        if hit {
+            gone.push(text.clone());
+        }
+        !hit
+    });
+    if gone.is_empty() {
+        return Ok((gone, String::new()));
+    }
+    Ok((gone, publish(repo, &live.dir, &entries)?))
+}
+
+/// The one line `--remove` and the add window's empty text print once `strokes` is unbound.
+fn unbound_line(live_dir: &Path, strokes: &[Stroke], gone: &[String], done: &str) -> Result<String> {
+    // Read again: the outline now falls through to the built-in dictionaries
+    let after = Live::load(live_dir)?;
+    let outline = after.render(strokes);
+    let was = if gone.iter().all(|t| t == DELETED) {
+        "the unbinding is undone".to_owned()
+    } else {
+        format!("was {:?}", gone.join(", "))
+    };
+    Ok(format!("removed {outline} ({was}); it {} now ({done})", now_types(&after, strokes)))
+}
+
+/// `lyk add --remove <outline>`: unbind an outline. An added entry is taken back; a built-in
+/// outline (no added entry) is unbound by an added `{:deleted}` entry, after asking (or with
+/// `--force`).
+pub fn remove(outline: &str, force: bool, live_dir: &Path) -> Result<()> {
     let live = Live::load(live_dir)?;
     let strokes = live.parse(outline)?;
     let repo = repository();
-    let mut entries = read_entries(&entries_path(repo.as_deref())?)?;
-    let before = entries.len();
-    entries.retain(|key, _| live.parse(key).ok().as_deref() != Some(strokes.as_slice()));
-    if entries.len() == before {
-        bail!("{outline} is not an added entry (`lyk add --list`; private ones are in 00-user.json)");
+    let (gone, done) = unbind(&live, repo.as_deref(), &strokes)?;
+    if !gone.is_empty() {
+        println!("{}", unbound_line(live_dir, &strokes, &gone, &done)?);
+        return Ok(());
     }
-    println!("removed {} ({})", live.render(&strokes), publish(repo.as_deref(), &live.dir, &entries)?);
+    let rendered = live.render(&strokes);
+    let Some(built_in) = live.taken.get(&strokes) else {
+        bail!("{rendered} has no entry: nothing to unbind");
+    };
+    println!("{rendered} is not one of your added entries: it types {built_in:?} from the built-in dictionary");
+    if live.is_private(&strokes) {
+        bail!("it is a private entry: delete it from keymux's 00-user.json");
+    }
+    let interactive = std::io::stdin().is_terminal();
+    let go = force || (interactive && ask(&format!("unbind it (an added {DELETED} entry)? [y/N] "))?.eq_ignore_ascii_case("y"));
+    if !go {
+        bail!("nothing changed (--force unbinds it; `lyk add <text> {rendered}` gives it another word)");
+    }
+    println!("{} (`lyk add --remove {rendered}` brings {built_in:?} back)", save(&live, &strokes, DELETED, false)?);
+    Ok(())
+}
+
+/// `lyk add --remove-text <text>`: take back every added entry that types `text`.
+pub fn remove_text(text: &str, live_dir: &Path) -> Result<()> {
+    let live = Live::load(live_dir)?;
+    let repo = repository();
+    let entries = read_entries(&entries_path(repo.as_deref())?)?;
+    let outlines: Vec<Vec<Stroke>> = entries.iter().filter(|(_, t)| *t == text).filter_map(|(k, _)| live.parse(k).ok()).collect();
+    if outlines.is_empty() {
+        bail!("no added entry types {text:?} (`lyk add --list`)");
+    }
+    for strokes in outlines {
+        let (gone, done) = unbind(&Live::load(live_dir)?, repo.as_deref(), &strokes)?;
+        if !gone.is_empty() {
+            println!("{}", unbound_line(live_dir, &strokes, &gone, &done)?);
+        }
+    }
     Ok(())
 }
 
@@ -520,16 +616,32 @@ pub fn matching(query: &str) -> Vec<(String, String)> {
 }
 
 /// keymux's `steno_add_save` hook: `KEYMUX_ADD_OUTLINE` and `KEYMUX_ADD_TEXT` in, one line out.
-/// The popup has already shown what the outline types, so this overwrites.
+/// The popup has already shown what the outline types, so this overwrites. An empty text unbinds
+/// the outline: its added entry is taken back (nothing else is touched). With `KEYMUX_ADD_LIST`
+/// set it prints the entries it can take back, as a JSON object, for the window to know.
 pub fn save_hook(live_dir: &Path) -> Result<()> {
+    if std::env::var_os("KEYMUX_ADD_LIST").is_some_and(|v| !v.is_empty()) {
+        print!("{}", to_json(&read_entries(&entries_path(repository().as_deref())?)?)?);
+        return Ok(());
+    }
     let outline = std::env::var("KEYMUX_ADD_OUTLINE").context("KEYMUX_ADD_OUTLINE is not set")?;
     let text = std::env::var("KEYMUX_ADD_TEXT").context("KEYMUX_ADD_TEXT is not set")?;
-    if text.is_empty() {
-        bail!("no text: nothing added");
-    }
-    let live = Live::load(live_dir)?;
-    println!("{}", save(&live, &live.parse(&outline)?, &text, false)?);
+    println!("{}", hook(live_dir, repository().as_deref(), &outline, &text)?);
     Ok(())
+}
+
+/// The save hook's work, for `repo`.
+fn hook(live_dir: &Path, repo: Option<&Path>, outline: &str, text: &str) -> Result<String> {
+    let live = Live::load(live_dir)?;
+    let strokes = live.parse(outline)?;
+    if !text.is_empty() {
+        return save_in(&live, repo, &strokes, text);
+    }
+    let (gone, done) = unbind(&live, repo, &strokes)?;
+    if gone.is_empty() {
+        return Ok(format!("{} is not an added entry: nothing removed", live.render(&strokes)));
+    }
+    unbound_line(live_dir, &strokes, &gone, &done)
 }
 
 #[cfg(test)]
@@ -613,6 +725,51 @@ mod tests {
         let subject = subject(&Entries::new(), &after);
         assert!(subject.chars().count() <= SUBJECT_LIMIT, "{subject}");
         assert!(subject.ends_with(" more"));
+    }
+
+    /// A repository with `added` entries, and keymux's lyk folder with them deployed over a
+    /// built-in dictionary where `KAT` is "cat".
+    fn deployed(name: &str, added: &[(&str, &str)]) -> (crate::test_dir::TestDir, PathBuf) {
+        let dir = repo(name);
+        let live = dir.join("keymux/lyk");
+        std::fs::create_dir_all(&live).unwrap();
+        std::fs::write(live.join(crate::notation::FILE), crate::notation::shown().to_json()).unwrap();
+        std::fs::write(live.join("10-lyk.json"), "{\"KAT\": \"cat\"}\n").unwrap();
+        add(&dir, added);
+        std::fs::copy(dir.join(ENTRIES), live.join(LIVE_FILE)).unwrap();
+        (dir, live)
+    }
+
+    #[test]
+    fn an_empty_text_unbinds_the_added_entry_and_the_built_in_comes_back() {
+        let (dir, live) = deployed("lyk-add-unbind", &[("KAT", "kitten"), ("TKOG", "dog")]);
+        let said = hook(&live, Some(&dir), "KAT", "").unwrap();
+        assert!(said.contains("was \"kitten\"") && said.contains("types \"cat\" now"), "{said}");
+        for file in [dir.join(ENTRIES), live.join(LIVE_FILE)] {
+            assert_eq!(read_entries(&file).unwrap().keys().collect::<Vec<_>>(), ["TKOG"]);
+        }
+        // Taking back what this run of adds added leaves one commit with the rest
+        assert_eq!(log(&dir), ["feat(entries): dog", "start"]);
+    }
+
+    #[test]
+    fn an_empty_text_on_an_outline_with_no_added_entry_changes_nothing() {
+        let (dir, live) = deployed("lyk-add-unbind-none", &[("TKOG", "dog")]);
+        let said = hook(&live, Some(&dir), "KAT", "").unwrap();
+        assert!(said.contains("nothing removed"), "{said}");
+        assert_eq!(read_entries(&dir.join(ENTRIES)).unwrap().len(), 1);
+        assert_eq!(log(&dir), ["feat(entries): dog", "start"]);
+    }
+
+    #[test]
+    fn a_built_in_outline_is_unbound_by_a_deleted_entry_and_taking_it_back_rebinds() {
+        let (dir, live) = deployed("lyk-add-unbind-built-in", &[]);
+        let said = hook(&live, Some(&dir), "KAT", DELETED).unwrap();
+        assert!(said.contains(DELETED), "{said}");
+        assert_eq!(now_types(&Live::load(&live).unwrap(), &[Stroke::parse("KAT").unwrap()]), "is unbound");
+        assert_eq!(log(&dir)[0], "feat(entries): unbind KAT");
+        let said = hook(&live, Some(&dir), "KAT", "").unwrap();
+        assert!(said.contains("the unbinding is undone") && said.contains("types \"cat\" now"), "{said}");
     }
 
     #[test]
