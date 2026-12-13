@@ -43,8 +43,12 @@ pub fn alternates(setup: &Setup, words: &[(&String, usize)], book: &mut Book) {
 /// every short form a learner might reach for, and `cheapest` picks whichever counts. After every
 /// primary and every backup join, so a one-off short form never takes a text a primary or a
 /// predictable join wanted (see `site/reference/brevity.json`).
-pub fn short_forms(pools: &Pools, book: &mut Book) {
+pub fn short_forms(pools: &Pools, preferred: &dyn Fn(&str) -> bool, book: &mut Book) {
     for (p, (word, candidates)) in pools.iter().enumerate() {
+        // A word with a preferred outline (`pins`) gets no bonus short form, which could undercut it
+        if preferred(word) {
+            continue;
+        }
         for (candidate, text) in candidates.iter().zip(&pools.texts[p]) {
             if matches!(candidate.origin, Origin::Short(_)) && !book.taken.contains_key(text) {
                 book.place(word, candidate.outline.clone(), candidate.origin, text.clone());

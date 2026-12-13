@@ -22,7 +22,7 @@ Overall: keys per stroke across all words, weighted by how often each word is sa
 <!-- lyk:overall-table:start -->
 | Theory | Keys/Stroke, weighted by how often each word is said |
 |---|---|
-| Lyk | 3.30 |
+| Lyk | 3.31 |
 | Plover | 3.57 |
 | Lapwing | 3.94 |
 <!-- lyk:overall-table:end -->
@@ -86,7 +86,7 @@ lyk mistakes --drill               # misstrokes on the steno tape, and a persona
 lyk quote                          # a random quote stroked in all three theories
 ```
 
-`lyk -h` lists only the everyday commands (`lookup`, `explain`, `inventbrief`, `build`, `deploy`, `fetch`, `where`,
+`lyk -h` lists only the everyday commands (`lookup`, `explain`, `inventbrief`, `build`, `add`, `deploy`, `study`, `fetch`, `where`,
 `mistakes`); the others here are maintainer tools, hidden from that list but named at the bottom of
 `lyk --help`, and they work as before. With no word, `lookup`, `resolve`, `explain`, `ergonomics`, `paths`
 and `family` open an interactive session. `--rules FILE` and `--briefs FILE` use your own rules and briefs. [`tools/`](tools/README.md)
@@ -94,6 +94,11 @@ has scripts for measuring what a change did to the built dictionary.
 
 A word with no entry? `lyk add vias` suggests free outlines and saves your pick at once (kept in
 `rules/added.json`; `--private` keeps it on your machine). `lyk add --remove <outline>` unbinds one.
+The next `lyk deploy` folds your entries into the generator: a plain word's entry becomes its
+preferred outline and the rest of the dictionary is solved around it (displaced words get new
+outlines, families follow, the old outline stays as another way in); it rebuilds only when something
+changed and prints a short report of what moved, any conflict, and the quote-corpus numbers before
+and after. `lyk study` prints the report without installing.
 
 ## Practice
 
@@ -117,7 +122,7 @@ join key and the `KWR` or star they put on a continuation stroke, which the join
 |---|---|---|---|---|---|---|
 | 1 | 89% | 77% | 82% | 5.59 | 5.65 | 5.84 |
 | 2 | 59% | 44% | 51% | 6.16 | 4.90 | 5.25 |
-| 3 | 37% | 25% | 31% | 6.15 | 4.78 | 5.14 |
+| 3 | 37% | 25% | 31% | 6.14 | 4.78 | 5.14 |
 | 4+ | 23% | 17% | 18% | 6.41 | 4.94 | 5.18 |
 <!-- lyk:score-table:end -->
 
@@ -127,7 +132,7 @@ said:
 <!-- lyk:usage-table:start -->
 | Syllables | Keys/Stroke (Lyk, by frequency) | Keys/Stroke (Plover, by frequency) | Keys/Stroke (Lapwing, by frequency) |
 |---|---|---|---|
-| 1 | 2.89 | 3.19 | 3.59 |
+| 1 | 2.90 | 3.19 | 3.59 |
 | 2 | 4.83 | 4.70 | 5.00 |
 | 3 | 4.88 | 4.92 | 5.25 |
 | 4+ | 5.47 | 5.22 | 5.48 |

@@ -8,7 +8,6 @@ mod analysis;
 mod answer;
 mod built;
 mod commands;
-#[cfg(test)]
 mod corpus_extract;
 mod data;
 mod deploy;
@@ -40,6 +39,7 @@ mod reverse;
 mod rules;
 mod solve;
 mod stroke;
+mod study;
 #[cfg(test)]
 mod test_dir;
 mod translate;
@@ -65,7 +65,8 @@ Everyday:
   inventbrief Invent a brief for a word, name or phrase
   build       Build the dictionary into out/lyk
   add         Add an entry on the fly: works at once, kept in the repository
-  deploy      Build, then install the dictionary into keymux and typeladder
+  deploy      Rebuild around your entries, report the changes, install into keymux and typeladder
+  study       What a deploy would change, without installing
   fetch       Download the word and dictionary data
   where       Show the folders lyk uses and why
   mistakes    Report your misstrokes from the steno tape
@@ -660,11 +661,31 @@ enum Command {
         #[arg(long, default_value = "~/.config/keymux/steno/lyk")]
         to: PathBuf,
     },
-    /// Build, then install the dictionary into keymux and typeladder
+    /// What `deploy` would change, without installing anything
     ///
-    /// Builds the dictionary, then hands it to every installed target: copy it into the live keymux
-    /// config with the reserved stroke tables (only when keymux is installed), and write
-    /// typeladder's `dictionaries/lyk.codes.json` (only when typeladder is installed)
+    /// Rebuilds around your entries (`rules/added.json`, the private `00-user.json`) when they or
+    /// the theory changed (an unchanged build is reused), then prints the report `deploy` prints:
+    /// your entries, conflicts, the outlines that changed against the last deploy, drilled words
+    /// that moved, and the quote corpus numbers before and after
+    Study {
+        /// Where keymux's lyk config lives
+        #[arg(long, default_value = "~/.config/keymux/steno/lyk")]
+        to: PathBuf,
+        /// Words to cover, most common first
+        #[arg(long, default_value_t = 100_000)]
+        common: usize,
+        /// Briefs to use instead of the built-in ones
+        #[arg(long)]
+        briefs: Option<PathBuf>,
+    },
+    /// Rebuild around your entries, report the changes, install into keymux and typeladder
+    ///
+    /// Rebuilds the dictionary with your own entries as guidance (`rules/added.json` as preferred
+    /// outlines, the private `00-user.json` as reserved strokes) when anything that decides it
+    /// changed, reusing the last build otherwise; prints what changed against the last deploy (see
+    /// `study`); then hands it to every installed target: copy it into the live keymux config with
+    /// the reserved stroke tables (only when keymux is installed), and write typeladder's
+    /// `dictionaries/lyk.codes.json` (only when typeladder is installed)
     Deploy {
         /// Where keymux's lyk config lives
         #[arg(long, default_value = "~/.config/keymux/steno/lyk")]
@@ -797,7 +818,8 @@ fn main() -> Result<()> {
             raw,
         } => {
             let setup = setup(Some(*common))?;
-            let briefs = generate::Briefs::from_path(briefs.as_deref())?;
+            let mut briefs = generate::Briefs::from_path(briefs.as_deref())?;
+            briefs.pins = generate::pins::Pins::current(out)?;
             let against = against
                 .as_deref()
                 .map(|path| -> Result<_> {
@@ -896,8 +918,13 @@ fn main() -> Result<()> {
                 deploy::Validate::Errors
             };
             let setup = setup(Some(*common))?;
-            let briefs = generate::Briefs::from_path(briefs.as_deref())?;
-            commands::deploy(&setup, &briefs, *common, to, validate, deploy::Select::from_flags(*only, *no_keymux, *no_typeladder))
+            let inputs = commands::Inputs { common: *common, briefs: briefs.as_deref(), rules: cli.rules.as_deref(), data: &data_dir };
+            commands::deploy(&setup, &inputs, to, Some((validate, deploy::Select::from_flags(*only, *no_keymux, *no_typeladder))))
+        }
+        Command::Study { to, common, briefs } => {
+            let setup = setup(Some(*common))?;
+            let inputs = commands::Inputs { common: *common, briefs: briefs.as_deref(), rules: cli.rules.as_deref(), data: &data_dir };
+            commands::deploy(&setup, &inputs, to, None)
         }
     }
 }

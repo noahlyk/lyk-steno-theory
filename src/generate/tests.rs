@@ -701,3 +701,61 @@ fn the_vowel_key_replaces_a_star_dodge_and_only_adds_elsewhere() {
     }
     assert!(generated.weak.main > 0 && generated.weak.alternate > generated.weak.main);
 }
+
+/// The person's entries in `rules/added.json` (built in, so the shared test dictionary has them):
+/// each plain word's entry is its outline, the outline it would have had is kept beside it, and
+/// any other entry's stroke (`NIR/+I` for *niri*, `ST` for *is it*) is held by no generated entry.
+/// See `pins` and `site/reference/added-entries.json`.
+#[test]
+fn added_entries_are_preferred_outlines_or_reserved_strokes() {
+    let setup = crate::dictionary_fixture::setup();
+    let generated = crate::dictionary_fixture::generated();
+    let briefs = Briefs::built_in().unwrap();
+    let report = &generated.pins;
+    assert!(!report.preferred.is_empty(), "rules/added.json has word entries");
+    let cheapest = cheapest(&generated.entries);
+    let index = index(generated);
+    let memorized = |w: &str| generated.entries.iter().any(|e| e.word == w && e.origin == Origin::Memorized);
+    for (word, key) in &report.preferred {
+        let outline = briefs.pins.parse(&setup.rules, key).unwrap();
+        let text = render_outline(&outline);
+        assert_eq!(index.get(&text).copied(), Some(word.as_str()), "{key} types {word}");
+        if !memorized(word) {
+            // the first choice, unless a cheaper entry of the same word's own is also preferred
+            let best = cheapest[word.as_str()];
+            assert!(
+                report.preferred.iter().any(|(w, k)| w == word && briefs.pins.parse(&setup.rules, k).as_deref() == Some(best)),
+                "{word}'s outline is {} (not one of its entries)",
+                render_outline(best)
+            );
+        }
+    }
+    // The outline a common preferred word would have had is kept as another way in (a word with no
+    // sounds on record, or no use in prose, may have had none)
+    let common: Vec<&str> = report
+        .preferred
+        .iter()
+        .map(|(w, _)| w.as_str())
+        .filter(|w| !memorized(w) && setup.pron.contains_key(*w) && setup.rank.get(*w).is_some_and(|&r| r < 20_000) && !crate::prose::no_prose_use(setup, w))
+        .collect();
+    let without: Vec<&&str> = common.iter().filter(|w| !generated.entries.iter().any(|e| e.word == **w && e.origin == Origin::Alternate)).collect();
+    assert!(without.is_empty(), "kept no other outline: {without:?}");
+    // Every other entry only reserves its stroke
+    for pin in briefs.pins.entries.iter().filter(|p| !report.preferred.iter().any(|(w, k)| *w == p.text && *k == p.key)) {
+        let text = render_outline(&briefs.pins.parse(&setup.rules, &pin.key).unwrap());
+        if !report.conflicts.iter().any(|c| c.contains(&pin.key)) {
+            assert_eq!(index.get(&text), None, "{} ({:?}) is reserved, but a generated entry has it", pin.key, pin.text);
+        }
+    }
+    let niri = render_outline(&briefs.pins.parse(&setup.rules, "NIR/+I").unwrap());
+    assert_eq!(index.get(&niri), None, "niri's NIR/+I is held free");
+}
+
+/// Placing the entries changes nothing when there are none: no preferred outline, no report.
+#[test]
+fn no_entries_place_nothing() {
+    let setup = crate::dictionary_fixture::setup();
+    let mut book = Book { entries: Vec::new(), taken: HashMap::new(), unresolved: Vec::new(), splits: HashMap::new() };
+    let placed = pins::place(&setup.rules, &pins::Pins::default(), &|_| true, &mut book);
+    assert!(placed.report.is_empty() && placed.words.is_empty() && book.entries.is_empty() && book.taken.is_empty());
+}

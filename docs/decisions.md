@@ -3863,3 +3863,50 @@ commoner; it gets `ə*SKEPT`), *affect* `AFKT` (its `əFEKT` is *effect*'s; `ə*
 yields it to a rarer word that would make it its own): moves the drilled *own* (236 attempts) to
 `ə-N`, *eat* takes `ə-T` from *it*, and *it*, *its*, *earth*, *him*, *art* lose their only `ə`
 outline. Kept as an off knob.
+
+## Your entries guide the generator; `lyk deploy` rebuilds around them (2026-12-13)
+
+The user wants to run `lyk deploy` now and then and have the solver fix the dictionary around the
+entries he adds, instead of asking for a hand edit of `rules/memorized.toml` each time.
+
+- `rules/added.json` (what `lyk add` writes) is read by the generator. A plain word's entry is its
+  **preferred outline** (`Origin::Preferred`): placed before any word settles, so it is the word's
+  outline and keeps exactly the strokes he gave it, but **guidance, not a lock**: the word competes
+  at its full weight and keeps what it would have had as an alternate, displaced words settle again,
+  families follow its shape. Memorized outlines stay what they are: locked in.
+- Any other entry (names, phrases, symbols, commands) and every private `00-user.json` outline only
+  reserve their stroke. Private entries never become word entries, so a name never reaches the
+  generated files (which feed the public site).
+- Conflicts are reported, not guessed. An added entry on another word's memorized outline wins for
+  the build, as keymux types it (`00-lyk-added.json` loads first). His entries overruled four
+  memorized lines (*fat* `FA*T`, *read* `RED`, *right* `ROIT`, *try* `TRI`); those lines are deleted
+  from `rules/memorized.toml`, so the report no longer lists them.
+- `deploy` caches the build by a hash of its inputs (source hash, entries, data files), prints a
+  report against the last deploy (changed outlines, drilled words from typeladder, quote-corpus
+  numbers and any bar that would fail), and keeps a snapshot for the next one. `lyk study` prints it
+  without installing.
+- Checked: with an empty `rules/added.json` the built files are byte-identical to the build before
+  this change (only `.built`, the source hash, differs).
+
+## The hand pins move from memorized.toml to rules/added.json (2026-12-13)
+
+Memorized outlines are only for strokes locked in for good. The hand pins of the last days are
+guidance, so they move to `rules/added.json`: *mother* `M*URT`, *mothers* `M*URTS`, *debt* `DEBT`,
+*debit* `DIBT`, *death* `D*ET`, *deaths* `D*ETS`, *need* `NĒD`, *needs* `NĒDZ`, *knead* `NAED`,
+*kneads* `NAEDZ`. *need* (tape-mined `NAED`) and *death* (tape-mined `T*ET`) leave
+`rules/memorized.toml` too, since he now types them differently. *mothers* and *deaths* need their
+own entries: their family shape is `-TZ`, which cannot be pressed.
+
+Measured against the build of main before this change (raw keys): the ten words keep their
+outlines; they gain alternates (*mother* `PHOER`, *debt* `TKET`, *need* `TPHAOEUD` ...) and lose a
+few short forms (*mothers*' `PHO*RDZ`, *death*'s `TKEGT`), since a preferred word gets none. The
+other 97 words whose outline changed follow his existing `lyk add` entries, now that the generator
+sees them: *read* `RAED` takes its family (*reading* `RAEGD`, *reader* `RAERD`), *right* `RĪT`,
+*try* `TRĪ`, *lone* `LŌN`, and their knock-on; *det* loses `TKET` to *debt*'s kept outline.
+
+Two guards move with it, as for *death* before: measured against main after the vowel-key change,
+the share of Gutenberg words costing more keys than Plover goes from 8.8% to 8.95% (495 to 501 of
+5,596), and keys per word from 3.331 to 3.338, because the generator now builds on his entries
+(*right* `RĪT` over `ROIT`, *try* `TRĪ` over `TRI`, *read* `RAED` and its family). The Gutenberg
+bar goes from 8.9 to 9.1 and the keys-per-word guard's base from 3.272 to 3.338 (2% slack kept).
+The 100-passage numbers stay under their bars (7.89% against 7.9).

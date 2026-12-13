@@ -192,8 +192,8 @@ fn family_offers(
 ) -> HashMap<String, Vec<Vec<Stroke>>> {
     let mut primary: HashMap<&str, &[Stroke]> =
         entries.iter().filter(|e| e.origin != Origin::Suffix).map(|e| (e.word.as_str(), e.outline.as_slice())).collect();
-    // A memorized word's own outline is its outline, whatever else it settled on.
-    for (word, e) in super::memorized_primaries(entries) {
+    // A memorized or preferred word's own outline is its outline, whatever else it settled on.
+    for (word, e) in super::fixed_primaries(entries) {
         primary.insert(word, e.outline.as_slice());
     }
     let mut out: HashMap<String, Vec<Vec<Stroke>>> = HashMap::new();

@@ -79,7 +79,8 @@ impl Role {
     pub const fn of(origin: Origin) -> Self {
         match origin {
             Origin::Memorized => Self::Memorized,
-            Origin::Brief
+            Origin::Preferred
+            | Origin::Brief
             | Origin::Rules
             | Origin::Spelling
             | Origin::Voicing
@@ -100,6 +101,10 @@ impl Role {
 /// The outlines (to their words) that are a family's shape: `build` writes it beside the
 /// dictionary files so a dictionary read back ranks them as the generator did.
 pub const FAMILY_FILE: &str = "family.json";
+
+/// The outlines (to their words) of the words file that are the person's preferred outlines
+/// (`rules/added.json`, see `generate::pins`), for the same reason; written only when there are any.
+pub const PREFERRED_FILE: &str = "preferred.json";
 
 /// Rewritten by every `build`, even when no dictionary file changed, so its time says when the
 /// dictionary was last checked; holds the version that built it and a hash of `rules/` (`crate::version`).
@@ -184,6 +189,20 @@ pub fn write_dictionary_spelled(generated: &Generated, dir: &Path, spell: &dyn F
         .map(|e| (spell(&e.outline), written(&e.word)))
         .collect();
     write_if_different(&dir.join(FAMILY_FILE), serde_json::to_string_pretty(&family)?.as_bytes())?;
+    let preferred: BTreeMap<String, String> = generated
+        .entries
+        .iter()
+        .filter(|e| e.origin == Origin::Preferred)
+        .map(|e| (spell(&e.outline), written(&e.word)))
+        .collect();
+    let preferred_path = dir.join(PREFERRED_FILE);
+    if preferred.is_empty() {
+        if preferred_path.exists() {
+            std::fs::remove_file(&preferred_path).with_context(|| preferred_path.display().to_string())?;
+        }
+    } else {
+        write_if_different(&preferred_path, serde_json::to_string_pretty(&preferred)?.as_bytes())?;
+    }
     std::fs::write(dir.join(BUILT_STAMP), crate::version::stamp_text(crate::version::SOURCE_HASH)).with_context(|| dir.join(BUILT_STAMP).display().to_string())?;
     remove_stale(dir)?;
     Ok(done)

@@ -32,6 +32,10 @@
   },
   {
    "t": "p",
+   "x": "Memorized outlines are locked in for good. A stroke you want preferred, with the word's other outlines kept and the rest of the dictionary solved around it, is not memorized but [an added entry](#/ref/added-entries) (`lyk add`, `rules/added.json`)."
+  },
+  {
+   "t": "p",
    "x": "A memorized outline outranks every brief and every generated outline. When a word is in both lists, its brief is ignored."
   },
   {
@@ -59,9 +63,9 @@
   {
    "t": "list",
    "items": [
-    "It is fixed before everything except the [reserved strokes](#/ref/reserved-strokes), the standalone [suffixes](#/ref/suffixes) and the pronoun *I*: ahead of every brief, every phrasing-grammar stroke and every settled word.",
+    "It is fixed before everything except the [reserved strokes](#/ref/reserved-strokes), the standalone [suffixes](#/ref/suffixes), the pronoun *I* and [your added entries](#/ref/added-entries): ahead of every brief, every phrasing-grammar stroke and every settled word.",
     "Nothing can take it: not a phrase, not a family shape, not a word that would otherwise win the stroke on frequency.",
-    "A memorized outline that collides with a reserved stroke, a suffix or another word's memorized outline is a **hard build error** naming both."
+    "A memorized outline that collides with a reserved stroke, a suffix or another word's memorized outline is a **hard build error** naming both. One on the same stroke as [one of your added entries](#/ref/added-entries) for another word is given up for that build, as keymux types the added entry, and reported."
    ],
    "ordered": false
   },

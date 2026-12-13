@@ -19,7 +19,11 @@ fn a_text_the_grammar_writes_is_left_to_it_and_not_also_a_merged_pair() {
     let it_is = outlines("it is");
     assert_eq!(it_is, vec![("KPWH-B".to_owned(), Origin::Grammar)], "{it_is:?}");
     let sit = outlines("sit");
-    assert!(sit.contains(&("ST".to_owned(), Origin::Backup)), "{sit:?}");
+    // ... unless one of the person's own entries holds it (`rules/added.json` has `ST` for *is it*)
+    let setup = dictionary_fixture::setup();
+    let pins = crate::generate::Briefs::built_in().unwrap().pins;
+    let yours = pins.entries.iter().any(|p| pins.parse(&setup.rules, &p.key).is_some_and(|o| render_outline(&o) == "ST"));
+    assert_eq!(sit.contains(&("ST".to_owned(), Origin::Backup)), !yours, "{sit:?}");
     assert!(sit.iter().any(|(_, origin)| matches!(origin, Origin::Rules | Origin::Brief | Origin::Spelling)), "{sit:?}");
 }
 

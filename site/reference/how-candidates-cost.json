@@ -18,6 +18,7 @@
       ["Commands", "87", "cursor and selection (`STPH-`, with `*` to select), newline, editing, F1 to F12, engine control, overlay and lookup controls"],
       ["Emily's modifiers", "1,470", "OS shortcuts, all ending in `-LGTS`"],
       ["Standalone suffixes", "38", "`rules/suffixes.toml` ([[+-G]] is ing, [[+-D]] is ed)"],
+      ["Your entries, then memorized outlines", "no fixed count", "`rules/added.json`: a plain word's entry is its preferred outline, any other entry and every private `00-user.json` outline only held free (see [your entries and deploy](#/ref/added-entries)); then `rules/memorized.toml` (see [memorized outlines](#/ref/memorized))"],
       ["Literal brief overrides", "no fixed count", "`[word]` outlines in `rules/briefs.toml`, for example [[eye|AOEU]], [[oh|OE]], [[working|WOG]]"]
     ] },
     { "t": "p", "x": "Details: [Reserved strokes](#/ref/reserved-strokes), [Punctuation](#/ref/punctuation), [Fingerspelling](#/ref/fingerspelling), [Briefs](#/ref/briefs), [Suffixes](#/ref/suffixes)." },

@@ -1,0 +1,153 @@
+{
+ "id": "added-entries",
+ "title": "Your entries and deploy",
+ "goal": "What the generator does with the entries you add (`lyk add`, `rules/added.json`, the private `00-user.json`), and what `lyk deploy` rebuilds, checks and reports.",
+ "blocks": [
+  {
+   "t": "h",
+   "x": "Three lists of your own"
+  },
+  {
+   "t": "table",
+   "head": [
+    "List",
+    "File",
+    "What the generator does with it"
+   ],
+   "rows": [
+    [
+     "**Memorized outlines**",
+     "`rules/memorized.toml`",
+     "locked: fixed first, the word's outline, never moved (see [memorized outlines](#/ref/memorized))"
+    ],
+    [
+     "**Your entries**",
+     "`rules/added.json` (what `lyk add` and the add window write)",
+     "guidance: a plain word's entry is its **preferred outline**, any other entry **reserves** its stroke"
+    ],
+    [
+     "**Private entries**",
+     "keymux's `00-user.json` (`lyk add --private`)",
+     "reserved only, at deploy: the text never reaches the generated files or the repository"
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "x": "An entry works the moment you add it: `lyk add` writes it into keymux's folder as `00-lyk-added.json`, which ranks before every generated dictionary. The next `lyk deploy` folds it into the generator, which solves the rest of the dictionary around it. The entry keeps exactly the strokes you gave it."
+  },
+  {
+   "t": "h",
+   "x": "Preferred outlines"
+  },
+  {
+   "t": "p",
+   "x": "An entry whose text is a plain word the theory knows (lowercase letters and apostrophes, with a pronunciation or a frequency rank) is that word's preferred outline."
+  },
+  {
+   "t": "list",
+   "ordered": false,
+   "items": [
+    "**First choice.** It is placed before any word settles, right after the reserved strokes, the standalone suffixes and the pronoun *I*, and before memorized outlines, set briefs and the phrasing grammar. It is the word's outline (`lookup` lists it first), unless the word also has a memorized outline, which outranks it.",
+    "**Not a lock.** The word still competes in the [solver](#/ref/how-solver) at its full weight, and the outline it would have had is kept as another way in (`02-lyk-alternates.json`), whatever its length. A memorized word's other outlines, by contrast, bid at a millionth of its weight.",
+    "**Displaced words settle again.** A word that held the stroke settles on its next best outline in the same solve.",
+    "**Families follow.** A family member's shape is built from its root's preferred outline, as from a memorized one: [[read|RAED]] gives [[reading|RAEGD]], [[reader|RAERD]], [[readers|RAERDZ]] (see [syllables and folding](#/ref/syllables)). Where the shape cannot be pressed (`M*URT` plus the -s ending's `-Z` is the diagonal `-TZ`), the member needs an entry of its own: `mothers` `M*URTS`, `deaths` `D*ETS`.",
+    "**No bonus short form and no vowel-key outline** is given to the word, since either could undercut its outline.",
+    "A word may have more than one entry: the cheapest is its outline, the others are ways in.",
+    "A word's set brief (`rules/briefs.toml`) is ignored while it has a preferred outline; it competes like any other candidate.",
+    "In the built dictionary, preferred outlines are in `02-lyk-words.json`; `out/lyk/preferred.json` lists them so a dictionary read back ranks them first."
+   ]
+  },
+  {
+   "t": "h",
+   "x": "Reserved strokes"
+  },
+  {
+   "t": "p",
+   "x": "Any other entry (a name the theory has no sounds for such as *niri*, a phrase such as *is it*, a symbol, a command, a `{...}` meta, `usb-c`) only reserves its stroke: no generated entry takes it. Its text lives in `00-lyk-added.json` alone. An entry on the [name lane](#/ref/names) (`#` alone, then the name: `#/LIST` for *liszt*) only reserves too, even when its text is a word. Private entries always only reserve, whatever their text."
+  },
+  {
+   "t": "h",
+   "x": "Conflicts"
+  },
+  {
+   "t": "p",
+   "x": "Two of your own entries on one stroke are reported in plain words under *needs your decision*, never settled by a guess. The build goes on with the rest."
+  },
+  {
+   "t": "table",
+   "head": [
+    "Clash",
+    "What the build does"
+   ],
+   "rows": [
+    [
+     "two entries in `rules/added.json` on one stroke (spelt two ways) with different texts",
+     "neither is placed; the stroke stays free of generated entries"
+    ],
+    [
+     "an added entry and a private entry",
+     "the private one is reserved (keymux loads `00-user.json` first); the added one is left out"
+    ],
+    [
+     "an added entry and another word's memorized outline",
+     "the added entry is placed and the memorized outline given up for this build, as keymux types it (`00-lyk-added.json` loads first); a word left with no memorized outline competes like any word"
+    ],
+    [
+     "an added entry on a reserved command, punctuation mark, suffix or the pronoun *I*",
+     "the theory's stroke stays; yours still types live, shadowing it"
+    ],
+    [
+     "an added entry on a set brief of another word",
+     "the entry is placed; that word has only its backups until the brief moves"
+    ]
+   ]
+  },
+  {
+   "t": "h",
+   "x": "What lyk deploy does"
+  },
+  {
+   "t": "list",
+   "ordered": true,
+   "items": [
+    "**Reads your entries:** `rules/added.json` from the checkout (the current folder, else `LYK_REPO`, else the repository `lyk add` remembered, else `~/.local/share/lyk/added.json`; `LYK_ADDED` names a file instead), and the outlines of `00-user.json` beside the keymux folder. Read only.",
+    "**Rebuilds only when needed.** The build is keyed by a hash of everything that decides it: the binary's source hash, your entries, `--common`, a `--briefs` or `--rules` file, and the data folder's files (name, size, time). The key is kept in `out/lyk/.lyk-build-key`; a deploy with the same key reuses the build (`build: unchanged since the last build`). `lyk build` removes the key.",
+    "**Studies the change** against the last deploy and prints the report (below). Nothing is asked.",
+    "**Validates and installs** as before (see [deploy checks and rollback](#/ref/build-and-files/deploy-checks-and-rollback)), ships `rules/added.json` as `00-lyk-added.json`, and writes typeladder's export.",
+    "**Keeps a snapshot** of what it deployed (`out/deployed.json`: each word's outline and the quality numbers), the *before* of the next report. With no snapshot yet, the before is read from keymux's live folder, which has no backups, so its quality numbers are close, not exact."
+   ]
+  },
+  {
+   "t": "h",
+   "x": "The report"
+  },
+  {
+   "t": "pre",
+   "x": "build: 126 s\nyour entries: 33 in rules/added.json (28 preferred outlines, 5 reserved), 5 private (reserved only); lost: 0\nchanged outlines against the last deploy: 420 (13 yours, 3 moved off your strokes, 404 knock-on); words with no outline now: 13\n  yours: lest L*EFT (was LEFT, kept as another way in), lone LŌN (was LON, kept as another way in), ... (+7 more)\n  moved: lets LEST → L*EST (was under \"left\"), levity L*EFT → LEF/+TI* (was under \"lest\"), ...\n  knock-on: adopted DATD → DOPTD, adverbs ARVDZ → A*RVDZ, ... (+398 more)\n  no outline now: det, evidence that, for reading, ... (+7 more)\ndrilled words (typeladder, 20+ attempts) with a new outline: 5: fat FA*T → FAT, lone LON → LŌN, read RED → RAED, right ROIT → RĪT, try TRI → TRĪ\nquality, 100 passages: words over Plover's keys 7.81→7.89%, under 25.41→25.66%; savings vs Plover 10.93→10.95%, vs Lapwing 18.08→18.04%\nquality, Gutenberg: words over Plover's keys 8.94→8.95%, under 25.06→25.08%; savings vs Plover 10.82→10.96%, vs Lapwing 16.33→16.47%"
+  },
+  {
+   "t": "p",
+   "x": "An unchanged build deployed again prints `no change since the last deploy` instead. *No outline now* counts words whose entry went (most are merged phrase entries); such a word is still typed by its backups through the solver."
+  },
+  {
+   "t": "list",
+   "ordered": false,
+   "items": [
+    "**Lost** counts your entries that do not type their text in the build (a preferred outline that is not its word's, a reserved stroke a generated entry holds). It must be 0; the entries still type live from `00-lyk-added.json` either way.",
+    "**Changed outlines:** each word whose outline differs from the last deploy: *yours* (a word with a preferred outline, and whether its old outline is kept), *moved* (a word whose old stroke one of your entries now holds, and where it went), *knock-on* (everything else the solve moved). A few examples each, then a count.",
+    "**Drilled words:** the words typeladder's `vocab.json` (`LYK_VOCAB`, else `$XDG_STATE_HOME/typeladder/vocab.json`) shows practised 20 times or more whose outline changed: words only, never typed text.",
+    "**Quality:** the quote corpus test's numbers (the 100 passages and, when fetched, the Gutenberg sample), before and after. A `warning:` line names any bar the build would fail, read from the test's own source so the two never disagree."
+   ]
+  },
+  {
+   "t": "p",
+   "x": "`lyk study` prints the same report without installing anything (it rebuilds the same way when needed). `lyk build` prints the conflicts too."
+  },
+  {
+   "t": "note",
+   "kind": "rule",
+   "x": "Memorized outlines are for strokes locked in for good. A stroke you want the generator to prefer, with everything else solved around it, is an added entry: `lyk add`, then `lyk deploy`."
+  }
+ ]
+}

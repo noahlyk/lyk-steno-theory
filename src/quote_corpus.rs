@@ -506,8 +506,10 @@ const EXTRACTED: Bar = Bar {
     // cheapest one on purpose (*than* `ÞAN` over `THAP`), which put 7.9% of words over Plover's.
     // A cost of the typist's choice, not of the theory (see `docs/decisions.md`). 8.4 until a
     // regular family member kept its family's shape: 8.42% measured.
-    // 8.7: same. 8.9: the vowel key leans in, as above (8.8% measured).
-    word_more_keys_max: [8.9, 3.4],
+    // 8.7: same. 8.9: the vowel key leans in, as above (8.8% measured). 9.1: the generator takes
+    // the typist's own entries (`rules/added.json`: *right* `RĪT`, *try* `TRĪ`, *read* `RAED`),
+    // 8.95% measured; his choice, as for *death* (see `docs/decisions.md`).
+    word_more_keys_max: [9.1, 3.4],
     savings: [6.0, 13.0],
 };
 

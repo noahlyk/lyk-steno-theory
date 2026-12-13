@@ -39,20 +39,57 @@ const STATIC_FILES: &[(&str, &str)] = &[
     (".keymux-theory", "lyk\n"),
 ];
 
-/// `build`, plus every reserved stroke table and the generic scaffolding keymux
-/// needs, straight into keymux's live config: the whole folder from one command, not a partial
-/// update that assumes the rest is already sitting there correctly.
-pub fn deploy(
-    setup: &analysis::Setup,
-    briefs: &generate::Briefs,
-    common: usize,
-    to: &Path,
-    validate: Validate,
-    select: crate::deploy::Select,
-) -> Result<()> {
+/// What decides a deploy's build besides the code: the word count, a briefs or rules file given,
+/// and the data folder.
+pub struct Inputs<'a> {
+    pub common: usize,
+    pub briefs: Option<&'a Path>,
+    pub rules: Option<&'a Path>,
+    pub data: &'a Path,
+}
+
+/// `deploy` (with `install`) and `study` (without): rebuild around the person's entries when
+/// anything that decides the build changed (`crate::study::build_key`), print what changed
+/// against the last deploy, then install every reserved stroke table and the generic
+/// scaffolding keymux needs, straight into keymux's live config: the whole folder from one
+/// command, not a partial update that assumes the rest is already sitting there correctly.
+pub fn deploy(setup: &analysis::Setup, inputs: &Inputs, to: &Path, install: Option<(Validate, crate::deploy::Select)>) -> Result<()> {
     let to = expand_home(to)?;
     let words_out = crate::paths::built_dir();
-    generate::build(setup, briefs, common, &words_out, None, false, false)?;
+    let mut briefs = generate::Briefs::from_path(inputs.briefs)?;
+    briefs.pins = generate::pins::Pins::current(&words_out)?;
+    // keymux's private dictionary beside the lyk folder: its outlines are reserved, never written
+    if let Some(user) = to.parent().map(|p| p.join("00-user.json")) {
+        briefs.pins.add_private(&user)?;
+    }
+    let key = crate::study::build_key(&briefs.pins, inputs.common, &[inputs.briefs, inputs.rules], inputs.data);
+    let started = std::time::Instant::now();
+    let cached = crate::study::cached(&words_out, &key);
+    if cached {
+        println!("build: unchanged since the last build ({}), reused", words_out.display());
+    } else {
+        generate::build(setup, &briefs, inputs.common, &words_out, None, false, false)?;
+        crate::study::mark(&words_out, &key)?;
+        println!("build: {:.0} s", started.elapsed().as_secs_f64());
+    }
+    let out_dir = crate::paths::out_dir();
+    let before = crate::study::Snapshot::before(&out_dir, &to, setup, inputs.data);
+    // The same build as the last deploy: nothing to study
+    let study = if cached && before.as_ref().is_some_and(|b| b.key == key) {
+        println!("no change since the last deploy");
+        None
+    } else {
+        let study = crate::study::study(setup, &words_out, &key, &briefs.pins, before.as_ref(), &crate::study::drilled(), inputs.data)?;
+        print!("{}", study.text);
+        for line in &study.failing {
+            println!("warning: a quote corpus bar would fail: {line}");
+        }
+        if !study.lost.is_empty() {
+            println!("warning: {} of your entries do not type in the build (they still type live, from 00-lyk-added.json)", study.lost.len());
+        }
+        Some(study)
+    };
+    let Some((validate, select)) = install else { return Ok(()) };
 
     // Every generated file. The backups are not shipped: the solver plugin reads any outline that
     // sounds like a word as that word, so keymux holds no list of them (`out/lyk` keeps them, as
@@ -74,8 +111,7 @@ pub fn deploy(
     items.extend(STATIC_FILES.iter().map(|(name, content)| Item { name: (*name).to_owned(), source: Source::Text(content) }));
 
     // The entries added on the fly (`lyk add`), from the repository as it is now, not as built
-    let repo = crate::add::repository();
-    if let Ok(path) = crate::add::entries_path(repo.as_deref())
+    if let Some(path) = generate::pins::added_path()
         && path.is_file()
     {
         items.push(Item { name: crate::add::LIVE_FILE.to_owned(), source: Source::File(path) });
@@ -114,12 +150,18 @@ pub fn deploy(
             Ok(())
         },
         |config_dir| {
-            let entries = dictionary_entries(setup, None, common, false)?;
+            // Read with the build's own notation file: this process may have read an older one
+            let entries = built::load_with(&words_out, built::notation_of(&words_out).as_ref())?;
             let codes = crate::deploy::codes(&entries);
             crate::deploy::export_codes(config_dir, &codes)?;
             Ok(codes.len())
         },
-    )
+    )?;
+    if let Some(study) = study {
+        study.after.save(&out_dir)?;
+    }
+    println!("deploy: {:.0} s in all", started.elapsed().as_secs_f64());
+    Ok(())
 }
 
 /// `deploy --rollback`: put back the files the last deploy replaced.

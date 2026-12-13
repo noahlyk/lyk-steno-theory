@@ -199,7 +199,7 @@ pub fn place(
     let settings = settings();
     let keep: std::collections::HashSet<&str> = settings.keep.iter().map(String::as_str).collect();
     let taken = &book.taken;
-    let movable = |word: &str| own.get(word).copied().filter(|e| !pinned(word) && e.origin != Origin::Memorized && !keep.contains(word));
+    let movable = |word: &str| own.get(word).copied().filter(|e| !pinned(word) && !matches!(e.origin, Origin::Memorized | Origin::Preferred) && !keep.contains(word));
     // Whether `f` may replace `e` by its keys: no more strokes, at most `extra_keys` more keys (a
     // plain rest `plain_bonus` more still), `max_keys` at most
     let affordable = |f: &Found, own: &[Stroke]| {

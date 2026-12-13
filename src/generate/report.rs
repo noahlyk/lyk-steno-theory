@@ -31,6 +31,21 @@ type Against = (String, HashMap<String, String>);
 pub fn build(setup: &Setup, briefs: &Briefs, common: usize, out: &Path, against: Option<&Against>, report: bool, raw: bool) -> Result<()> {
     let generated = generate(setup, briefs, common)?;
     std::fs::create_dir_all(out).with_context(|| out.display().to_string())?;
+    // Whatever `deploy` cached here no longer describes the folder
+    let _ = std::fs::remove_file(out.join(crate::study::BUILD_KEY));
+    // What the person's own entries did, for `deploy`'s report (see `pins`)
+    let report_path = out.join(super::pins::REPORT_FILE);
+    if generated.pins.is_empty() {
+        let _ = std::fs::remove_file(&report_path);
+    } else {
+        std::fs::write(&report_path, serde_json::to_string_pretty(&generated.pins)?).with_context(|| report_path.display().to_string())?;
+        if !generated.pins.conflicts.is_empty() {
+            println!("warning: {} of your entries need a decision (`lyk deploy` lists them):", generated.pins.conflicts.len());
+            for conflict in &generated.pins.conflicts {
+                println!("  {conflict}");
+            }
+        }
+    }
     let lexicon = crate::rules::solve::Lexicon { pron: &setup.pron, rank: &setup.rank, spellings: &setup.spellings, bigrams: &setup.web_bigrams, common };
     let names = crate::names::collect(setup);
     let size = crate::rules::solve::write_plugin(&setup.rules, &lexicon, &generated.entries, &names, out)?;
@@ -480,7 +495,8 @@ mod tests {
     }
 
     /// The headline cost numbers: measured 3.272 keys and 1.009 strokes per word against Plover's
-    /// 3.721 and 1.040. Allow 2% drift upward before failing; being cheaper than Plover on both is
+    /// 3.721 and 1.040; keys 3.338 once the generator took the typist's own entries
+    /// (`rules/added.json`: *right* `RĪT`, *try* `TRĪ`, *read* `RAED`, see `docs/decisions.md`). Allow 2% drift upward before failing; being cheaper than Plover on both is
     /// the hard floor.
     #[test]
     fn what_a_word_costs_has_not_regressed() {
@@ -491,7 +507,7 @@ mod tests {
         let (total, _, _): (Total, _, _) = tally(setup, generated, None);
         let (keys, strokes) = (total.ours.1 / total.weight, total.ours.0 / total.weight);
         let (plover_keys, plover_strokes) = (total.plover.1 / total.weight, total.plover.0 / total.weight);
-        assert!(keys <= 3.272 * 1.02, "keys per word rose to {keys:.3} (measured 3.272)");
+        assert!(keys <= 3.338 * 1.02, "keys per word rose to {keys:.3} (measured 3.338)");
         assert!(strokes <= 1.009 * 1.02, "strokes per word rose to {strokes:.3} (measured 1.009)");
         assert!(keys < plover_keys && strokes < plover_strokes, "no longer cheaper than Plover");
     }

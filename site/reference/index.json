@@ -39,6 +39,7 @@
       "title": "Briefs, phrases and suffixes",
       "pages": [
         { "id": "memorized", "title": "Memorized outlines", "summary": "Your drilled strokes: fixed first, never moved, their words' other outlines only spares." },
+        { "id": "added-entries", "title": "Your entries and deploy", "summary": "What the generator does with the entries you add (preferred outlines, reserved strokes), the conflicts it reports, and what `lyk deploy` rebuilds, checks and reports." },
         { "id": "briefs", "title": "Briefs", "summary": "Plover and Lapwing outlines kept, and the set briefs." },
         { "id": "phrases", "title": "Phrase-briefing", "summary": "Two words merged into one stroke." },
         { "id": "suffixes", "title": "The suffix table", "summary": "Every standalone ending stroke and the rule behind them." }

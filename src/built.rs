@@ -10,7 +10,7 @@
 
 use crate::generate::{Entry, Origin};
 use crate::lookup_cache::SortedBackups;
-use crate::output::{FAMILY_FILE, Role};
+use crate::output::{FAMILY_FILE, PREFERRED_FILE, Role};
 use crate::rules::Step;
 use crate::stroke::parse_outline;
 use anyhow::{Context, Result};
@@ -79,11 +79,36 @@ fn stroke_count(outline: &str) -> usize {
 /// backup with more strokes than its word's best so far is passed over unparsed. A backup tying
 /// the best on strokes is kept so cost still decides between them, as for generated entries.
 pub fn load(dir: &Path) -> Result<Vec<Entry>> {
+    load_with(dir, None)
+}
+
+/// A key as an outline: raw when it is exactly raw notation, else read with `table` (a folder's
+/// own notation file), else as [`parse_outline`] reads it.
+fn parse_key(table: Option<&crate::notation::Notation>, key: &str) -> Option<Vec<crate::stroke::Stroke>> {
+    if let Some(raw) = crate::stroke::parse_raw_outline(key).filter(|o| crate::stroke::render_outline(o) == key) {
+        return Some(raw);
+    }
+    table.and_then(|t| t.parse_outline(key)).or_else(|| parse_outline(key))
+}
+
+/// The notation file in `dir`, if it has one.
+pub fn notation_of(dir: &Path) -> Option<crate::notation::Notation> {
+    std::fs::read_to_string(dir.join(crate::notation::FILE)).ok().and_then(|t| crate::notation::Notation::from_json(&t))
+}
+
+/// [`load`], each key read with `table` (see [`parse_key`]): a dictionary just built, whose table
+/// the process has not read yet.
+pub fn load_with(dir: &Path, table: Option<&crate::notation::Notation>) -> Result<Vec<Entry>> {
     let mut entries = Vec::new();
     let mut fewest: HashMap<String, usize> = HashMap::new();
     // A dictionary built before `build` wrote the family list reads back with every family shape
     // ranked as an ordinary primary, which can pick a different one of two tied one-stroke forms.
     let family: HashMap<String, String> = std::fs::read_to_string(dir.join(FAMILY_FILE))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default();
+    // The person's preferred outlines (`generate::pins`), which rank before the other words' entries
+    let preferred: HashMap<String, String> = std::fs::read_to_string(dir.join(PREFERRED_FILE))
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
@@ -94,8 +119,10 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>> {
         }
         let text = read(dir, role)?;
         for (outline, word) in pairs(&text) {
-            let Some(strokes) = parse_outline(outline) else { continue };
-            let origin = if role == Role::Words && family.get(outline).is_some_and(|w| *w == *word) {
+            let Some(strokes) = parse_key(table, outline) else { continue };
+            let origin = if role == Role::Words && preferred.get(outline).is_some_and(|w| *w == *word) {
+                Origin::Preferred
+            } else if role == Role::Words && family.get(outline).is_some_and(|w| *w == *word) {
                 Origin::Family
             } else {
                 origin_of(role)
@@ -130,10 +157,27 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>> {
                 fewest.insert(word.to_owned(), strokes);
             }
         }
-        let Some(parsed) = parse_outline(outline) else { continue };
+        let Some(parsed) = parse_key(table, outline) else { continue };
         entries.push(Entry { word: word.to_owned(), outline: parsed, origin: Origin::Backup });
     }
     Ok(entries)
+}
+
+/// Every entry of a deployed dictionary folder (keymux's live lyk folder): the generated files
+/// that are there, no backups (a deploy ships none), each key read with the folder's own notation
+/// file. A file that is not there is skipped.
+pub fn load_deployed(dir: &Path) -> Vec<Entry> {
+    let notation = notation_of(dir);
+    let mut entries = Vec::new();
+    for role in Role::ALL.into_iter().filter(|r| *r != Role::Backups) {
+        let Ok(text) = read(dir, role) else { continue };
+        for (outline, word) in pairs(&text) {
+            let Some(strokes) = parse_key(notation.as_ref(), outline) else { continue };
+            let word = if role == Role::Suffixes { word.strip_prefix("{^}").unwrap_or(&word).to_lowercase() } else { word.to_lowercase() };
+            entries.push(Entry { word, outline: strokes, origin: origin_of(role) });
+        }
+    }
+    entries
 }
 
 /// Every backup in `out/lyk`'s backups file, by word, for the lookup commands to list the ways

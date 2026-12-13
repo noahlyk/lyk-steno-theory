@@ -62,13 +62,8 @@ think = ["-Ŋ"]  # 433
 see = ["SĒ"]  # 418
 same = ["SAEM"]  # 417
 what = ["WHA"]  # 412
-right = ["ROIT"]  # 410
 general = ["JERL"]  # 409 256 124
 late = ["LAET"]  # 404
-need = ["NĒD"]  # 403; was NAED (swapped with knead)
-needs = ["NĒDZ"]
-knead = ["NAED"]
-kneads = ["NAEDZ"]
 change = ["ČĀ"]  # 398
 foot = ["FƱT"]  # 393
 each = ["AEČ"]  # 389
@@ -193,7 +188,6 @@ ask = ["SK"]  # 224
 write = ["WRI"]  # 220
 nation = ["N-ŠN"]  # 215
 form = ["FORM"]  # 209 114
-read = ["RED"]  # 203
 its = ["T-S"]  # 201
 begin = ["GIN"]  # by hand: GIN, be- dropped (was STPWEUPB)
 remember = ["R-RB"]  # 189
@@ -244,7 +238,6 @@ success = ["SKES"]  # 73
 length = ["LEŊ"]  # 73
 bed = ["BED"]  # 72
 friend = ["FREN"]  # 72 30
-try = ["TRI"]  # 71
 song = ["SOŊ"]  # 71
 dance = ["DANS"]  # 69
 key = ["KI"]  # 69
@@ -565,7 +558,6 @@ numeral = ["MŪFRL"]  # 36
 syllable = ["SBA*L"]  # 36
 consonant = ["SKÜN"]  # 36
 receive = ["VĒF"]  # 36
-fat = ["FA*T"]  # 35
 speed = ["SPĒD"]  # 35
 sun = ["SUN"]  # 35
 bird = ["BIRD"]  # 35
@@ -819,12 +811,6 @@ wait = ["WĀT"]  # 8 in 5 days = WĀT
 original = ["OG"]  # 8 in 5 days
 men = ["MEN"]  # 8 in 5 days = MEN
 rub = ["RUB"]  # 8 in 5 days
-death = ["D*ET"]  # 8 in 5 days; was T*ET
-deaths = ["D*ETS"]
-mother = ["M*URT"]  # "muther"
-mothers = ["M*URTS"]
-debt = ["DEBT"]
-debit = ["DIBT"]
 bar = ["BAR"]  # 8 in 5 days = BAR
 land = ["LAND"]  # 8 in 5 days = LAND
 bought = ["BOT"]  # 8 in 5 days = BOT

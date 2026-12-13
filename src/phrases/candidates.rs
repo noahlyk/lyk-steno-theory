@@ -26,7 +26,7 @@ pub fn primary_single_strokes(entries: &[Entry]) -> HashMap<&str, Stroke> {
         .filter_map(|e| Some((e.word.as_str(), single(e)?)))
         .collect();
     // A memorized word's own outline (`rules/memorized.toml`) is its primary.
-    for (word, e) in crate::generate::memorized_primaries(entries) {
+    for (word, e) in crate::generate::fixed_primaries(entries) {
         match single(e) {
             Some(stroke) => primary.insert(word, stroke),
             None => primary.remove(word),
@@ -50,7 +50,7 @@ pub fn primary_outlines(entries: &[Entry]) -> HashMap<&str, &[Stroke]> {
         .map(|e| (e.word.as_str(), e.outline.as_slice()))
         .collect();
     // A memorized word's own outline (`rules/memorized.toml`) is its primary.
-    for (word, e) in crate::generate::memorized_primaries(entries) {
+    for (word, e) in crate::generate::fixed_primaries(entries) {
         primary.insert(word, e.outline.as_slice());
     }
     primary

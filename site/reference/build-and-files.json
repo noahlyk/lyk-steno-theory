@@ -31,7 +31,7 @@
   },
   {
    "t": "p",
-   "x": "`lyk add` defines a word the moment you need it. The entry works at once (written into keymux's lyk folder as `00-lyk-added.json`, which ranks before every generated dictionary), is kept in the repository (`rules/added.json`, which `lyk deploy` ships) and never needs a rebuild."
+   "x": "`lyk add` defines a word the moment you need it. The entry works at once (written into keymux's lyk folder as `00-lyk-added.json`, which ranks before every generated dictionary), is kept in the repository (`rules/added.json`, which `lyk deploy` ships) and never needs a rebuild to work. The next `lyk deploy` folds it into the generator: a plain word's entry becomes its preferred outline and everything else is solved around it, any other entry reserves its stroke (see [your entries and deploy](#/ref/added-entries))."
   },
   {
    "t": "table",
@@ -84,7 +84,7 @@
   },
   {
    "t": "p",
-   "x": "Run each as `lyk COMMAND` once installed, or `cargo run --release -- COMMAND` in a checkout. `lyk -h` lists the everyday commands only: `lookup`, `explain`, `build`, `add`, `deploy`, `fetch`, `where` and `mistakes`, one short line each; `lyk COMMAND --help` gives a command's details. The rest of this table (`report`, `score`, `mismatches`, `learn`, `quote`, `solve`, `resolve`, `verify-lookup`, `paths`, `family`, `ergonomics`) are maintainer tools: hidden from that list, named at the bottom of `lyk --help`, and working as before. `lyk` with nothing after it prints the help."
+   "x": "Run each as `lyk COMMAND` once installed, or `cargo run --release -- COMMAND` in a checkout. `lyk -h` lists the everyday commands only: `lookup`, `translate`, `explain`, `inventbrief`, `build`, `add`, `deploy`, `study`, `fetch`, `where` and `mistakes`, one short line each; `lyk COMMAND --help` gives a command's details. The rest of this table (`report`, `score`, `mismatches`, `learn`, `quote`, `solve`, `resolve`, `verify-lookup`, `paths`, `family`, `ergonomics`) are maintainer tools: hidden from that list, named at the bottom of `lyk --help`, and working as before. `lyk` with nothing after it prints the help."
   },
   {
    "t": "table",
@@ -123,7 +123,11 @@
     ],
     [
      "`!deploy`",
-     "`!build`, then handed to every target that is installed (see [deploy targets](#/ref/build-and-files/deploy-targets)). keymux: copied straight into its live config with the reserved stroke tables and the solver plugin, and without the backups, which the solver replaces (see [the solver](#/ref/fallback/no-backups-in-keymux)); default destination `~/.config/keymux/steno/lyk`, override with `--to`; checked before it is written, and kept for one deploy: see [deploy checks](#/ref/build-and-files/deploy-checks-and-rollback). typeladder: its dictionary export. `--no-validate`, `--strict-validate` and `--rollback` change the keymux step; `--only keymux|typeladder`, `--no-keymux` and `--no-typeladder` choose the targets."
+     "Rebuild with [your entries](#/ref/added-entries) as guidance when anything that decides the build changed (else reuse it), print what changed against the last deploy, then hand it to every target that is installed (see [deploy targets](#/ref/build-and-files/deploy-targets)). keymux: copied straight into its live config with the reserved stroke tables and the solver plugin, and without the backups, which the solver replaces (see [the solver](#/ref/fallback/no-backups-in-keymux)); default destination `~/.config/keymux/steno/lyk`, override with `--to`; checked before it is written, and kept for one deploy: see [deploy checks](#/ref/build-and-files/deploy-checks-and-rollback). typeladder: its dictionary export. `--no-validate`, `--strict-validate` and `--rollback` change the keymux step; `--only keymux|typeladder`, `--no-keymux` and `--no-typeladder` choose the targets."
+    ],
+    [
+     "`study`",
+     "What `!deploy` would change, without installing: the same rebuild when needed and the same report."
     ],
     [
      "`explain [WORD]`",
@@ -290,7 +294,7 @@
     ],
     [
      "`02-lyk-words.json`",
-     "each word's own outline: gold briefs, the plain rules reading, spelling and voicing variants, ladder-settled clashes, family members' shapes",
+     "each word's own outline: your preferred outlines ([your entries](#/ref/added-entries)), gold briefs, the plain rules reading, spelling and voicing variants, ladder-settled clashes, family members' shapes",
      "62,874"
     ],
     [
@@ -341,7 +345,7 @@
   },
   {
    "t": "p",
-   "x": "Two small files also land in `out/lyk/`, neither a dictionary, neither shipped by `!deploy`: `family.json` (which entries of `!words` are a family's shape, so a dictionary read back ranks them as the generator did) and `.built` (rewritten by every `!build`, even when no dictionary file changed, so its time says when the dictionary was last checked against the rules; holds only the source hash, see Version below)."
+   "x": "Small files also land in `out/lyk/`, none a dictionary, none shipped by `!deploy`: `family.json` (which entries of `!words` are a family's shape, so a dictionary read back ranks them as the generator did), `preferred.json` (which are your preferred outlines, for the same reason; only when there are any), `.lyk-pins.json` (what placing your entries did, for the deploy report; only when there are any), `.lyk-build-key` (written by `!deploy`, removed by `!build`: see [your entries and deploy](#/ref/added-entries)) and `.built` (rewritten by every `!build`, even when no dictionary file changed, so its time says when the dictionary was last checked against the rules; holds only the source hash, see Version below)."
   },
   {
    "t": "list",
@@ -439,7 +443,7 @@
   },
   {
    "t": "p",
-   "x": "**The stale check.** `build` writes `out/lyk/.built`: one line, `source=<hash>`, a content hash (computed by `build.rs` at compile time) of what decides the dictionary's bytes: every `.rs` file under `src/`, every file under `rules/`, `Cargo.toml` and `Cargo.lock` (relative names and contents). Docs, `site/`, the README, `docs/`, `plans/` and the git commit are not in it: a docs-only commit never makes `out/lyk` look stale; any change to rules or generator does. `lookup`, `resolve`, `explain`, `quote`, `ergonomics`, `paths` and `family` compare it with the running binary's hash when they read `out/lyk` back, and print one dim line on stderr if it differs: `note: out/lyk may not match this code: the rules or the generator changed after it was built; run build (or pass --rebuild)` (or `it was built before builds recorded the source they came from` for an older stamp). It prints once per run (the interactive session checks once at the start), never when stdout is not a terminal, never when either hash is `none` (no `src/` or `rules/` to hash). `--no-stale-check` or `LYK_NO_STALE_NOTE=1` silences it; `--rebuild` generates from scratch instead of reading `out/lyk`. `build` and `deploy` always generate, so never check. The version line (the git hash) is for `--version` and the `build` header only; it is not compared."
+   "x": "**The stale check.** `build` writes `out/lyk/.built`: one line, `source=<hash>`, a content hash (computed by `build.rs` at compile time) of what decides the dictionary's bytes: every `.rs` file under `src/`, every file under `rules/`, `Cargo.toml` and `Cargo.lock` (relative names and contents). Docs, `site/`, the README, `docs/`, `plans/` and the git commit are not in it: a docs-only commit never makes `out/lyk` look stale; any change to rules or generator does. `lookup`, `resolve`, `explain`, `quote`, `ergonomics`, `paths` and `family` compare it with the running binary's hash when they read `out/lyk` back, and print one dim line on stderr if it differs: `note: out/lyk may not match this code: the rules or the generator changed after it was built; run build (or pass --rebuild)` (or `it was built before builds recorded the source they came from` for an older stamp). It prints once per run (the interactive session checks once at the start), never when stdout is not a terminal, never when either hash is `none` (no `src/` or `rules/` to hash). `--no-stale-check` or `LYK_NO_STALE_NOTE=1` silences it; `--rebuild` generates from scratch instead of reading `out/lyk`. `build` always generates, and `deploy` generates unless its build key matches (see [your entries and deploy](#/ref/added-entries)), so neither checks. The version line (the git hash) is for `--version` and the `build` header only; it is not compared."
   },
   {
    "t": "h3",
@@ -447,7 +451,7 @@
   },
   {
    "t": "p",
-   "x": "`!build` and `!deploy` are quiet: the version line, the `wrote N entries` line, one line per file (`(unchanged)` when nothing changed), and a `warning:` line only if a word is stranded on a worse outline. Diagnostics are `build --report`; the health conditions they showed are asserted by tests that stay silent unless one fails (`cargo test --release`; skipped with a message if `data/` is missing)."
+   "x": "`!build` and `!deploy` are quiet: the version line, the `wrote N entries` line, one line per file (`(unchanged)` when nothing changed), and a `warning:` line only if a word is stranded on a worse outline or one of your entries needs a decision. `!deploy` then prints its short report (see [the report](#/ref/added-entries/the-report)). Diagnostics are `build --report`; the health conditions they showed are asserted by tests that stay silent unless one fails (`cargo test --release`; skipped with a message if `data/` is missing)."
   },
   {
    "t": "table",
@@ -485,7 +489,7 @@
     [
      "`what_a_word_costs_has_not_regressed`",
      "Weighted keys and strokes per word",
-     "at most 2% over 3.272 keys and 1.009 strokes; below Plover on both"
+     "at most 2% over 3.338 keys and 1.009 strokes; below Plover on both"
     ],
     [
      "`readme_tables_match_score` (ignored; `cargo test --release readme_tables -- --ignored`)",
@@ -509,7 +513,7 @@
   {
    "t": "list",
    "items": [
-    "**Only what is installed.** `deploy` builds, then deploys to each target it detects. keymux is detected by an executable `keymux` on `PATH`, or `pacman -Q keymux` succeeding. typeladder by an executable `typeladder` on `PATH`, `pacman -Q typeladder` succeeding, or its config folder existing.",
+    "**Only what is installed.** `deploy` builds (or reuses an unchanged build), then deploys to each target it detects. keymux is detected by an executable `keymux` on `PATH`, or `pacman -Q keymux` succeeding. typeladder by an executable `typeladder` on `PATH`, `pacman -Q typeladder` succeeding, or its config folder existing.",
     "**keymux absent.** One line, `keymux: not installed, skipped (the dictionary is built in out/lyk)`; the command still exits 0 and `~/.config/keymux` is not created. typeladder absent: `typeladder: not installed, skipped`.",
     "**Choosing.** `--only keymux` or `--only typeladder` deploys to that one target whether or not it is detected (a forced keymux deploy is validated and rolled back as usual). `--no-keymux` and `--no-typeladder` leave one out. Without them, every detected target.",
     "**typeladder's folder.** `$TYPELADDER_CONFIG_DIR`, else `$XDG_CONFIG_HOME/typeladder`, else `~/.config/typeladder`. `deploy` writes only `dictionaries/lyk.codes.json` and its `.previous` there; never `config.toml`.",

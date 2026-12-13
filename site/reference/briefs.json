@@ -14,7 +14,7 @@
   {
    "t": "note",
    "kind": "rule",
-   "x": "A **set brief** is a literal outline in `rules/briefs.toml`: the theory's choice, fixed before other words compete. Your own drilled strokes are a separate list that outranks it: [memorized outlines](#/ref/memorized). A word in both lists takes its memorized outline and its set brief is ignored."
+   "x": "A **set brief** is a literal outline in `rules/briefs.toml`: the theory's choice, fixed before other words compete. Your own drilled strokes are a separate list that outranks it: [memorized outlines](#/ref/memorized). A word in both lists takes its memorized outline and its set brief is ignored. A word with [an added entry](#/ref/added-entries) of yours (a preferred outline) has its set brief ignored too."
   },
   {
    "t": "p",
