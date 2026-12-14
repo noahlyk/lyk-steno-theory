@@ -125,7 +125,7 @@
    "items": [
     "**At most three per word**, cheapest first, each **within three keys** of the word's own outline.",
     "Star and `/+*` ladder markers are collision fallbacks: excluded.",
-    "They run strictly last: they never take a stroke any primary, backup or phrase wanted, and every lookup tool ranks them below the primary. *probably* is [[probably|PRAL]] with other one-stroke outlines as extras ([[probably|PR-BL]], [[probably|PRABL]]).",
+    "They run strictly last: they never take a stroke any primary, backup or phrase wanted, and every lookup tool ranks them below the primary. *protection* is [[protection|PREBGS]] with other one-stroke outlines as extras ([[protection|PROEBGS]], [[protection|PHREBGS]]).",
     "**Kept from rare words.** A word said at most 200 times that holds the stroke of one of another word's four cheapest extra options, that word being at least 30 times as common, gives the stroke up and the common word gets it as an extra, before short forms and phrases (see [a rare word does not hold a common word's extra](#/ref/collisions)). *went* has [[went|WEPBT]] (its plain reading) beside its primary [[went|WELT]]; the rarer word that would have settled on it does not.",
     "The current build has about 33,000 of them."
    ]
@@ -248,14 +248,14 @@
      "same keys as the generated form, a more comfortable onset"
     ],
     [
-     "[[protect|PHREBGT]]",
-     "[[PHREBGT]]",
-     "adds an H so one finger covers both rows"
-    ],
-    [
      "[[perhaps|PRAPTS]]",
      "[[PRAPTS]]",
      "one extra key for a more comfortable ending"
+    ],
+    [
+     "[[perfect|P-F]], [[perfectly|P-FL]], [[president|PREZ]], [[project|PROBGT]], [[progress|PROG]], [[percent|PERS]], [[probably|PR-BL]]",
+     "",
+     "kept short beside the rule every other *pr-* word follows: [pr- words](#/ref/pr-words)"
     ],
     [
      "*govern* [[TKPWOFRPB]]",
@@ -301,7 +301,7 @@
   },
   {
    "t": "p",
-   "x": "Words set to the `plover` source (only Plover's outline competes; the rules reading loses) include *contract*, *introduce*, *organization*, *individual*, *significant*, *underground*, *intelligence*, *ordinary*, *influence*, *unique*, *everyday*, *including*, *include*, *understanding*, *imagination*, *they're*, *shouldn't*, *easier*, *female*, *realized*, *subject*, *ideas*, *incredible*, *performance*, *perfectly*, *audience*, *obvious*, *neighborhood*, *suggest*, *gentleman*, *object*, *remind*, *confused*, *amount*, *agency*, *license*, *remain*, *nowhere*, *began*, *season*, *issue*, *unit*, *fortune*, *success*, *drinks*, *insurance*, *elevator*, *challenge*, *student*, *strength*, *argue*, *greatest*, *reasons*, *concentrate*, *breaking*, *noticed*, *deserves*, *airport*, *onto*, *research*, *mountain*, *urgent*, *agents*, *inform*, *program*, *changing*, *opened*, *mister*, *opens*, *opening*, *yourselves*, *disease*, *anytime* and a few more. Each saves several keys over the rules reading, e.g. [[contract|KR-T]] (one stroke) vs `KOPB/+TRABGT`."
+   "x": "Words set to the `plover` source (only Plover's outline competes; the rules reading loses) include *contract*, *introduce*, *organization*, *individual*, *significant*, *underground*, *intelligence*, *ordinary*, *influence*, *unique*, *everyday*, *including*, *include*, *understanding*, *imagination*, *they're*, *shouldn't*, *easier*, *female*, *realized*, *subject*, *ideas*, *incredible*, *audience*, *obvious*, *neighborhood*, *suggest*, *gentleman*, *object*, *remind*, *confused*, *amount*, *agency*, *license*, *remain*, *nowhere*, *began*, *season*, *issue*, *unit*, *fortune*, *success*, *drinks*, *insurance*, *elevator*, *challenge*, *student*, *strength*, *argue*, *greatest*, *reasons*, *concentrate*, *breaking*, *noticed*, *deserves*, *airport*, *onto*, *research*, *mountain*, *urgent*, *agents*, *inform*, *program*, *changing*, *opened*, *mister*, *opens*, *opening*, *yourselves*, *disease*, *anytime* and a few more. Each saves several keys over the rules reading, e.g. [[contract|KR-T]] (one stroke) vs `KOPB/+TRABGT`."
   },
   {
    "t": "h3",

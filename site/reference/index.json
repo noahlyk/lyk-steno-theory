@@ -28,6 +28,7 @@
         { "id": "phonetic-rules", "title": "Phonetic rules", "summary": "Onset, vowel and coda: how a plain syllable gets its stroke." },
         { "id": "spelling", "title": "Spelling disambiguation", "summary": "Telling apart words that sound the same." },
         { "id": "prefixes", "title": "Prefixes", "summary": "ex-, dis-, un-, mis-, over-, under-, inter- and how they attach." },
+        { "id": "pr-words", "title": "pr- words", "summary": "pro-, pre-, per- and every pr- word: one stroke, PR + the stressed vowel + the consonants after; its family follows it." },
         { "id": "syllables", "title": "Syllables and folding", "summary": "How an unstressed syllable joins a stroke or becomes its own." },
         { "id": "ways-to-join", "title": "Every way to join a word", "summary": "All the + routes into a word, on one page." },
         { "id": "brevity", "title": "How short", "summary": "The brevity ladder that shortens a long word." },

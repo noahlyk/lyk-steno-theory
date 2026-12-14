@@ -1,0 +1,223 @@
+{
+ "id": "pr-words",
+ "title": "pr- words",
+ "goal": "Every word that starts with pro-, pre-, pri-, per-, pur- and the like is one stroke of one shape: PR, the stressed vowel, the consonants after. Its family follows it.",
+ "blocks": [
+  {
+   "t": "h",
+   "x": "The rule"
+  },
+  {
+   "t": "p",
+   "x": "A word of two syllables or more, among the 15,000 commonest, that is spelt `pr` and starts with the sounds `P R`, or is spelt `per` or `pur` and starts with `P` and an r-coloured vowel, is written in one stroke (the `pr` step, `rules/plover.toml`):"
+  },
+  {
+   "t": "list",
+   "ordered": true,
+   "items": [
+    "**Left hand:** [[PR]]; a *per-* or *pur-* word [[P]].",
+    "**Vowel:** the stressed vowel, as you hear it. An r-coloured vowel and the vowel of *form* are written as spelt (*er* `E`, *ir* `EU`, *or* `O`), as everywhere else.",
+    "**Right hand:** every consonant after the first vowel, in steno order, a key already down not pressed again; a *per-* or *pur-* word's `R` comes first. Clusters are written as in any stroke: *-tion* [[-GS]], *st* [[-FT]], `F` for an `S` before another consonant, `K` as [[-BG]].",
+    "**Out of order:** where the consonants do not land in steno order, the stressed syllable's first consonants are left out when that puts fewer of them out of order (*production* [[production|PRUBGS]], not `PRUBGSD`). At most two may be out of order."
+   ]
+  },
+  {
+   "t": "p",
+   "x": "So the prefix's own vowel is never written. *pro-*, *pre-* and *pri-* all start [[PR]]; *per-* and *pur-* start [[P]] with the `R` on the right. The stressed vowel and the consonants after it tell the words apart."
+  },
+  {
+   "t": "table",
+   "head": [
+    "Word",
+    "Outline",
+    "How"
+   ],
+   "rows": [
+    [
+     "[[protect|PREBGT]]",
+     "[[PREBGT]]",
+     "PR, `E` of *tect*, `K T` (the first `T` is already down)"
+    ],
+    [
+     "[[protection|PREBGS]]",
+     "[[PREBGS]]",
+     "PR, `E`, `K` and *-tion* share the `G`"
+    ],
+    [
+     "[[production|PRUBGS]]",
+     "[[PRUBGS]]",
+     "PR, `U` of *duc*, `K` and *-tion*; the `D` of *duc* is left out (it would land after them)"
+    ],
+    [
+     "[[prevent|PREFPBT]]",
+     "[[PREFPBT]]",
+     "PR, `E` of *vent*, `V N T`"
+    ],
+    [
+     "[[prefer|PREFR]]",
+     "[[PREFR]]",
+     "PR, `E` of *fer* (spelt *er*), `F R`"
+    ],
+    [
+     "[[perform|PORPL]]",
+     "[[PORPL]]",
+     "P, `O` of *form*, the `R` of *per* and `M`"
+    ],
+    [
+     "[[probable|PROBL]]",
+     "[[PROBL]]",
+     "the first syllable is stressed: PR, `O`, `B L` (the second `B` is already down)"
+    ],
+    [
+     "[[professional|PREFLGS]]",
+     "[[PREFLGS]]",
+     "PR, `E` of *fes*, `F`, *-tion*'s `-GS`, `L`"
+    ],
+    [
+     "[[primary|PRAOEURPL]]",
+     "[[PRAOEURPL]]",
+     "PR, `Ī`, `R M`"
+    ]
+   ]
+  },
+  {
+   "t": "h",
+   "x": "Its family follows it"
+  },
+  {
+   "t": "p",
+   "x": "A word that is its stem plus regular endings (*-s*, *-ed*, *-ing*, *-er*, *-ly* ...: [the family rules](#/ref/syllables/the-three-family-rules)) takes its stem's outline with the ending's keys, not a `pr` outline of its own: the family shape counts two keys cheaper than it. Where the stem already holds the ending's key, the star is added."
+  },
+  {
+   "t": "table",
+   "head": [
+    "Stem",
+    "Members"
+   ],
+   "rows": [
+    [
+     "[[protect|PREBGT]]",
+     "[[protected|PREBGTD]], [[protecting|PREGT]] (*-ing*: the `-BG` of `K` becomes `G`, as in [[talking|TAUG]]), [[protects|PREBGTS]] (`-TZ` cannot be struck, so its own `-TS`)"
+    ],
+    [
+     "[[prevent|PREFPBT]]",
+     "[[prevented|PREFPBD]], [[preventing|PREFPBG]]"
+    ],
+    [
+     "[[prefer|PREFR]]",
+     "[[preferred|PREFRD]]"
+    ],
+    [
+     "[[perform|PORPL]]",
+     "[[performed|PORPLD]], [[performer|PO*RPL]] (*perform* holds the `R`: star)"
+    ],
+    [
+     "[[product|PRUBG]] (memorized)",
+     "[[products|PRUBGZ]]"
+    ],
+    [
+     "[[present|PREPBT]] (memorized)",
+     "[[presented|PREPBTD]]"
+    ],
+    [
+     "[[problem|PRO*B]] (memorized)",
+     "[[problems|PRO*BZ]]"
+    ],
+    [
+     "[[program|PRAPL]] (memorized)",
+     "[[programs|PRAPLZ]]"
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "x": "A word with another ending is a stem of its own and follows the rule: [[protection|PREBGS]], [[protective|PREFBGT]], [[protector|PRERBGT]] beside [[protect|PREBGT]]; [[production|PRUBGS]], [[productive|PRUFBGT]] beside [[product|PRUBG]]."
+  },
+  {
+   "t": "h",
+   "x": "Memorized outlines and set briefs"
+  },
+  {
+   "t": "p",
+   "x": "The rule writes nothing for a [memorized](#/ref/memorized) word: [[product|PRUBG]], [[produce|PROU]], [[provide|PR-FD]], [[process|PROS]], [[program|PRAPL]], [[problem|PRO*B]], [[property|PROT]], [[proper|PRORP]], [[prove|PROF]], [[pretty|PREU]], [[prepare|PRERP]], [[present|PREPBT]], [[person|PERPB]], [[press|PRES]], [[print|PREUPBT]]. Their families follow them ([[provided|PR*FD]], [[produced|PRO*UD]])."
+  },
+  {
+   "t": "p",
+   "x": "These are [set briefs](#/ref/briefs) (`rules/briefs.toml`), shorter than the rule and kept because they are already typed or much shorter, none of them a stroke the rule gives another word:"
+  },
+  {
+   "t": "table",
+   "head": [
+    "Word",
+    "Brief",
+    "The rule would give"
+   ],
+   "rows": [
+    [
+     "[[perfect|P-F]]",
+     "[[P-F]]",
+     "`PERBGT`"
+    ],
+    [
+     "[[perfectly|P-FL]]",
+     "[[P-FL]]",
+     "`PEFRBLGT`"
+    ],
+    [
+     "[[president|PREZ]]",
+     "[[PREZ]]",
+     "`PREFPBTD`"
+    ],
+    [
+     "[[project|PROBGT]]",
+     "[[PROBGT]]",
+     "`PROPBLGT` (the `J` of *ject* is `PBLG`)"
+    ],
+    [
+     "[[progress|PROG]]",
+     "[[PROG]]",
+     "`PRORGS`"
+    ],
+    [
+     "[[percent|PERS]]",
+     "[[PERS]]",
+     "`PERPBT`"
+    ],
+    [
+     "[[perhaps|PRAPTS]]",
+     "[[PRAPTS]]",
+     "`PARPS`"
+    ],
+    [
+     "[[probably|PR-BL]]",
+     "[[PR-BL]]",
+     "`PROBL`, which stays [[probable|PROBL]]'s"
+    ]
+   ]
+  },
+  {
+   "t": "h",
+   "x": "How it is chosen"
+  },
+  {
+   "t": "list",
+   "ordered": false,
+   "items": [
+    "The `pr` outline counts six keys cheaper than its raw cost (`PR_DISCOUNT`, `src/generate/mod.rs`), so it is the word's outline over any gold brief or other short form of its own; a family shape counts two keys cheaper still.",
+    "A `pr` word gets no bonus short form beside it: its outline is the one shape. Its gold briefs within three keys of it stay as [extras](#/ref/briefs/extra-one-stroke-entries) where nobody needs them ([[protection|PROEBGS]]); its old vowel-less short forms are gone.",
+    "It never takes a commoner word's plain reading: [[price|PRAOEUS]] keeps its stroke and [[precise|PRAO*EUS]] takes the star. It never takes the stroke of a word that has no pronunciation and only a gold brief.",
+    "When its stroke is taken it gets the star ([[precise|PRAO*EUS]]), then its joined readings.",
+    "A word with two pronunciations (*protest*, *present*, *produce*) takes the cheaper outline of the two.",
+    "Not written by the rule: one-syllable words ([[price|PRAOEUS]], [[pray|PRAEU]], [[press|PRES]]), a word whose consonants do not fit one stroke ([[persuasive|PR-S]]), and words past the 15,000 commonest. They keep the ordinary rules."
+   ]
+  },
+  {
+   "t": "h",
+   "x": "Checking it"
+  },
+  {
+   "t": "pre",
+   "x": "lyk explain protection     # the `pr:` line is the rule's outline\nlyk family protect         # the members and the shapes they follow"
+  }
+ ]
+}

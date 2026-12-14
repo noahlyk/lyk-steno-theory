@@ -6,9 +6,9 @@
 use super::{Briefs, CONTRACTION_TAILS, KEY_WEIGHT, Origin, keys, split_untypable, typable, uses_suffix_chord};
 use crate::analysis::Setup;
 use crate::ergonomics;
-use crate::rules::Split;
+use crate::rules::{Split, Step};
 use crate::stroke::{Stroke, parse_outline, render_outline};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// One legal way to write a word's *primary* outline, considered on equal footing against every
 /// other legal way regardless of where it came from - a gold brief, lyk's own plain rules reading,
@@ -234,7 +234,7 @@ pub fn enumerate_candidates(
     }
     // 4. Brevity steps, gated by rank.
     if let Some(first) = base.as_ref().filter(|b| b.len() > 1) {
-        pool.shortened(prons, first.len(), texts);
+        pool.shortened(prons, first.len(), texts, &briefs.memorized);
     }
     // 5. The star ladder on the plain reading and on the spelling variant.
     for (outline, split) in [base_split.as_ref(), variant_split.as_ref()].into_iter().flatten() {
@@ -371,9 +371,10 @@ impl Pool<'_> {
     /// Every brevity step the word's rank allows, over every pronunciation: each form shorter than
     /// the plain reading (`full` strokes) and its first two star rungs, unless some word has that
     /// text by its plain rules, and at [`STAR_SURCHARGE`] more if it is a one-syllable stroke's star.
-    fn shortened(&mut self, prons: &[Vec<String>], full: usize, texts: &RulesTexts) {
+    fn shortened(&mut self, prons: &[Vec<String>], full: usize, texts: &RulesTexts, memorized: &super::Memorized) {
         let setup = self.setup;
         let own = setup.rank.get(self.word).copied().unwrap_or(usize::MAX);
+        let own_count = setup.count.get(self.word).copied().unwrap_or(0);
         for short in setup.rules.brevity().iter().filter(|s| own < s.rank) {
             let mut seen: HashSet<Vec<Stroke>> = HashSet::new();
             for sounds in prons {
@@ -387,7 +388,17 @@ impl Pool<'_> {
                         })
                         .collect::<Vec<_>>();
                     for (candidate, split) in std::iter::once((outline, Some(split))).chain(starred) {
-                        if texts.wanted.contains(&render_outline(&candidate)) || !seen.insert(candidate.clone()) {
+                        // The `pr` outline is the word's own rule, not a shortening: it bids for a
+                        // text a rarer word's plain rules give, and leaves a commoner one's alone
+                        let text = render_outline(&candidate);
+                        // (a memorized word's plain reading is not its outline: it keeps nothing)
+                        let wanted = match texts.wanted.get(&text) {
+                            _ if short.step == Step::Pr && texts.gold_only.contains(&text) => true,
+                            Some((by, word)) if short.step == Step::Pr => *by >= own_count && !memorized.contains(word),
+                            Some(_) => true,
+                            None => false,
+                        };
+                        if wanted || !seen.insert(candidate.clone()) {
                             continue;
                         }
                         let from = self.out.len();
@@ -395,6 +406,18 @@ impl Pool<'_> {
                         for pushed in &mut self.out[from..] {
                             if texts.stars.contains(&render_outline(&pushed.outline)) {
                                 pushed.cost += STAR_SURCHARGE;
+                            }
+                            pushed.cost = pushed.cost.saturating_sub(super::discount(pushed.origin));
+                        }
+                        // A pinky swap `push` made is checked again
+                        if short.step == Step::Pr {
+                            let mut at = from;
+                            while at < self.out.len() {
+                                if texts.gold_only.contains(&render_outline(&self.out[at].outline)) {
+                                    self.out.remove(at);
+                                } else {
+                                    at += 1;
+                                }
                             }
                         }
                     }
@@ -503,9 +526,13 @@ pub(super) fn ranked_words(setup: &Setup, common: usize) -> Vec<(&String, usize)
 /// What the plain rules already give some word, which a short form must leave alone or pay for:
 /// built once over every word `generate` considers, before any word is settled.
 pub struct RulesTexts {
-    /// Every text some word's plain rules give: a short form never takes one, so every outline a
+    /// Every text some word's plain rules give, with the commonest such word and its count: a
+    /// short form never takes one (a `pr` outline only a rarer word's), so every outline a
     /// learner could work out by the rules stays that word's
-    wanted: HashSet<String>,
+    wanted: HashMap<String, (u64, String)>,
+    /// Every one-stroke outline the gold dictionaries give a word with no pronunciation, its only
+    /// way in: a `pr` outline leaves it alone (see `site/reference/pr-words.json`)
+    gold_only: HashSet<String>,
     /// The starred stroke of every one-syllable rules stroke: kept for the word that sounds like
     /// it (*doc* `TKOBG`, *dock* `TKO*BG`), so a short form pays [`STAR_SURCHARGE`] to take one
     stars: HashSet<String>,
@@ -519,15 +546,24 @@ pub const STAR_SURCHARGE: u32 = STROKE_WEIGHT / 2;
 
 /// [`RulesTexts`] for `words` (see [`ranked_words`]).
 pub(super) fn rules_texts(setup: &Setup, words: &[(&String, usize)]) -> RulesTexts {
-    let mut texts = RulesTexts { wanted: HashSet::new(), stars: HashSet::new() };
+    let mut texts = RulesTexts { wanted: HashMap::new(), stars: HashSet::new(), gold_only: HashSet::new() };
     for (word, _) in words {
-        let Some(prons) = setup.pron.get(word.as_str()) else { continue };
+        let Some(prons) = setup.pron.get(word.as_str()) else {
+            // A word with no pronunciation has only the gold dictionaries' strokes (`gold_only`)
+            let listed = [&setup.gold.plover, &setup.gold.lapwing, &setup.gold.extra].into_iter().filter_map(|d| d.get(word.as_str())).flatten();
+            texts.gold_only.extend(listed.filter_map(|text| parse_outline(text)).filter(|o| o.len() == 1).map(|o| render_outline(&o)));
+            continue;
+        };
         let Some(outline) = prons.iter().find_map(|sounds| setup.rules.outline(word, sounds)) else { continue };
         let one_syllable = prons[0].iter().filter(|s| s.ends_with(|c: char| c.is_ascii_digit())).count() == 1;
         if let ([stroke], true) = (&outline[..], one_syllable) {
             texts.stars.insert(render_outline(&[Stroke(stroke.0 | Stroke::STAR)]));
         }
-        texts.wanted.insert(render_outline(&outline));
+        let count = setup.count.get(word.as_str()).copied().unwrap_or(0);
+        let most = texts.wanted.entry(render_outline(&outline)).or_insert((0, String::new()));
+        if count >= most.0 {
+            *most = (count, (*word).clone());
+        }
     }
     texts
 }

@@ -58,6 +58,10 @@ pub struct Pools<'a> {
     pub reserved: HashMap<String, u64>,
     /// Which words have no use in ordinary prose (`crate::prose`): only their star outlines compete.
     pub no_prose: Vec<bool>,
+    /// Which words the `pr` step writes (`site/reference/pr-words.json`): a family shape counts
+    /// [`super::PR_DISCOUNT`] and [`FAMILY_DISCOUNT`] cheaper for them, so it outbids their own
+    /// `pr` outline, and they take no bonus short form.
+    pub pr: Vec<bool>,
 }
 
 /// A word this many times rarer than the one that keeps a stroke for its extras does not settle
@@ -78,7 +82,8 @@ impl<'a> Pools<'a> {
         let (words, ranks): (Vec<&str>, Vec<usize>) = words.into_iter().unzip();
         let no_prose = vec![false; words.len()];
         let memorized = vec![false; words.len()];
-        Self { words, ranks, candidates, texts, common, weights, memorized, reserved, no_prose }
+        let pr = vec![false; words.len()];
+        Self { words, ranks, candidates, texts, common, weights, memorized, reserved, no_prose, pr }
     }
 
     /// Whether the `i`th word leaves `text` alone: a rare word (said at most `RESERVE_MAX_COUNT`
@@ -231,9 +236,11 @@ struct Open<'a> {
 fn open_words<'a>(pools: &Pools<'a>, offers: &HashMap<String, Vec<Vec<Stroke>>>, holds: &Holds, book: &mut Book) -> Vec<Open<'a>> {
     let mut open = Vec::with_capacity(pools.words.len());
     for (i, (word, candidates)) in pools.iter().enumerate() {
+        // A *pr-* word's family shape outbids its own `pr` outline by the usual two keys
+        let discount = if pools.pr[i] { super::PR_DISCOUNT + FAMILY_DISCOUNT } else { FAMILY_DISCOUNT };
         let family = offers.get(word).filter(|_| !pools.no_prose[i]).into_iter().flatten().map(|outline| {
             let candidate =
-                Candidate { outline: outline.clone(), origin: Origin::Family, cost: candidate_cost(outline).saturating_sub(FAMILY_DISCOUNT), split: None };
+                Candidate { outline: outline.clone(), origin: Origin::Family, cost: candidate_cost(outline).saturating_sub(discount), split: None };
             (render_outline(outline), candidate)
         });
         let own = pools.texts[i].iter().cloned().zip(candidates.iter().cloned());
@@ -541,7 +548,13 @@ fn unstrand(pools: &Pools, base: usize, book: &mut Book, released: &HashSet<Stri
         // `TKRUG` + `-Z`) doesn't undo it. An irregular form (`held`) still moves to its own cheaper reading.
         let entry = &book.entries[i];
         let regular = entry.origin == Origin::Family && links.contains_key(&entry.word) && crate::family::regular_chain(links, &entry.word);
-        let discount = if regular { FAMILY_DISCOUNT } else { 0 };
+        // A `pr` outline counts at its discount too, so the word keeps its one shape.
+        let discount = match (regular, pools.pr[p]) {
+            (true, true) => super::PR_DISCOUNT + FAMILY_DISCOUNT,
+            (true, false) => FAMILY_DISCOUNT,
+            _ if entry.origin == Origin::Short(Step::Pr) => super::PR_DISCOUNT,
+            _ => 0,
+        };
         let current = candidate_cost(&book.entries[i].outline).saturating_sub(discount);
         let better = pools.candidates[p]
             .iter()

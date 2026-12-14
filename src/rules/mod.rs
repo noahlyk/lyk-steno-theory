@@ -122,6 +122,10 @@ pub enum Step {
     /// The outline with reduced syllables folded out of steno order where they would not fit in
     /// order, as Plover does: `student` STAOUPBTD, `goodness` TKPWAOPBSD.
     Fold,
+    /// A *pr-* or *per-* word in one stroke: `PR` (or `P`), the stressed vowel, every consonant
+    /// after the first vowel: `protect` PREBGT, `production` PRUBGS. See
+    /// `site/reference/pr-words.json`.
+    Pr,
 }
 
 impl std::fmt::Display for Step {
@@ -133,6 +137,7 @@ impl std::fmt::Display for Step {
             Self::Lead => "lead",
             Self::Lean => "lean",
             Self::Fold => "fold",
+            Self::Pr => "pr",
         })
     }
 }

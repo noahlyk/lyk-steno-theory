@@ -132,8 +132,6 @@ subject = "plover"        # SUT, 3 keys (Plover's own SUBT is a fragment of -BGT
                            # rather than completed) vs. the rules' 11-key SUB/SKWREBGT
 ideas = "plover"          # KWR-DZ, 5 keys, vs. the rules' 10-key AOEU/TKAEZ
 incredible = "plover"     # TPHEBL, 6 keys, vs. the rules' 11-key EUPB/KREBLD
-performance = "plover"    # P-FRPBS, 6 keys, vs. the rules' 14-key PER/TPORPL/-PBS
-perfectly = "plover"      # P-FL, 3 keys, vs. the rules' 8-key PEFRBLGT
 audience = "plover"       # AUPBS, 5 keys, vs. the rules' 10-key AUD/AOEPBS
 obvious = "plover"        # OFB, 3 keys, vs. the rules' 9-key OB/SRAOES
 neighborhood = "plover"   # AOTD, 4 keys (Plover's own TPAOTD is a fragment of the "n" onset
@@ -224,10 +222,16 @@ describe = "plover"       # 5 keys, SKREU
 # numbers an earlier revision of this comment cited.)
 against = "GENS"
 
-# "protect": deployed PREBGT (score 365, a sandwiched-finger gap on the left hand). Plover's own
-# "PHREBGT" (score 302) adds an "H" (7 keys instead of 6) that lets the left index cover both its own
-# rows instead of leaving the ring finger gapped between two mismatched neighbors.
-protect = "PHREKT"
+# The pr- words (site/reference/pr-words.json) are written by the `pr` step; these keep a shorter
+# stroke the typist already uses (the steno tape) or a common word's short brief, none of them a
+# stroke the rule gives another pr- word:
+perfect = "P-F"        # 23 times on the tape; the rule's PERKT is 4 keys more
+perfectly = "P-FL"
+president = "PREZ"     # the rule's PREZDNT, 4 keys more
+project = "PROKT"      # PRO + KT, 40 times on the tape; the rule's PROJKT has the J's PBLG
+progress = "PROG"      # 22 times on the tape; the rule's PRORGS
+percent = "PERS"       # per + S; the rule's PERNT is 2 keys over Plover's PERS
+probably = "PR-BL"     # 15 times on the tape; the rule's PROBL stays probable's (drilled, 94 on the tape)
 
 # "perhaps": deployed PRAPS (score 433, the same STR/SPR-family onset cost as the structural cases
 # below, compounded by its own coda). "PRAPTS" (score 375, 6 keys instead of 5) beats it for the

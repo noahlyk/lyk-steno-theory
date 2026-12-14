@@ -3910,3 +3910,68 @@ the share of Gutenberg words costing more keys than Plover goes from 8.8% to 8.9
 (*right* `RĪT` over `ROIT`, *try* `TRĪ` over `TRI`, *read* `RAED` and its family). The Gutenberg
 bar goes from 8.9 to 9.1 and the keys-per-word guard's base from 3.272 to 3.338 (2% slack kept).
 The 100-passage numbers stay under their bars (7.89% against 7.9).
+
+## pr- words: one shape, PR + the stressed vowel (2026-12-14)
+
+The user: "There are some outlines I hate so much ... `protect`, `product` etc: this family has
+multiple terrible ways of spelling each and it's so easy to get it all wrong." Measured on main:
+*protect* `PLEKT` (a set brief chosen for comfort), *protected* `PR*TD`, *protects* `PREKZ`,
+*protection* `PR-ŠN`, *protective* `PR-FT`, *production* `P-ŠN`, *productive* `POFKTD`. One family
+used vowel-less skeletons, `ends` forms, star dodges and gold briefs side by side, so no member
+predicted another. His practice data agrees: *protect* 48% misses, *provide* 62%, *process* 55%,
+*progress* 62%, *proper* 56%.
+
+**The rule** (`pr` step, `rules/plover.toml`, `Rules::pr_split`; page `site/reference/pr-words.json`):
+a word of two syllables or more among the 15,000 commonest, spelt *pr-* and starting with P R (or
+*per-*/*pur-* and P plus an r-coloured vowel), is one stroke: `PR` (or `P`), the stressed vowel as
+heard, every consonant after the first vowel (keys already down not pressed again); where they land
+out of steno order, the stressed syllable's onset is left out if that puts fewer out of order.
+The prefix's own vowel is never written; the stressed vowel tells the words apart.
+
+- It counts six keys cheaper (`PR_DISCOUNT`), so it beats the word's own briefs and short forms; a
+  pr word gets no bonus short form. A family member's shape counts two keys cheaper than that, so
+  the family follows its stem (*protected* `PREBGTD`, *products* `PRUBGZ` after memorized `PRUBG`).
+- It leaves alone a commoner word's plain reading (*price* keeps `PRAOEUS`) unless that word is
+  memorized, and any stroke a word with no pronunciation has from a gold dictionary (without this,
+  *purities* and *preact* lost their only entry).
+- Not offered for a memorized word. Set briefs kept short: *perfect* `P-F`, *perfectly* `P-FL`,
+  *president* `PREZ`, *project* `PROBGT` (tape: 40), *progress* `PROG` (tape: 22), *percent* `PERS`
+  (keeps the 100-passage bar), *probably* `PR-BL` (tape: 15; the rule's `PROBL` stays *probable*'s,
+  94 on the tape). *protect*'s comfort brief `PHREBGT` is gone: it is `PREBGT` by the rule.
+
+| Word | Before | After |
+|---|---|---|
+| protect / protected / protects / protecting | `PHREBGT` `PR*TD` `PREBGZ` `PHREGT` | `PREBGT` `PREBGTD` `PREBGTS` `PREGT` |
+| protection / protective / protector | `PR-GS` `PR-FT` `PRERBGT` | `PREBGS` `PREFBGT` `PRERBGT` |
+| production / productive / products | `P-GS` `POFKTD` `PRUBGZ` | `PRUBGS` `PRUFBGT` `PRUBGZ` |
+| professional / profession / professor | `PR-PBL` `PR-PB` `PR-R` | `PREFLGS` `PREFGS` `PREFRS` |
+| perform / performed / performance | `P-FRPL` `P-FRPLD` `P-FRPBS` | `PORPL` `PORPLD` `PORPBLS` |
+| previous / previously | `PR-S` `PR-LS` | `PRAOEFS` `PRAOEFLS` |
+| permission / pressure / privacy | `PH-GS` `PR-RB` `PR-FS` | `PEURPLGS` `PRERB` `PRAOEUFS` |
+| project / president / perfect | `PROPL` `PREZ` `P-F` | `PROBGT` `PREZ` `P-F` (briefs) |
+
+Measured against main (`7f816a4`; raw keys, frequency-weighted, a word's outline = its best
+primary-class entry):
+
+- The 340 words of the top 15,000 spelt *pro-, pre-, per-, pur-, pri-, pra-, pru-*: 153 change.
+  Per 1,000 of them typed: keys 5,138 -> 5,630 (+9.6%), strokes 1,005.6 -> 1,006.3.
+- Whole dictionary, per 1,000 words typed: keys 3,489.6 -> 3,492.7 (+0.09%), strokes 1,013.7 ->
+  1,013.7. 338 words change outline: pr words outside the list and 53 knock-ons, most a freed
+  vowel-less stroke taken by another word (*medication* `PH-GS`, *approximately* `PR-L`).
+- No word loses all its entries; 391 fewer entries (the pr words' bonus short forms). 25 rare words
+  go from one stroke to two (*prophet* `PROF/+-T`: *profit* and *prostitute* hold `PROFT`,
+  `PRO*FT`; *pedro* `PAE/+TKROE`: *persuaded* takes `PA*EURD` as *persuade* + `-D`).
+- Quote corpus, more keys than Plover: 100 passages 96 of 1,216 (7.89%, bar 7.9, as on main);
+  Gutenberg 504 of 5,595 (9.01%, bar 9.1; main 500). No bar moves.
+- README: keys per stroke overall 3.31 -> 3.32; by frequency for 2 / 3 / 4+ syllables
+  4.83 -> 4.84, 4.88 -> 4.93, 5.47 -> 5.53.
+- The rule's stroke reserves the word's gold briefs within three keys for its extras at their full
+  cost (the discount does not narrow them), so *professional* keeps `PREPBL`, *prison* `PREUPB`.
+  Tape strokes that now type another word: *protect*'s `PHREBGT` (38 on the tape) is *marquette*'s
+  skeleton `MREKT` (said 291 times, too common to be barred); *project*'s `PROEBGT` (12) is an
+  extra of *protect*.
+
+Memorized words are not moved: *product* `PRUBG`, *provide* `PR-FD`, *produce* `PROU`, *process*
+`PROS`, *problem* `PRO*B`, *program* `PRAPL`, *property* `PROT`, *prove* `PROF` stay exceptions to
+the rule with their families following them. The only drilled word (20+ attempts, under 30% misses)
+in the neighbourhood is *program*, memorized, unchanged.

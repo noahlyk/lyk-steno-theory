@@ -49,6 +49,11 @@ pub fn short_forms(pools: &Pools, preferred: &dyn Fn(&str) -> bool, book: &mut B
         if preferred(word) {
             continue;
         }
+        // A *pr-* word has one shape, its outline (`site/reference/pr-words.json`): no bonus
+        // short form beside it
+        if pools.pr[p] {
+            continue;
+        }
         for (candidate, text) in candidates.iter().zip(&pools.texts[p]) {
             if matches!(candidate.origin, Origin::Short(_)) && !book.taken.contains_key(text) {
                 book.place(word, candidate.outline.clone(), candidate.origin, text.clone());
@@ -97,7 +102,8 @@ pub fn reserved_extras(setup: &Setup, pools: &Pools) -> HashMap<String, u64> {
         // The settling weight, so a memorized word's divided-down claim reserves nothing a
         // commoner word wants.
         let weight = pools.weights.get(p).copied().unwrap_or_else(|| setup.count.get(word).copied().unwrap_or(0).max(1));
-        let floor = candidates.iter().map(|c| c.cost).min().unwrap_or(u32::MAX);
+        // A `pr` outline at its full cost: its discount must not narrow what its word keeps
+        let floor = candidates.iter().map(|c| c.cost.saturating_add(super::discount(c.origin))).min().unwrap_or(u32::MAX);
         for (_, text, _) in extra_options(setup, word, candidates, &[], floor).into_iter().take(MAX_EXTRAS_PER_WORD + 1) {
             let held = reserved.entry(text).or_insert(0);
             *held = (*held).max(weight);

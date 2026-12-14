@@ -274,6 +274,23 @@ const KEY_WEIGHT: u32 = 1_000;
 /// that costs more than two extra keys. See `site/reference/syllables.json`.
 pub const FAMILY_DISCOUNT: u32 = 2_000;
 
+/// How much cheaper a *pr-* word's `pr` outline (`Origin::Short(Step::Pr)`) counts than its raw
+/// cost in the settling solve: six keys, more than its other one-stroke outlines save, so the word
+/// takes the one shape its family follows (`protect` PREBGT, `protection` PREBGS) wherever that
+/// stroke is free. See `site/reference/pr-words.json`.
+pub const PR_DISCOUNT: u32 = 6_000;
+
+/// The discount an entry of `origin` settles with: [`FAMILY_DISCOUNT`] for a family shape,
+/// [`PR_DISCOUNT`] for a `pr` outline, none otherwise.
+#[must_use]
+pub const fn discount(origin: Origin) -> u32 {
+    match origin {
+        Origin::Family => FAMILY_DISCOUNT,
+        Origin::Short(Step::Pr) => PR_DISCOUNT,
+        _ => 0,
+    }
+}
+
 /// One reserved entry (a command, punctuation mark, fingerspelled letter or OS shortcut), as
 /// `lookup` searches it.
 pub struct Reserved {
@@ -599,8 +616,8 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
     let names: Vec<&str> = competing.iter().map(|(w, _)| *w).collect();
     let vocabulary = || words.iter().map(|(w, _)| w.as_str());
     let links = crate::family::links(&setup.pron, &setup.count, vocabulary());
-    let candidates =
-        enumerate_in_parallel(&names, |word| suffix_voicing_dropped(&links, word, enumerate_candidates(setup, briefs, word, &texts)));
+    let candidates = enumerate_in_parallel(&names, |word| suffix_voicing_dropped(&links, word, enumerate_candidates(setup, briefs, word, &texts)));
+    let (candidates, pr) = pr_words(candidates, &names, &memorized_word);
     // A word with no use in prose competes only with its star outlines (see `crate::prose`).
     let no_prose: Vec<bool> = names.iter().map(|w| crate::prose::no_prose_use(setup, w)).collect();
     let candidates: Vec<Vec<Candidate>> = candidates
@@ -622,6 +639,7 @@ pub fn generate(setup: &Setup, briefs: &Briefs, common: usize) -> Result<Generat
         .collect();
     let mut pools = settle::Pools::new(competing, candidates, common, weights, HashMap::new());
     pools.no_prose = no_prose;
+    pools.pr = pr;
     pools.memorized = pools.iter().map(|(w, _)| memorized_word(w)).collect();
     pools.reserved = fill::reserved_extras(setup, &pools);
 
@@ -723,6 +741,24 @@ fn suffix_voicing_dropped(links: &HashMap<String, crate::family::Link>, word: &s
     candidates
 }
 
+/// The words the `pr` step writes (see `site/reference/pr-words.json`), flagged beside their
+/// candidates. A memorized word's outline is its own, so the step writes nothing for it.
+fn pr_words(candidates: Vec<Vec<Candidate>>, names: &[&str], memorized: &dyn Fn(&str) -> bool) -> (Vec<Vec<Candidate>>, Vec<bool>) {
+    let pr_outline = |c: &Candidate| c.origin == Origin::Short(Step::Pr);
+    let candidates: Vec<Vec<Candidate>> = candidates
+        .into_iter()
+        .zip(names)
+        .map(|(mut list, word)| {
+            if memorized(word) {
+                list.retain(|c| !pr_outline(c));
+            }
+            list
+        })
+        .collect();
+    let pr = candidates.iter().map(|list| list.iter().any(pr_outline)).collect();
+    (candidates, pr)
+}
+
 /// Each word's single best entry among a list, respecting `Origin`: an `Origin::Alternate` or
 /// `Origin::Extra` entry can never outrank any other entry for the same word on raw stroke/key
 /// cost alone - its own doc
@@ -748,6 +784,7 @@ pub fn best_entry_per_word<'a>(entries: impl Iterator<Item = &'a Entry>) -> Hash
 /// ties it doesn't shadow it), then the outline itself, so the answer never depends on the order
 /// entries were pushed in.
 pub fn priority(e: &Entry) -> (u8, usize, u32, &[Stroke]) {
+    // (a `pr` outline needs no discount here: its word has no bonus short form beside it)
     let discount = if e.origin == Origin::Family { FAMILY_DISCOUNT } else { 0 };
     (
         match e.origin {

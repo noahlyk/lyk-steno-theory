@@ -708,3 +708,13 @@ rank = 8000
 vowel = false
 min_syllables = 3
 order = "any"
+
+# The pr- words (site/reference/pr-words.json): one of the 15,000 commonest words, spelt pr- and
+# starting with P R, or per-/pur- and starting with P and an ER, is one stroke: PR (or P), the
+# stressed vowel, every consonant after the first vowel. It counts ten keys cheaper than its raw
+# cost (PR_DISCOUNT in src/generate/mod.rs), so it is the word's outline wherever it is free; its
+# family follows it.
+[[brevity]]
+step = "pr"
+rank = 15000
+order = "any"

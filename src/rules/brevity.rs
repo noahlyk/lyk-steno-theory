@@ -43,6 +43,7 @@ impl Rules {
                 .outline_folded_split(word, sounds, false, true)
                 .into_iter()
                 .collect(),
+            Step::Pr => self.pr_split(word, sounds).map(|(stroke, groups)| (vec![stroke], vec![groups])).into_iter().collect(),
             Step::Skeleton | Step::Shell | Step::Ends => self
                 .skeletons_split(word, sounds, step.any)
                 .into_iter()
@@ -285,6 +286,67 @@ impl Rules {
         groups.first_mut()?.0.0 |= Stroke::WEAK;
         let (outline, split): (Vec<Stroke>, Split) = groups.into_iter().unzip();
         Some(WeakLead { outline, split, classic })
+    }
+
+    /// The `pr` step (`site/reference/pr-words.json`): a word of two syllables or more spelt
+    /// *pr-* that starts with the sounds P R, or spelt *per-*/*pur-* that starts with P and an
+    /// `ER`, in one stroke. The left hand is its first consonants (`PR`, or `P`); the vowel is the
+    /// stressed vowel; the right hand is every consonant after the first vowel (the `R` of a first
+    /// `ER` among them), keys already down not pressed again. Where they do not land in steno order,
+    /// the stressed syllable's first consonants are left out when that puts fewer out of order
+    /// (`production` PRUBGS, not `PRUBGSD`), at most two out of order either way.
+    pub(super) fn pr_split(&self, word: &str, sounds: &[String]) -> Option<(Stroke, Vec<Group>)> {
+        let labelled = self.label(word, sounds);
+        let syllables = self.syllables(&labelled)?;
+        let first = syllables.first()?;
+        if syllables.len() < 2 {
+            return None;
+        }
+        let onset: Vec<&str> = first.onset.iter().map(|s| plain(s)).collect();
+        let pr = onset == ["P", "R"] && word.starts_with("pr");
+        let per = onset == ["P"] && plain(&first.vowel) == "ER" && (word.starts_with("per") || word.starts_with("pur"));
+        if !pr && !per {
+            return None;
+        }
+        let (left, mut groups) = Self::consonant_groups(&first.onset, &self.onset, &self.onset_cluster, false)?;
+        let stress = syllables.iter().position(|s| s.vowel.ends_with('1')).unwrap_or(0);
+        // The stressed vowel as it is heard; an r-coloured one and the vowel of *form* as they are
+        // spelt (`ER.er` E, `ER.ir` EU, `AO.o` O), the way every outline writes them
+        let key = syllables[stress].vowel.as_str();
+        let vowel = if matches!(plain(key), "ER" | "AO") {
+            self.vowel.get(key.trim_end_matches(|c: char| c.is_ascii_digit())).or_else(|| self.vowel.get(plain(key)))
+        } else {
+            self.vowel.get(plain(key))
+        }
+        .copied()?;
+        // Every consonant after the first vowel, and where the stressed syllable's own start
+        // consonants are among them
+        let mut after = consonants_of(first, false);
+        let mut stressed_onset = after.len()..after.len();
+        for (at, syllable) in syllables.iter().enumerate().skip(1) {
+            let consonants = consonants_of(syllable, true);
+            if at == stress {
+                let onset = syllable.onset.iter().filter(|s| plain(s) != "Y").count();
+                stressed_onset = after.len()..after.len() + onset;
+            }
+            after.extend(consonants);
+        }
+        let full = Self::shared_groups(&after, &self.coda, &self.coda_cluster);
+        let mut fewer = after.clone();
+        fewer.drain(stressed_onset.clone());
+        let without = if stressed_onset.is_empty() { None } else { Self::shared_groups(&fewer, &self.coda, &self.coda_cluster) };
+        // The fewest consonants out of order; on a tie, the stressed syllable's onset stays
+        let (coda, _, coda_groups) = match (full, without) {
+            (Some(full), Some(without)) if without.1 < full.1 => without,
+            (Some(full), _) => full,
+            (None, without) => without?,
+        };
+        if coda.is_empty() || vowel.0 & coda.0 & Stroke::STAR != 0 {
+            return None;
+        }
+        groups.push((vowel.0 & !Stroke::STAR, vec![key.to_owned()]));
+        groups.extend(coda_groups);
+        Some((Stroke(left.0 | vowel.0 | coda.0), groups))
     }
 
     /// A skeleton's left hand, the first syllable it keeps, and whether that syllable's own onset
