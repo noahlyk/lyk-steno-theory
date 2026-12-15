@@ -41,6 +41,15 @@ pub struct Request {
     pub force: bool,
 }
 
+/// An outline the generator offers for a text (one stroke or two), as `lyk inventbrief` finds it.
+#[derive(Debug, Clone)]
+pub struct Idea {
+    pub outline: String,
+    pub strokes: usize,
+    pub keys: u32,
+    pub from: String,
+}
+
 /// The repository to record entries in: `LYK_REPO`, the current folder, or the one last used.
 pub fn repository() -> Option<PathBuf> {
     if let Some(repo) = std::env::var_os("LYK_REPO").filter(|v| !v.is_empty()) {
@@ -453,7 +462,7 @@ fn ask(prompt: &str) -> Result<String> {
 }
 
 /// `lyk add`: ask for whatever was not given, warn about what the outline types now, save.
-pub fn run(request: Request, live_dir: &Path) -> Result<()> {
+pub fn run(request: Request, live_dir: &Path, ideas: &dyn Fn(&str) -> Vec<Idea>) -> Result<()> {
     let live = Live::load(live_dir)?;
     let interactive = std::io::stdin().is_terminal();
     let text = match request.text {
@@ -472,9 +481,19 @@ pub fn run(request: Request, live_dir: &Path) -> Result<()> {
     let outline = if let Some(outline) = request.outline {
         outline
     } else {
-        let free = live.suggest(&text);
+        let mut free = live.suggest(&text);
         for (n, (outline, from)) in free.iter().enumerate() {
             println!("  {}  {outline:<12} {from}", n + 1);
+        }
+        // What the generator would write it as: a few single strokes, then two-stroke splits
+        for idea in ideas(&text) {
+            let free_here = live.parse(&idea.outline).is_ok_and(|s| !live.taken.contains_key(&s));
+            if free_here && !free.iter().any(|(o, _)| *o == idea.outline) {
+                let n = free.len() + 1;
+                let how = if idea.strokes == 1 { "1 stroke ".to_owned() } else { format!("{} strokes", idea.strokes) };
+                println!("  {n}  {:<12} {how} {:>2} keys  {}", idea.outline, idea.keys, idea.from);
+                free.push((idea.outline, idea.from));
+            }
         }
         if !interactive {
             bail!("pick an outline: lyk add {text:?} <outline>");

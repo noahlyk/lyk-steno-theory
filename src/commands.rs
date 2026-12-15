@@ -905,3 +905,26 @@ pub fn run_invent_brief(setup: &mut analysis::Setup, entries: &[generate::Entry]
     }
     Ok(())
 }
+
+/// Outlines for `lyk add`: the generator's few best free single strokes, then its best free
+/// two-stroke ones (a word with no entry often wants a split: `PIX/+EL`), as `lyk inventbrief`
+/// finds them. Empty when the data is not downloaded.
+pub fn add_ideas(data_dir: &Path, rules: Option<&Path>, text: &str) -> Result<Vec<crate::add::Idea>> {
+    use generate::invent::{Holder, invent};
+    const ONE: usize = 3;
+    const TWO: usize = 6;
+    if crate::paths::require_data(data_dir).is_err() {
+        return Ok(Vec::new());
+    }
+    let mut setup = analysis::Setup::load(data_dir, rules, Some(100_000))?;
+    let entries = dictionary_entries(&setup, None, 100_000, false)?;
+    let reserved = generate::reserved_outlines()?;
+    let found = invent(&mut setup, &entries, &reserved, text, None);
+    let free = |c: &&generate::invent::Invented| !matches!(c.holder, Holder::Taken(_));
+    let ones = found.iter().filter(free).filter(|c| c.outline.len() == 1).take(ONE);
+    let twos = found.iter().filter(free).filter(|c| c.outline.len() == 2).take(TWO);
+    Ok(ones
+        .chain(twos)
+        .map(|c| crate::add::Idea { outline: c.spelled.clone(), strokes: c.outline.len(), keys: generate::keys(&c.outline), from: c.from.clone() })
+        .collect())
+}

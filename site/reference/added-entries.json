@@ -34,7 +34,7 @@
   },
   {
    "t": "p",
-   "x": "An entry works the moment you add it: `lyk add` writes it into keymux's folder as `00-lyk-added.json`, which ranks before every generated dictionary. The next `lyk deploy` folds it into the generator, which solves the rest of the dictionary around it. The entry keeps exactly the strokes you gave it."
+   "x": "`lyk add WORD` with no outline suggests free ones: outlines built on the word's own, then the generator's best three single strokes and best six two-stroke splits (`lyk inventbrief`'s candidates, free in your dictionary), numbered so you pick by number. An entry works the moment you add it: `lyk add` writes it into keymux's folder as `00-lyk-added.json`, which ranks before every generated dictionary. The next `lyk deploy` folds it into the generator, which solves the rest of the dictionary around it. The entry keeps exactly the strokes you gave it."
   },
   {
    "t": "h",

@@ -775,7 +775,9 @@ fn main() -> Result<()> {
                 add::remove_text(text, &to)
             } else {
                 let request = add::Request { text: text.clone(), outline: outline.clone(), private: *private, force: *force };
-                add::run(request, &to)
+                let rules = cli.rules.as_deref();
+                let ideas = |text: &str| commands::add_ideas(&data_dir, rules, text).unwrap_or_default();
+                add::run(request, &to, &ideas)
             }
         }
         Command::Report => data::report(&data_dir),
